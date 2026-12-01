@@ -148,7 +148,7 @@
       "ingredientsRequired": "Añade al menos un ingrediente.",
       "stepsRequired": "Añade al menos un paso.",
       "minutes": "Escribe minutos enteros (0 a 10 000).",
-      "url": "Escribe un enlace que empiece por http:// o https://.",
+      "url": "Escribe un enlace válido, por ejemplo www.ejemplo.com/receta.",
       "equipmentRequired": "Añade al menos un utensilio al método de preparación, o elige «Sin especificar» o «No necesita nada especial»."
     },
     "pasteIngredientsPlaceholder": "400 g de arroz\n2 cebollas\nSal al gusto",

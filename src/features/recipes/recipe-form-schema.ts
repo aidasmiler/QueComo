@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ItemKey } from '@/domain/recipes/catalog';
 import { parseNumber } from '@/domain/recipes/quantity';
+import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 import type { RecipeDetail } from './api';
 
 const optionalMinutes = z
@@ -39,7 +40,7 @@ export const recipeFormSchema = z.object({
     .string()
     .trim()
     .max(2000)
-    .refine((v) => v === '' || /^https?:\/\/\S+$/i.test(v), 'url'),
+    .refine((v) => v === '' || normaliseSourceUrl(v) !== null, 'url'),
   sourceAuthor: z.string().max(120),
   notes: z.string().max(4000),
   storageNotes: z.string().max(1000),

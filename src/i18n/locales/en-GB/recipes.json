@@ -148,7 +148,7 @@
       "ingredientsRequired": "Add at least one ingredient.",
       "stepsRequired": "Add at least one step.",
       "minutes": "Enter whole minutes (0 to 10,000).",
-      "url": "Enter a link starting with http:// or https://.",
+      "url": "Enter a valid link, for example www.example.com/recipe.",
       "equipmentRequired": "Add at least one utensil to the preparation method, or choose “Not specified” or “Nothing special needed”."
     },
     "pasteIngredientsPlaceholder": "400 g rice\n2 onions\nSalt to taste",

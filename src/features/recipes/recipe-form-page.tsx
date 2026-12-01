@@ -26,6 +26,7 @@ import { useToast } from '@/components/ui/toast';
 import { keyRef } from '@/domain/recipes/catalog';
 import { sectionDomId, sectionForField, type DetailSection } from '@/domain/recipes/form-sections';
 import { splitIngredientLines, splitSteps } from '@/domain/recipes/paste';
+import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 import { formatQuantity, parseIngredientLine, parseNumber } from '@/domain/recipes/quantity';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
@@ -341,7 +342,7 @@ function RecipeForm({
       active_minutes: minutesOrNull(values.activeMinutes),
       passive_minutes: minutesOrNull(values.passiveMinutes),
       total_minutes: minutesOrNull(values.totalMinutes),
-      source_url: textOrNull(values.sourceUrl),
+      source_url: values.sourceUrl.trim() ? normaliseSourceUrl(values.sourceUrl) : null,
       source_author: textOrNull(values.sourceAuthor),
       notes: textOrNull(values.notes),
       storage_notes: textOrNull(values.storageNotes),

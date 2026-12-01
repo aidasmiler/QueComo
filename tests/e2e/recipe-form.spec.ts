@@ -51,7 +51,7 @@ test.describe('simplified recipe form (real backend)', () => {
     await page.getByRole('button', { name: 'Guardar receta' }).click();
     await expect(page.getByLabel('Enlace')).toBeFocused();
     await expect(
-      page.getByText('Escribe un enlace que empiece por http:// o https://.'),
+      page.getByText('Escribe un enlace válido, por ejemplo www.ejemplo.com/receta.'),
     ).toBeVisible();
     await page.getByLabel('Enlace').fill('https://example.com/tortilla');
 

@@ -20,6 +20,7 @@ import {
   toFormValues,
   type RecipeFormValues,
 } from '@/features/recipes/recipe-form-schema';
+import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 
 const empty = (): RecipeFormValues => toFormValues();
 
@@ -170,5 +171,40 @@ describe('recipe drafts', () => {
     raw.values.categories = ['<script>'];
     localStorage.setItem(draftKey('user-a', 'home-1'), JSON.stringify(raw));
     expect(readDraft('user-a', 'home-1')).toBeNull();
+  });
+});
+
+describe('normaliseSourceUrl', () => {
+  it('accepts web addresses as people paste them', () => {
+    expect(normaliseSourceUrl('https://www.recetas.com/tortilla')).toBe(
+      'https://www.recetas.com/tortilla',
+    );
+    expect(normaliseSourceUrl('  http://blog.example.es  ')).toBe('http://blog.example.es/');
+    expect(normaliseSourceUrl('www.recetas.com/tortilla?x=1')).toBe(
+      'https://www.recetas.com/tortilla?x=1',
+    );
+    expect(normaliseSourceUrl('instagram.com/p/abc')).toBe('https://instagram.com/p/abc');
+    expect(normaliseSourceUrl('https://cocina.españa.es')).not.toBeNull();
+  });
+
+  it('rejects text that is not a usable link', () => {
+    for (const bad of [
+      'no es un enlace',
+      'hola',
+      'https://hola',
+      'https://',
+      'http:/x.com',
+      'htps://x.com',
+      'https://receta de mi madre.com',
+      'ftp://x.com',
+      'javascript:alert(1)',
+      'mailto:a@b.com',
+      'https://user:pass@x.com',
+      'https://x.c',
+      'https://-x.com',
+      'receta.123',
+    ]) {
+      expect(normaliseSourceUrl(bad), bad).toBeNull();
+    }
   });
 });
