@@ -4,7 +4,7 @@ _Última actualización: 2026-12-01 (Claude Code en la nube)._
 
 ## Resumen
 
-PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. Tercera entrega: **catálogos, equipamiento e historial** (`feature/recipe-catalogs`, PR #3 → `main`; incluye también los commits de la PR #2 porque Netlify solo genera previews de PR contra `main`); migración aplicada en pruebas y CI en verde, pendiente de revisión. Cuarta entrega: **clasificación inteligente** (rama `claude/project-thread-p97x4g`, PR #4 apilada sobre la #3, ADR 0008): migración aplicada en pruebas y CI en verde, pendiente de revisión. Filtro del recetario por preferencias alimentarias en la PR #5 (apilada sobre la #4, otro hilo). Quinta entrega: **formulario de recetas simplificado** (§106, PR #6, rama `claude/project-thread-gcgzsl`, apilada sobre la #4, ADR 0009): sin migración; pendiente de CI y revisión. §107 (texto completo y dictado) es lo siguiente. Aún no hay menú ni compra.
+PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. Tercera entrega: **catálogos, equipamiento e historial** (`feature/recipe-catalogs`, PR #3 → `main`; incluye también los commits de la PR #2 porque Netlify solo genera previews de PR contra `main`); migración aplicada en pruebas y CI en verde, pendiente de revisión. Cuarta entrega: **clasificación inteligente** (rama `claude/project-thread-p97x4g`, PR #4 apilada sobre la #3, ADR 0008): migración aplicada en pruebas y CI en verde, pendiente de revisión. Filtro del recetario por preferencias alimentarias en la PR #5 (apilada sobre la #4, otro hilo). Quinta entrega: **formulario de recetas simplificado** (§106, PR #6, rama `claude/project-thread-gcgzsl`, apilada sobre la #4, ADR 0009): sin migración; CI completo en verde, pendiente de revisión. §107 (texto completo y dictado) es lo siguiente. Aún no hay menú ni compra.
 
 ## Leyenda
 
@@ -21,7 +21,7 @@ PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas e
 | 5 · Escalado de raciones                 | Sí                                                 | Unit (ejemplos §7.1)                                                                                                 | Con el recetario                      | No       |
 | 4b · Catálogos, equipamiento e historial | Sí (`feature/recipe-catalogs`)                     | Unit, `db:verify` catálogos en PGlite, integración RLS 8/8 y E2E con backend en CI ✔ (migración aplicada el 27/11)   | Preview PR #3                         | No       |
 | 4c · Clasificación inteligente (§105)    | Sí (`claude/project-thread-p97x4g`)                | Unit, `db:verify` clasificación en PGlite, integración 19/19 y E2E con backend en CI ✔ (migración aplicada el 27/11) | Preview PR #4                         | No       |
-| 4d · Formulario simplificado (§106)      | Sí (`claude/project-thread-gcgzsl`)                | Unit (secciones, esquema, borradores), app real con backend simulado en Chromium; E2E con backend en CI (pendiente)  | Preview de su PR                      | No       |
+| 4d · Formulario simplificado (§106)      | Sí (`claude/project-thread-gcgzsl`)                | Unit (secciones, esquema, borradores), app con backend simulado y E2E con backend en CI ✔ (26/26)                    | Preview de su PR                      | No       |
 | 4e · Texto completo y dictado (§107)     | No                                                 | —                                                                                                                    | —                                     | —        |
 | 6–8, 11                                  | No                                                 | —                                                                                                                    | —                                     | —        |
 
@@ -31,7 +31,8 @@ PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas e
 
 - `npm run check` ✔ (lint, formato, tipos, i18n, guía de usuario, 100 pruebas unitarias; 19 de integración omitidas sin backend) · `npm run build` ✔.
 - Recorrido real de la app en Chromium (Pixel 7 y escritorio) con las respuestas de Supabase simuladas: lo básico, foto previa, resumen de clasificación, error en un apartado cerrado (se abre y enfoca el campo), apartados con resumen, borrador recuperado tras recargar, sin desbordamiento horizontal. Capturas en `docs/screenshots/recipe-form/`.
-- No probado aquí: guardado y subida real de la foto, ni el nuevo E2E `recipe-form.spec.ts` (requieren el Supabase de pruebas: se ejecutan en CI). Safari/iOS y teclado de dispositivos físicos sin probar.
+- GitHub Actions PR #6 (f47d4dd): calidad ✔, E2E público ✔, backend ✔ (integración 19/19 y E2E 26/26, incluido `recipe-form.spec.ts` con guardado, foto, borradores y errores en apartados cerrados).
+- No probado: Safari/iOS y teclado/lectores de pantalla de dispositivos físicos.
 
 ### 2026-11-26/27 (nube Linux, Chromium 1243 de Playwright)
 
@@ -74,7 +75,7 @@ PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas e
 
 ## Notion
 
-Actualizado el 01/12/2026: ficha de entrega «PR #6 · Formulario de recetas simplificado» (En revisión, CI pendiente, relacionada con Recetario) y estado/próximo paso del dashboard. Notion no permite consultas SQL en el plan actual: las fichas se localizan con la búsqueda.
+Actualizado el 01/12/2026: ficha de entrega «PR #6 · Formulario de recetas simplificado» (En revisión, CI correcto, relacionada con Recetario) y estado/próximo paso del dashboard. Notion no permite consultas SQL en el plan actual: las fichas se localizan con la búsqueda.
 
 ## Siguiente acción concreta
 
