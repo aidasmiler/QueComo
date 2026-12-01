@@ -17,6 +17,8 @@ export interface RecipeSummary extends Recipe {
   equipment: RecipeEquipment;
   /** Utensils marked optional: shown, never used to decide whether it can be made. */
   optionalUtensils: ItemKey[];
+  /** Minimal ingredient lines, enough to check diet restrictions in lists. */
+  dietIngredients: { original_text: string; name: string | null; optional: boolean }[];
 }
 
 export interface RecipeDetail extends RecipeSummary {
@@ -65,7 +67,7 @@ export interface RecipeInput {
 const PHOTO_BUCKET = 'recipe-photos';
 
 const LINKS =
-  'recipe_category_links(category_id, category_def_id), recipe_tag_links(tag_def_id, household_tag_id), recipe_methods(position, label, recipe_method_utensils(utensil_def_id, household_utensil_id)), recipe_optional_utensils(utensil_def_id, household_utensil_id)';
+  'recipe_category_links(category_id, category_def_id), recipe_tag_links(tag_def_id, household_tag_id), recipe_methods(position, label, recipe_method_utensils(utensil_def_id, household_utensil_id)), recipe_optional_utensils(utensil_def_id, household_utensil_id), diet_ingredients:recipe_ingredients(original_text, name, optional)';
 
 export async function fetchRecipes(householdId: string): Promise<RecipeSummary[]> {
   const { data, error } = await supabase
@@ -91,6 +93,7 @@ type RecipeRow = Recipe & {
     utensil_def_id: string | null;
     household_utensil_id: string | null;
   }[];
+  diet_ingredients?: RecipeSummary['dietIngredients'];
   recipe_ingredients?: RecipeIngredient[];
   recipe_steps?: RecipeStep[];
 };
@@ -101,6 +104,7 @@ function toSummary(row: RecipeRow): RecipeSummary {
     recipe_tag_links: tags,
     recipe_methods: methods,
     recipe_optional_utensils: optional,
+    diet_ingredients: dietIngredients,
     recipe_ingredients: _i,
     recipe_steps: _s,
     ...rest
@@ -112,6 +116,7 @@ function toSummary(row: RecipeRow): RecipeSummary {
     categoryKeys: categories.map((l) => rowKey(l.category_def_id, l.category_id)),
     tagKeys: tags.map((l) => rowKey(l.tag_def_id, l.household_tag_id)),
     optionalUtensils: (optional ?? []).map((u) => rowKey(u.utensil_def_id, u.household_utensil_id)),
+    dietIngredients: dietIngredients ?? [],
     equipment: {
       status: rest.equipment_status as EquipmentStatus,
       methods: [...methods]

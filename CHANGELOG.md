@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Añadido
 
+- Las restricciones alimentarias personales («No como / no puedo comer») se aplican en el recetario: se ocultan por defecto las recetas con ingredientes que las incumplen (p. ej. huevo, leche o miel para «Vegano»), con «Ver todas» y aviso «No apta para ti» o «Sin confirmar» en la tarjeta y el motivo en la receta. Solo afectan a la vista de cada persona; Sin gluten/Sin lactosa nunca se dan por seguras sin etiqueta confirmada.
 - Clasificación inteligente de recetas (reglas y diccionarios es/en, sin IA): sugiere categorías, etiquetas y utensilios con confianza alta/media/baja y motivo; preselecciona solo lo muy claro; respeta lo elegido a mano y no vuelve a proponer lo descartado (se guarda con la receta). Vegetariana/Vegana solo con todos los ingredientes reconocidos; Sin gluten/Sin lactosa solo si la receta lo dice y con confirmación.
 - Palabras clave por hogar en categorías, etiquetas y utensilios propios (solo propietarios, aplicado en RLS) que el clasificador reconoce.
 - Utensilios opcionales en las recetas: se muestran pero nunca ocultan la receta.

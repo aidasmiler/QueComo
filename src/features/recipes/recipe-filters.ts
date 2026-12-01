@@ -29,6 +29,8 @@ export interface RecipeFilters {
   total: DurationFilter;
   active: DurationFilter;
   availability: AvailabilityFilter;
+  /** 'mine' hides recipes that break the person's own diet restrictions. */
+  diet: 'mine' | 'all';
 }
 
 export const EMPTY_FILTERS: RecipeFilters = {
@@ -41,6 +43,7 @@ export const EMPTY_FILTERS: RecipeFilters = {
   total: '',
   active: '',
   availability: 'auto',
+  diet: 'mine',
 };
 
 export const isAutoTag = (value: string): value is AutoTag =>
@@ -79,10 +82,26 @@ export function matchesBase(recipe: RecipeSummary, filters: RecipeFilters, ctx: 
   return !needle || normalise(ctx.searchText(recipe)).includes(needle);
 }
 
-export function matchesFilters(recipe: RecipeSummary, filters: RecipeFilters, ctx: FilterContext) {
-  if (!matchesBase(recipe, filters, ctx)) return false;
+export function matchesEquipment(
+  recipe: RecipeSummary,
+  filters: RecipeFilters,
+  ctx: FilterContext,
+) {
   const availability = ctx.insights.get(recipe.id)?.evaluation.availability ?? 'unknown';
   return matchesAvailability(filters.availability, availability, ctx.kitchenConfigured);
+}
+
+/** Only recipes that an ingredient makes incompatible are hidden; unconfirmed ones stay. */
+export function matchesDiet(recipe: RecipeSummary, filters: RecipeFilters, ctx: FilterContext) {
+  return filters.diet === 'all' || ctx.insights.get(recipe.id)?.diet.status !== 'incompatible';
+}
+
+export function matchesFilters(recipe: RecipeSummary, filters: RecipeFilters, ctx: FilterContext) {
+  return (
+    matchesBase(recipe, filters, ctx) &&
+    matchesEquipment(recipe, filters, ctx) &&
+    matchesDiet(recipe, filters, ctx)
+  );
 }
 
 /** Number of refinements applied besides the search box, the view and the default availability. */
@@ -94,6 +113,7 @@ export function countActive(filters: RecipeFilters, defaultAvailability: Availab
     (filters.utensil ? 1 : 0) +
     (filters.total ? 1 : 0) +
     (filters.active ? 1 : 0) +
-    (filters.availability !== defaultAvailability ? 1 : 0)
+    (filters.availability !== defaultAvailability ? 1 : 0) +
+    (filters.diet !== 'mine' ? 1 : 0)
   );
 }
