@@ -355,7 +355,12 @@
     "hiddenByEquipment_one": "{{count}} receta oculta por falta de equipamiento.",
     "hiddenByEquipment_other": "{{count}} recetas ocultas por falta de equipamiento.",
     "showAll": "Mostrar todas",
-    "allHiddenByEquipment": "Las recetas que coinciden necesitan utensilios que no tenéis."
+    "allHiddenByEquipment": "Las recetas que coinciden necesitan utensilios que no tenéis.",
+    "hiddenByDiet_one": "{{count}} receta oculta por tus restricciones alimentarias.",
+    "hiddenByDiet_other": "{{count}} recetas ocultas por tus restricciones alimentarias.",
+    "showAllDiet": "Ver todas",
+    "allHiddenByDiet": "Las recetas que coinciden llevan ingredientes que no encajan con tus restricciones.",
+    "dietAllChip": "Incluye no aptas para ti"
   },
   "kitchen": {
     "title": "Equipamiento de cocina",
@@ -487,5 +492,11 @@
       "freezingNotes": "Las notas de congelación indican que se puede congelar."
     },
     "choose": "¿Cómo se usa?"
+  },
+  "diet": {
+    "notForYou": "No apta para ti: {{restriction}}",
+    "unconfirmed": "Sin confirmar: {{restriction}}",
+    "notForYouDetail": "No encaja con tu restricción «{{restriction}}»: lleva «{{term}}».",
+    "unconfirmedDetail": "No podemos confirmar que sea apta para tu restricción «{{restriction}}». Revisa los ingredientes o añade la etiqueta si lo es. Las etiquetas no garantizan la ausencia de alérgenos."
   }
 }

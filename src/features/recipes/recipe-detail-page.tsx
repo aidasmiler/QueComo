@@ -37,6 +37,7 @@ import {
   useSetArchived,
   useUpdateUserState,
 } from './hooks';
+import { DietNotice } from './diet-badge';
 import { useRecipeInsights } from './insights';
 import {
   CookHistory,
@@ -83,7 +84,8 @@ function RecipeView({ recipe }: { recipe: RecipeDetail }) {
   const [servings, setServings] = useState(Number(recipe.base_servings));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const recipes = useMemo(() => [recipe], [recipe]);
-  const insight = useRecipeInsights(recipes).insights.get(recipe.id);
+  const { insights, restrictions } = useRecipeInsights(recipes);
+  const insight = insights.get(recipe.id);
   const userState = useRecipeUserState([recipe.id]);
   const state = userState.data?.get(recipe.id);
   const updateState = useUpdateUserState();
@@ -120,6 +122,7 @@ function RecipeView({ recipe }: { recipe: RecipeDetail }) {
       <PageHeader title={recipe.title} backTo="/recipes" />
 
       {recipe.archived_at && <Alert tone="warning">{t('detail.archivedBanner')}</Alert>}
+      {restrictions.length > 0 && insight && <DietNotice verdict={insight.diet} />}
       {(archive.isError || save.isError || updateState.isError) && (
         <Alert tone="error">{errorMessage(archive.error ?? save.error ?? updateState.error)}</Alert>
       )}
