@@ -1,5 +1,8 @@
 import {
+  Archive,
+  ArchiveRestore,
   BookOpen,
+  CheckSquare,
   CircleAlert,
   CircleCheck,
   Clock,
@@ -10,17 +13,20 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
+  Trash2,
   X,
 } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/components/ui/toast';
 import { AUTO_TAGS, type DurationFilter } from '@/domain/recipes/auto-tags';
 import type { ItemKey } from '@/domain/recipes/catalog';
 import type { AvailabilityFilter } from '@/domain/recipes/equipment';
@@ -32,7 +38,7 @@ import { errorMessage } from '@/lib/supabase/errors';
 import { cn } from '@/lib/utils/cn';
 import type { RecipeSummary, RecipeUserState } from './api';
 import { formatMinutes } from './format';
-import { useRecipeUserState, useRecipes } from './hooks';
+import { useBulkRecipeActions, useRecipeUserState, useRecipes } from './hooks';
 import { useRecipeInsights, type RecipeInsight } from './insights';
 import {
   countActive,
@@ -45,6 +51,7 @@ import {
 } from './recipe-filters';
 import { DietBadge } from './diet-badge';
 import { RecipePhoto } from './recipe-photo';
+import { useRecipeSelection, type BulkResult } from './recipe-selection';
 
 const AVAILABILITY_KEY = 'quecomo.recipes.availability';
 const AVAILABILITY_OPTIONS: AvailabilityFilter[] = ['auto', 'all', 'can', 'missing', 'unknown'];
@@ -119,6 +126,61 @@ export function RecipesPage() {
       hiddenByDiet: equipped.length - shown.length,
     };
   }, [recipes.data, filters, ctx]);
+
+  const toast = useToast();
+  const bulk = useBulkRecipeActions();
+  const archivedView = filters.view === 'archived';
+  const visibleIds = useMemo(() => visible.map((r) => r.id), [visible]);
+  const selection = useRecipeSelection(visibleIds, `${active?.id ?? ''}:${archivedView}`);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const selectedCount = selection.selectedIds.length;
+  const showBar = selection.active && visible.length > 0;
+  if (selection.active && !recipes.isPending && visible.length === 0) selection.cancel();
+
+  useEffect(() => {
+    toast.setRaised(showBar);
+    return () => toast.setRaised(false);
+  }, [toast, showBar]);
+
+  /** Tells what really happened and keeps the failed recipes selected to retry. */
+  function report(kind: 'archive' | 'restore' | 'delete', result: BulkResult, onUndo?: () => void) {
+    selection.keepOnly(result.failed.map((f) => f.id));
+    const done = result.succeeded.length;
+    const count = done + result.failed.length;
+    const error = result.failed[0] ? errorMessage(result.failed[0].error) : '';
+    const action = onUndo && done ? { label: t('bulk.undo'), onClick: onUndo } : undefined;
+    if (!result.failed.length) toast.show(t(`bulk.done.${kind}`, { count }), 'success', { action });
+    else if (done)
+      toast.show(t(`bulk.partial.${kind}`, { done, count, error }), 'error', { action });
+    else toast.show(t(`bulk.failed.${kind}`, { count, error }), 'error');
+  }
+
+  async function undoArchive(ids: string[]) {
+    const result = await bulk.setArchived.mutateAsync({ ids, archived: false });
+    if (result.failed.length) {
+      toast.show(
+        t('bulk.undoFailed', {
+          count: result.failed.length,
+          error: errorMessage(result.failed[0]?.error),
+        }),
+        'error',
+      );
+    } else {
+      toast.show(t('bulk.done.restore', { count: result.succeeded.length }));
+    }
+  }
+
+  async function setArchivedSelected(archived: boolean) {
+    const result = await bulk.setArchived.mutateAsync({ ids: selection.selectedIds, archived });
+    if (archived) report('archive', result, () => void undoArchive(result.succeeded));
+    else report('restore', result);
+  }
+
+  async function deleteSelected() {
+    const chosen = new Set(selection.selectedIds);
+    const result = await bulk.remove.mutateAsync(visible.filter((r) => chosen.has(r.id)));
+    report('delete', result);
+  }
 
   const hasAny = (recipes.data ?? []).some((r) => !r.archived_at);
   const refinements = countActive(filters, defaultAvailability);
@@ -261,8 +323,16 @@ export function RecipesPage() {
         />
       ) : (
         <>
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1" aria-live="polite">
-            <p className="text-fg-muted text-sm">{t('list.count', { count: visible.length })}</p>
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-fg-muted text-sm" aria-live="polite">
+              {t('list.count', { count: visible.length })}
+            </p>
+            {!selection.active && (
+              <Button variant="ghost" size="sm" className="ml-auto" onClick={selection.start}>
+                <CheckSquare aria-hidden="true" />
+                {t('bulk.select')}
+              </Button>
+            )}
             {hiddenByEquipment > 0 && (
               <p className="text-fg-muted text-sm">
                 {t('filters.hiddenByEquipment', { count: hiddenByEquipment })}{' '}
@@ -298,12 +368,80 @@ export function RecipesPage() {
                   catalog={catalog.data}
                   kitchenConfigured={kitchenConfigured}
                   hasRestrictions={restrictions.length > 0}
+                  selection={
+                    selection.active
+                      ? {
+                          selected: selection.selected.has(recipe.id),
+                          onToggle: () => selection.toggle(recipe.id),
+                        }
+                      : undefined
+                  }
                 />
               </li>
             ))}
           </ul>
+          {showBar && (
+            <div
+              role="region"
+              aria-label={t('bulk.barLabel')}
+              className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mt-4 lg:bottom-4"
+            >
+              <div className="border-border bg-surface shadow-float mx-auto flex max-w-2xl flex-wrap items-center gap-2 rounded-xl border p-3">
+                <p className="min-w-0 flex-1 text-sm font-semibold" aria-live="polite">
+                  {t('bulk.selected', { count: selectedCount })}
+                </p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="sm:order-last"
+                  onClick={selection.cancel}
+                  disabled={bulk.pending}
+                >
+                  {t('common:actions.cancel')}
+                </Button>
+                <div className="flex w-full gap-2 sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    disabled={selectedCount === 0 || bulk.pending}
+                    loading={bulk.setArchived.isPending}
+                    onClick={() => void setArchivedSelected(!archivedView)}
+                  >
+                    {archivedView ? (
+                      <ArchiveRestore aria-hidden="true" />
+                    ) : (
+                      <Archive aria-hidden="true" />
+                    )}
+                    {archivedView ? t('bulk.restore') : t('bulk.archive')}
+                  </Button>
+                  <Button
+                    variant="dangerGhost"
+                    size="sm"
+                    className="flex-1"
+                    disabled={selectedCount === 0 || bulk.pending}
+                    loading={bulk.remove.isPending}
+                    onClick={() => setConfirmBulkDelete(true)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    {t('common:actions.delete')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmBulkDelete}
+        onOpenChange={setConfirmBulkDelete}
+        title={t('bulk.deleteTitle', { count: selectedCount })}
+        description={t('bulk.deleteBody', { count: selectedCount, household: active?.name ?? '' })}
+        confirmLabel={t('bulk.deleteConfirm', { count: selectedCount })}
+        confirmDisabled={selectedCount === 0}
+        onConfirm={deleteSelected}
+      />
 
       {catalog.data && (
         <FilterSheet
@@ -621,6 +759,7 @@ function RecipeCard({
   catalog,
   kitchenConfigured,
   hasRestrictions,
+  selection,
 }: {
   recipe: RecipeSummary;
   state?: RecipeUserState;
@@ -628,6 +767,8 @@ function RecipeCard({
   catalog?: Catalog;
   kitchenConfigured: boolean;
   hasRestrictions: boolean;
+  /** In selection mode the whole card toggles a checkbox instead of opening the recipe. */
+  selection?: { selected: boolean; onToggle: () => void };
 }) {
   const { t } = useTranslation(['recipes', 'catalog']);
   const minutes = insight?.times.total.minutes ?? null;
@@ -635,11 +776,10 @@ function RecipeCard({
   const category = recipe.categoryKeys
     .map((key) => catalog?.maps.category.get(key))
     .find((item) => item !== undefined);
-  return (
-    <Link
-      to={`/recipes/${recipe.id}`}
-      className="group border-border/70 bg-surface shadow-card hover:shadow-float focus-visible:ring-primary flex h-full flex-col overflow-hidden rounded-lg border transition-shadow focus-visible:ring-2 focus-visible:outline-none"
-    >
+  const cardClass =
+    'group border-border/70 bg-surface shadow-card hover:shadow-float flex h-full flex-col overflow-hidden rounded-lg border transition-shadow';
+  const body = (
+    <>
       <div className="relative">
         <RecipePhoto path={recipe.photo_path} alt="" className="aspect-[4/3] w-full" />
         {state?.favorite && (
@@ -707,6 +847,37 @@ function RecipeCard({
           )}
         </div>
       </div>
+    </>
+  );
+  if (selection) {
+    return (
+      <label
+        className={cn(
+          cardClass,
+          'has-[:focus-visible]:ring-primary relative cursor-pointer has-[:focus-visible]:ring-2',
+          selection.selected && 'border-primary ring-primary ring-2',
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={selection.selected}
+          onChange={selection.onToggle}
+          aria-label={t('bulk.selectRecipe', { title: recipe.title })}
+          className="accent-primary border-border absolute top-3 left-3 z-10 size-6 rounded"
+        />
+        {body}
+      </label>
+    );
+  }
+  return (
+    <Link
+      to={`/recipes/${recipe.id}`}
+      className={cn(
+        cardClass,
+        'focus-visible:ring-primary focus-visible:ring-2 focus-visible:outline-none',
+      )}
+    >
+      {body}
     </Link>
   );
 }

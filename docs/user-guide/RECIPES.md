@@ -20,7 +20,7 @@ Con «Dictar receta» puedes decirla en voz alta: el título, «ingredientes» y
 
 Mientras creas una receta, QuéComo guarda un borrador en este dispositivo (sin la foto). Si sales sin guardar, al volver podrás recuperarlo o descartarlo. Se borra al guardar la receta, al descartarlo y al cerrar sesión.
 
-Desde una receta puedes marcarla como favorita, valorarla, duplicarla, archivarla o eliminarla. Favoritas y valoraciones son tuyas; el resto del hogar tiene las suyas.
+Desde una receta puedes marcarla como favorita, valorarla, duplicarla, archivarla o eliminarla. Favoritas y valoraciones son tuyas; el resto del hogar tiene las suyas. Para archivar, restaurar o eliminar varias a la vez, pulsa «Seleccionar» en el listado, marca las recetas y elige la acción; al archivar puedes «Deshacer».
 
 Las fotos son privadas del hogar. Puedes elegirla al crear la receta (se sube al guardar) o cambiarla al editarla.
 
@@ -82,7 +82,7 @@ With “Dictate recipe” you can say it out loud: the title, “ingredients” 
 
 While you create a recipe, QuéComo keeps a draft on this device (without the photo). If you leave without saving, you can recover or discard it when you come back. It is deleted when you save the recipe, discard it or sign out.
 
-From a recipe you can favourite it, rate it, duplicate, archive or delete it. Favourites and ratings are yours; other members have their own.
+From a recipe you can favourite it, rate it, duplicate, archive or delete it. Favourites and ratings are yours; other members have their own. To archive, restore or delete several at once, tap “Select” in the list, tick the recipes and choose the action; archiving can be undone with “Undo”.
 
 Photos are private to the household. You can pick one while creating the recipe (it is uploaded when you save) or change it when editing.
 

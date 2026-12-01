@@ -499,6 +499,48 @@
     "notForYouDetail": "No encaja con tu restricción «{{restriction}}»: lleva «{{term}}».",
     "unconfirmedDetail": "No podemos confirmar que sea apta para tu restricción «{{restriction}}». Revisa los ingredientes o añade la etiqueta si lo es. Las etiquetas no garantizan la ausencia de alérgenos."
   },
+  "bulk": {
+    "select": "Seleccionar",
+    "selectRecipe": "Seleccionar «{{title}}»",
+    "barLabel": "Acciones con las recetas seleccionadas",
+    "selected_one": "{{count}} receta seleccionada",
+    "selected_other": "{{count}} recetas seleccionadas",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "undo": "Deshacer",
+    "done": {
+      "archive_one": "Receta archivada",
+      "archive_other": "{{count}} recetas archivadas",
+      "restore_one": "Receta restaurada",
+      "restore_other": "{{count}} recetas restauradas",
+      "delete_one": "Receta eliminada",
+      "delete_other": "{{count}} recetas eliminadas"
+    },
+    "partial": {
+      "archive_one": "Se archivaron {{done}} de {{count}} recetas. Las demás siguen seleccionadas para reintentarlo: {{error}}",
+      "archive_other": "Se archivaron {{done}} de {{count}} recetas. Las demás siguen seleccionadas para reintentarlo: {{error}}",
+      "restore_one": "Se restauraron {{done}} de {{count}} recetas. Las demás siguen seleccionadas para reintentarlo: {{error}}",
+      "restore_other": "Se restauraron {{done}} de {{count}} recetas. Las demás siguen seleccionadas para reintentarlo: {{error}}",
+      "delete_one": "Se eliminaron {{done}} de {{count}} recetas. Las demás siguen seleccionadas para reintentarlo: {{error}}",
+      "delete_other": "Se eliminaron {{done}} de {{count}} recetas. Las demás siguen seleccionadas para reintentarlo: {{error}}"
+    },
+    "failed": {
+      "archive_one": "No se pudo archivar la receta: {{error}}",
+      "archive_other": "No se pudo archivar ninguna de las {{count}} recetas: {{error}}",
+      "restore_one": "No se pudo restaurar la receta: {{error}}",
+      "restore_other": "No se pudo restaurar ninguna de las {{count}} recetas: {{error}}",
+      "delete_one": "No se pudo eliminar la receta: {{error}}",
+      "delete_other": "No se pudo eliminar ninguna de las {{count}} recetas: {{error}}"
+    },
+    "undoFailed_one": "No se pudo restaurar {{count}} receta: {{error}}",
+    "undoFailed_other": "No se pudieron restaurar {{count}} recetas: {{error}}",
+    "deleteTitle_one": "¿Eliminar {{count}} receta?",
+    "deleteTitle_other": "¿Eliminar {{count}} recetas?",
+    "deleteBody_one": "Se eliminará permanentemente del recetario compartido de «{{household}}», para todas las personas del hogar y con su foto. No se puede deshacer. Si solo quieres quitarla de la vista, archívala.",
+    "deleteBody_other": "Se eliminarán permanentemente del recetario compartido de «{{household}}», para todas las personas del hogar y con sus fotos. No se puede deshacer. Si solo quieres quitarlas de la vista, archívalas.",
+    "deleteConfirm_one": "Eliminar {{count}} receta",
+    "deleteConfirm_other": "Eliminar {{count}} recetas"
+  },
   "import": {
     "entryTitle": "¿La tienes escrita o prefieres dictarla?",
     "entryBody": "Pega la receta entera o díctala y rellenamos el formulario. Podrás revisarlo todo antes de guardar.",
