@@ -44,10 +44,12 @@ import {
   countActive,
   EMPTY_FILTERS,
   matchesBase,
-  matchesFilters,
+  matchesDiet,
+  matchesEquipment,
   type FilterContext,
   type RecipeFilters,
 } from './recipe-filters';
+import { DietBadge } from './diet-badge';
 import { RecipePhoto } from './recipe-photo';
 import { useRecipeSelection, type BulkResult } from './recipe-selection';
 
@@ -79,7 +81,7 @@ export function RecipesPage() {
   const catalog = useCatalog();
   const ids = useMemo(() => (recipes.data ?? []).map((r) => r.id), [recipes.data]);
   const userState = useRecipeUserState(ids);
-  const { insights, kitchen } = useRecipeInsights(recipes.data);
+  const { insights, kitchen, restrictions } = useRecipeInsights(recipes.data);
   const [defaultAvailability, setDefaultAvailability] = useState(readDefaultAvailability);
   const [filters, setFilters] = useState<RecipeFilters>(() => ({
     ...EMPTY_FILTERS,
@@ -114,10 +116,15 @@ export function RecipesPage() {
     [insights, userState.data, kitchenConfigured, searchText],
   );
 
-  const { visible, hiddenByEquipment } = useMemo(() => {
+  const { visible, hiddenByEquipment, hiddenByDiet } = useMemo(() => {
     const base = (recipes.data ?? []).filter((r) => matchesBase(r, filters, ctx));
-    const shown = base.filter((r) => matchesFilters(r, filters, ctx));
-    return { visible: shown, hiddenByEquipment: base.length - shown.length };
+    const equipped = base.filter((r) => matchesEquipment(r, filters, ctx));
+    const shown = equipped.filter((r) => matchesDiet(r, filters, ctx));
+    return {
+      visible: shown,
+      hiddenByEquipment: base.length - equipped.length,
+      hiddenByDiet: equipped.length - shown.length,
+    };
   }, [recipes.data, filters, ctx]);
 
   const toast = useToast();
@@ -291,9 +298,18 @@ export function RecipesPage() {
         <EmptyState
           icon={Search}
           title={t('list.noResultsTitle')}
-          body={hiddenByEquipment > 0 ? t('filters.allHiddenByEquipment') : t('list.noResultsBody')}
+          body={
+            hiddenByDiet > 0
+              ? t('filters.allHiddenByDiet')
+              : hiddenByEquipment > 0
+                ? t('filters.allHiddenByEquipment')
+                : t('list.noResultsBody')
+          }
           action={
             <div className="flex flex-wrap justify-center gap-2">
+              {hiddenByDiet > 0 && (
+                <Button onClick={() => update({ diet: 'all' })}>{t('filters.showAllDiet')}</Button>
+              )}
               {hiddenByEquipment > 0 && (
                 <Button onClick={() => update({ availability: 'all' })}>
                   {t('filters.showAll')}
@@ -329,6 +345,18 @@ export function RecipesPage() {
                 </button>
               </p>
             )}
+            {hiddenByDiet > 0 && (
+              <p className="text-fg-muted text-sm">
+                {t('filters.hiddenByDiet', { count: hiddenByDiet })}{' '}
+                <button
+                  type="button"
+                  className="text-primary min-h-11 font-semibold underline underline-offset-4"
+                  onClick={() => update({ diet: 'all' })}
+                >
+                  {t('filters.showAllDiet')}
+                </button>
+              </p>
+            )}
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((recipe) => (
@@ -339,6 +367,7 @@ export function RecipesPage() {
                   insight={insights.get(recipe.id)}
                   catalog={catalog.data}
                   kitchenConfigured={kitchenConfigured}
+                  hasRestrictions={restrictions.length > 0}
                   selection={
                     selection.active
                       ? {
@@ -495,6 +524,13 @@ function ActiveFilters({
       key: 'availability',
       label: t(`filters.availability.${filters.availability}`),
       remove: () => onChange({ availability: defaultAvailability }),
+    });
+  }
+  if (filters.diet === 'all') {
+    chips.push({
+      key: 'diet',
+      label: t('filters.dietAllChip'),
+      remove: () => onChange({ diet: 'mine' }),
     });
   }
   if (!chips.length) return null;
@@ -722,6 +758,7 @@ function RecipeCard({
   insight,
   catalog,
   kitchenConfigured,
+  hasRestrictions,
   selection,
 }: {
   recipe: RecipeSummary;
@@ -729,6 +766,7 @@ function RecipeCard({
   insight?: RecipeInsight;
   catalog?: Catalog;
   kitchenConfigured: boolean;
+  hasRestrictions: boolean;
   /** In selection mode the whole card toggles a checkbox instead of opening the recipe. */
   selection?: { selected: boolean; onToggle: () => void };
 }) {
@@ -775,6 +813,7 @@ function RecipeCard({
           </span>
         )}
         <h2 className="text-xl leading-tight group-hover:underline">{recipe.title}</h2>
+        {hasRestrictions && insight && <DietBadge verdict={insight.diet} />}
         {recipe.description && (
           <p className="text-fg-muted line-clamp-2 text-sm">{recipe.description}</p>
         )}

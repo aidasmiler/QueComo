@@ -33,6 +33,9 @@ function recipe(id: string, patch: Partial<RecipeSummary> = {}): RecipeSummary {
     created_by: null,
     updated_at: '',
     equipment_status: 'unspecified',
+    dismissed_suggestions: [],
+    optionalUtensils: [],
+    dietIngredients: [],
     categoryKeys: [],
     tagKeys: [],
     equipment: { status: 'unspecified', methods: [] },
@@ -117,6 +120,29 @@ describe('recipe filters', () => {
     const ctx = context(['def:oven']);
     const base = recipes.filter((r) => matchesBase(r, EMPTY_FILTERS, ctx));
     expect(base).toHaveLength(3);
+  });
+
+  it("hides recipes that break the person's diet unless they ask to see all", () => {
+    const omelette = recipe('omelette', {
+      dietIngredients: [{ original_text: '3 huevos', name: 'huevo', optional: false }],
+    });
+    const salad = recipe('salad', {
+      dietIngredients: [{ original_text: 'lechuga', name: 'lechuga', optional: false }],
+    });
+    const kitchen = { configured: false, available: new Set<never>() };
+    const ctx: FilterContext = {
+      insights: new Map(
+        [omelette, salad].map((r) => [r.id, computeInsight(r, kitchen, [], 'me', ['vegan'])]),
+      ),
+      favorites: () => false,
+      kitchenConfigured: false,
+      searchText: (r) => r.title,
+    };
+    const shown = (filters = EMPTY_FILTERS) =>
+      [omelette, salad].filter((r) => matchesFilters(r, filters, ctx)).map((r) => r.id);
+    expect(shown()).toEqual(['salad']);
+    expect(shown({ ...EMPTY_FILTERS, diet: 'all' })).toEqual(['omelette', 'salad']);
+    expect(countActive({ ...EMPTY_FILTERS, diet: 'all' }, 'auto')).toBe(1);
   });
 
   it('counts active refinements', () => {
