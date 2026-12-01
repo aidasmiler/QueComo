@@ -12,14 +12,22 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils/cn';
 
 type ToastTone = 'success' | 'error' | 'info';
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
+  action?: ToastAction;
 }
 
 interface ToastApi {
-  show: (message: string, tone?: ToastTone) => void;
+  show: (message: string, tone?: ToastTone, options?: { action?: ToastAction }) => void;
+  /** Lifts the toasts above a bar pinned to the bottom of the screen (e.g. a selection bar). */
+  setRaised: (raised: boolean) => void;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -27,6 +35,7 @@ const ToastContext = createContext<ToastApi | null>(null);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [items, setItems] = useState<ToastItem[]>([]);
+  const [raised, setRaised] = useState(false);
   const nextId = useRef(1);
 
   const dismiss = useCallback((id: number) => {
@@ -34,22 +43,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const show = useCallback(
-    (message: string, tone: ToastTone = 'success') => {
+    (message: string, tone: ToastTone = 'success', options: { action?: ToastAction } = {}) => {
       const id = nextId.current++;
-      setItems((current) => [...current.slice(-2), { id, message, tone }]);
-      window.setTimeout(() => dismiss(id), tone === 'error' ? 7000 : 4000);
+      setItems((current) => [...current.slice(-2), { id, message, tone, action: options.action }]);
+      // Longer when there is something to do (an undo) or to read (an error).
+      window.setTimeout(() => dismiss(id), tone === 'error' || options.action ? 8000 : 4000);
     },
     [dismiss],
   );
 
-  const api = useMemo(() => ({ show }), [show]);
+  const api = useMemo(() => ({ show, setRaised }), [show]);
 
   return (
     <ToastContext.Provider value={api}>
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6"
+        className={cn(
+          'pointer-events-none fixed inset-x-0 z-[60] flex flex-col items-center gap-2 px-4',
+          raised
+            ? 'bottom-[calc(14rem+env(safe-area-inset-bottom))] lg:bottom-28'
+            : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6',
+        )}
       >
         {items.map((item) => (
           <div
@@ -66,6 +81,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-olive-200" />
             )}
             <span className="flex-1">{item.message}</span>
+            {item.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  dismiss(item.id);
+                  item.action?.onClick();
+                }}
+                className="min-h-9 rounded-full px-3 font-semibold text-olive-200 underline underline-offset-4 hover:bg-white/10"
+              >
+                {item.action.label}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => dismiss(item.id)}

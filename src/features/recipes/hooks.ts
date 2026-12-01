@@ -3,6 +3,7 @@ import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { queryKeys } from '@/lib/query/keys';
 import * as api from './api';
+import { runBulk } from './recipe-selection';
 
 function useHouseholdId() {
   const { active } = useActiveHousehold();
@@ -124,4 +125,31 @@ export function useUpdateUserState() {
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: queryKeys.recipeUserState(user.id, householdId) }),
   });
+}
+
+/**
+ * The same archive/restore/delete operations as the recipe page, on several recipes at once.
+ * Each recipe is handled separately (permissions and photo cleanup included) and the list is
+ * refreshed once at the end.
+ */
+export function useBulkRecipeActions() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidateRecipes();
+  const setArchived = useMutation({
+    mutationFn: ({ ids, archived }: { ids: readonly string[]; archived: boolean }) =>
+      runBulk(ids, (id) => api.setArchived(id, archived)),
+    onSettled: () => invalidate(),
+  });
+  const remove = useMutation({
+    mutationFn: async (recipes: readonly Pick<api.Recipe, 'id' | 'photo_path'>[]) => {
+      const byId = new Map(recipes.map((r) => [r.id, r]));
+      const result = await runBulk([...byId.keys()], (id) =>
+        api.deleteRecipe(byId.get(id) as Pick<api.Recipe, 'id' | 'photo_path'>),
+      );
+      for (const id of result.succeeded) qc.removeQueries({ queryKey: queryKeys.recipe(id) });
+      return result;
+    },
+    onSettled: () => invalidate(),
+  });
+  return { setArchived, remove, pending: setArchived.isPending || remove.isPending };
 }
