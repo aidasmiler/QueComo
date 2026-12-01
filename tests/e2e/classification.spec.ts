@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { backendEnabled, expectNoHorizontalOverflow, signUp, uniqueEmail } from './helpers';
+import {
+  backendEnabled,
+  expectNoHorizontalOverflow,
+  signUp,
+  uniqueEmail,
+  openDetails,
+} from './helpers';
 
 // Runs against the shared TEST Supabase project only (never production). Enable with E2E_BACKEND=1.
 test.describe('smart classification (real backend)', () => {
@@ -19,6 +25,7 @@ test.describe('smart classification (real backend)', () => {
       .fill('Cocer las verduras en una olla.\nTriturar con la batidora de mano.');
 
     // High confidence: preselected and shown as added by QuéComo.
+    await openDetails(page, 'organisation');
     const soups = page.getByRole('button', { name: 'Sopas y cremas', exact: true, pressed: true });
     await expect(soups).toBeVisible();
     await expect(page.getByRole('button', { name: 'Quitar Sopas y cremas' })).toBeVisible();
@@ -36,6 +43,7 @@ test.describe('smart classification (real backend)', () => {
     ).toBeVisible();
 
     // Utensils are never added on their own: the person decides how each one is used.
+    await openDetails(page, 'equipment');
     await expect(page.getByLabel('Sin especificar')).toBeChecked();
     await page.getByRole('combobox', { name: 'Batidora de mano' }).selectOption('required');
     await expect(page.getByLabel('Indicar utensilios')).toBeChecked();
@@ -51,6 +59,7 @@ test.describe('smart classification (real backend)', () => {
     // Editing: the saved rejection is kept and nothing is changed by itself.
     await page.getByRole('link', { name: 'Editar' }).click();
     await page.getByLabel('Título').fill('Crema de calabacín E2E v2');
+    await openDetails(page, 'organisation');
     await page.getByRole('button', { name: 'Volver a analizar' }).click();
     await expect(
       page.getByRole('button', { name: 'Sopas y cremas', exact: true, pressed: false }),
@@ -69,6 +78,7 @@ test.describe('smart classification (real backend)', () => {
 
     await page.goto('/recipes/new');
     await page.getByLabel('Título').fill('Tarta de chocolate E2E');
+    await openDetails(page, 'organisation');
     await expect(page.getByRole('button', { name: 'Quitar Cumple' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Quitar Postres y repostería' })).toBeVisible();
   });

@@ -90,6 +90,8 @@ adaptador de entrada → normalización → extracción → borrador de receta c
 - **Reutilización**: `paste.ts` y `quantity.ts` para ingredientes y pasos; `ClassifiableRecipe` + `RecipeClassifier` para clasificar; el mismo esquema Zod y `save_recipe` para validar y guardar.
 - Solo se implementará lo necesario en cada PR: el formulario simplificado (§106) primero y después texto completo + dictado (§107), sin botones activos para importaciones aún no disponibles.
 
+**Formulario simplificado (§106, ADR 0009, implementado):** `recipe-form-page.tsx` (lo básico, envío y borradores), `recipe-form-details.tsx` («Añadir más detalles», 7 apartados con `components/ui/disclosure.tsx`), `recipe-form-photo.tsx` (foto pendiente en memoria y foto de recetas existentes), `recipe-form-schema.ts` (esquema Zod único, valores iniciales y esquema laxo de borrador) y `recipe-drafts.ts` (borradores en `localStorage` por usuario y hogar). El dominio `src/domain/recipes/form-sections.ts` decide en qué apartado vive cada campo y qué apartados tienen datos. El texto completo y el dictado (§107) rellenarán este mismo formulario.
+
 ### Planificador, productos y nutrición: modelo previsto (§108–§109, propuesta)
 
 Propuesta para validar antes de la primera migración del planificador; no hay tablas todavía. Sigue las convenciones de ADR 0003/0007 (RLS de miembros, `household_id` en cada fila, FK compuestas, referencias «A o B» con `num_nonnulls`).

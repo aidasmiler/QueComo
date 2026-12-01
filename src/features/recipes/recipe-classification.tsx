@@ -19,7 +19,7 @@ import { useCatalog, type CatalogItem } from '@/features/catalogs/hooks';
 import { TagBadge } from '@/features/catalogs/catalog-ui';
 import { cn } from '@/lib/utils/cn';
 import type { RecipeClassification, UtensilRole } from './recipe-classification-state';
-import type { RecipeFormValues } from './recipe-form-page';
+import type { RecipeFormValues } from './recipe-form-schema';
 
 const minutes = (v: string) => (v.trim() === '' ? null : Number(v));
 
@@ -30,9 +30,12 @@ const minutes = (v: string) => (v.trim() === '' ? null : Number(v));
 export function SmartClassification({
   control,
   api,
+  embedded = false,
 }: {
   control: Control<RecipeFormValues>;
   api: RecipeClassification;
+  /** Inside another card ("Añadir más detalles"): no card of its own. */
+  embedded?: boolean;
 }) {
   const { t } = useTranslation(['recipes', 'catalog']);
   const catalog = useCatalog();
@@ -54,6 +57,7 @@ export function SmartClassification({
       ],
     });
   if (!catalog.data || !api.ready) return null;
+  const Heading = embedded ? 'h4' : 'h2';
   const maps = catalog.data.maps;
   const selection = { category: categories, tag: tagKeys };
 
@@ -97,13 +101,19 @@ export function SmartClassification({
     maps[s.kind].get(s.key);
 
   return (
-    <Card className="flex flex-col gap-4" aria-labelledby="smart-classification-title">
+    <Card
+      className={cn('flex flex-col gap-4', embedded && 'border-0 p-0 shadow-none')}
+      aria-labelledby="smart-classification-title"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 id="smart-classification-title" className="flex items-center gap-2 text-xl">
+          <Heading
+            id="smart-classification-title"
+            className={cn('flex items-center gap-2', embedded ? 'font-sans text-base' : 'text-xl')}
+          >
             <Sparkles aria-hidden="true" className="text-primary size-5" />
             {t('classification.title')}
-          </h2>
+          </Heading>
           <p className="text-fg-muted mt-1 text-sm">{t('classification.hint')}</p>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={api.reanalyse}>
@@ -379,4 +389,77 @@ function reasonText(t: T, r: Reason): string {
     default:
       return t(`classification.reason.${r.code}`);
   }
+}
+
+/**
+ * Compact view for the basic form: what is already chosen and how many suggestions wait.
+ * Reviewing them opens "Categorías y etiquetas" inside "Añadir más detalles".
+ */
+export function ClassificationSummary({
+  control,
+  api,
+  onReview,
+}: {
+  control: Control<RecipeFormValues>;
+  api: RecipeClassification;
+  onReview: () => void;
+}) {
+  const { t } = useTranslation('recipes');
+  const catalog = useCatalog();
+  const [categories, tagKeys, methods, optional] = useWatch({
+    control,
+    name: ['categories', 'tagKeys', 'methods', 'optionalUtensils'],
+  });
+  if (!catalog.data || !api.ready) return null;
+  const maps = catalog.data.maps;
+  const selection = { category: categories, tag: tagKeys };
+  const inEquipment = new Set<ItemKey>([...methods.flatMap((m) => m.utensils), ...optional]);
+  const waiting =
+    pendingSuggestions(api.suggestions, selection, api.decisions, { includeLow: false }).length +
+    pendingUtensils(api.suggestions, api.decisions, inEquipment, { includeLow: false }).length;
+  const names = [
+    ...categories.map((k) => maps.category.get(k)?.name),
+    ...tagKeys.map((k) => maps.tag.get(k)?.name),
+  ].filter((n): n is string => Boolean(n));
+  const shown = names.slice(0, 6);
+
+  return (
+    <Card className="flex flex-col gap-3" aria-labelledby="classification-summary-title">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="classification-summary-title" className="flex items-center gap-2 text-xl">
+          <Sparkles aria-hidden="true" className="text-primary size-5" />
+          {t('form.quickClass.title')}
+        </h2>
+        <Button type="button" variant="ghost" size="sm" onClick={onReview}>
+          {t('form.quickClass.review')}
+        </Button>
+      </div>
+      <div aria-live="polite" className="flex flex-col gap-2">
+        {shown.length > 0 ? (
+          <ul className="flex flex-wrap gap-2" aria-label={t('form.quickClass.chosen')}>
+            {shown.map((name) => (
+              <li
+                key={name}
+                className="bg-primary-soft inline-flex min-h-8 items-center rounded-full px-3 text-sm font-semibold text-olive-800"
+              >
+                {name}
+              </li>
+            ))}
+            {names.length > shown.length && (
+              <li className="text-fg-muted inline-flex min-h-8 items-center px-1 text-sm">
+                {t('form.quickClass.more', { count: names.length - shown.length })}
+              </li>
+            )}
+          </ul>
+        ) : (
+          <p className="text-fg-muted text-sm">{t('form.quickClass.none')}</p>
+        )}
+        {waiting > 0 && (
+          <p className="text-sm font-semibold">
+            {t('form.quickClass.pending', { count: waiting })}
+          </p>
+        )}
+      </div>
+    </Card>
+  );
 }

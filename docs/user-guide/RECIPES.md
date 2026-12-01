@@ -10,11 +10,15 @@ En Recetas está el recetario del hogar activo: todos sus miembros ven y pueden 
 
 Pulsa «Nueva receta» y escribe cada ingrediente como lo dirías («400 g de arroz», «sal al gusto»). QuéComo separa la cantidad cuando es segura y conserva tu texto.
 
+Al abrir «Nueva receta» solo ves lo básico: título, raciones, tiempo total, foto, ingredientes y pasos. Con eso ya puedes guardar. Lo demás (descripción, tiempos detallados, categorías y etiquetas, utensilios, conservación, notas y temporizadores) está en «Añadir más detalles», en apartados plegables que muestran un resumen aunque estén cerrados.
+
 Al crear una receta, pega de golpe todos los ingredientes y todos los pasos en sus recuadros y pulsa «Separar»: QuéComo los divide en filas que puedes revisar antes de guardar. Si prefieres, «Añadir uno a uno»; y en una receta ya creada, «Pegar más».
+
+Mientras creas una receta, QuéComo guarda un borrador en este dispositivo (sin la foto). Si sales sin guardar, al volver podrás recuperarlo o descartarlo. Se borra al guardar la receta, al descartarlo y al cerrar sesión.
 
 Desde una receta puedes marcarla como favorita, valorarla, duplicarla, archivarla o eliminarla. Favoritas y valoraciones son tuyas; el resto del hogar tiene las suyas. Para archivar, restaurar o eliminar varias a la vez, pulsa «Seleccionar» en el listado, marca las recetas y elige la acción; al archivar puedes «Deshacer».
 
-Las fotos son privadas del hogar. Puedes añadirlas al editar una receta ya guardada.
+Las fotos son privadas del hogar. Puedes elegirla al crear la receta (se sube al guardar) o cambiarla al editarla.
 
 ### Ajustar raciones
 
@@ -64,11 +68,15 @@ Recipes holds the active household's recipe book: every member sees and can edit
 
 Tap “New recipe” and write each ingredient as you'd say it (“400 g rice”, “salt to taste”). QuéComo splits out the quantity when it's safe and keeps your text.
 
+“New recipe” starts with just the basics: title, servings, total time, photo, ingredients and steps. That's enough to save. Everything else (description, detailed times, categories and tags, utensils, storage, notes and timers) is under “Add more details”, in collapsible sections that show a summary even when closed.
+
 When creating a recipe, paste all the ingredients and all the steps into their boxes and tap «Split»: QuéComo turns them into rows you can review before saving. You can also «Add one by one», and use «Paste more» on an existing recipe.
+
+While you create a recipe, QuéComo keeps a draft on this device (without the photo). If you leave without saving, you can recover or discard it when you come back. It is deleted when you save the recipe, discard it or sign out.
 
 From a recipe you can favourite it, rate it, duplicate, archive or delete it. Favourites and ratings are yours; other members have their own. To archive, restore or delete several at once, tap “Select” in the list, tick the recipes and choose the action; archiving can be undone with “Undo”.
 
-Photos are private to the household. You can add one when editing a saved recipe.
+Photos are private to the household. You can pick one while creating the recipe (it is uploaded when you save) or change it when editing.
 
 ### Adjusting servings
 

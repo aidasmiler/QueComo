@@ -22,7 +22,7 @@ import type { ItemKey } from '@/domain/recipes/catalog';
 import { splitIngredientLines, splitSteps } from '@/domain/recipes/paste';
 import { parseIngredientLine } from '@/domain/recipes/quantity';
 import { useCatalog } from '@/features/catalogs/hooks';
-import type { RecipeFormValues } from './recipe-form-page';
+import type { RecipeFormValues } from './recipe-form-schema';
 
 /** Form fields the classifier reads. Anything else (times, equipment...) does not re-run it. */
 const CONTENT_FIELDS = [

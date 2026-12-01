@@ -1,134 +1,75 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowDown, ArrowUp, ClipboardPaste, ImagePlus, Plus, Trash2, X } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useController, useFieldArray, useForm, useWatch, type Control } from 'react-hook-form';
+import { ArrowDown, ArrowUp, ClipboardPaste, History, Plus, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import {
+  useController,
+  useFieldArray,
+  useForm,
+  useWatch,
+  type Control,
+  type FieldErrors,
+  type Path,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
 import { PageHeader } from '@/components/shared/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Dialog } from '@/components/ui/dialog';
-import { splitIngredientLines, splitSteps } from '@/domain/recipes/paste';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
+import { keyRef } from '@/domain/recipes/catalog';
+import { sectionDomId, sectionForField, type DetailSection } from '@/domain/recipes/form-sections';
+import { splitIngredientLines, splitSteps } from '@/domain/recipes/paste';
+import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 import { formatQuantity, parseIngredientLine, parseNumber } from '@/domain/recipes/quantity';
+import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { errorMessage } from '@/lib/supabase/errors';
-import { cn } from '@/lib/utils/cn';
-import { keyRef, type ItemKey } from '@/domain/recipes/catalog';
-import type { EquipmentStatus } from '@/domain/recipes/equipment';
-import { ChipPicker, UtensilPicker } from '@/features/catalogs/catalog-pickers';
-import { useCatalog } from '@/features/catalogs/hooks';
 import type { RecipeDetail, RecipeInput } from './api';
-import { useRecipe, useRemovePhoto, useSaveRecipe, useUploadPhoto } from './hooks';
-import { preparePhoto } from './image';
-import { RecipePhoto } from './recipe-photo';
-import { SmartClassification } from './recipe-classification';
+import { useRecipe, useSaveRecipe, useUploadPhoto } from './hooks';
+import { ClassificationSummary } from './recipe-classification';
+import { ClassificationContext, useRecipeClassification } from './recipe-classification-state';
+import { clearDraft, readDraft, writeDraft, type RecipeDraft } from './recipe-drafts';
+import { RecipeDetails } from './recipe-form-details';
+import { PendingPhotoField, PhotoField, type PendingPhoto } from './recipe-form-photo';
 import {
-  ClassificationContext,
-  useClassification,
-  useRecipeClassification,
-} from './recipe-classification-state';
+  hasDraftContent,
+  recipeFormSchema,
+  toFormValues,
+  type RecipeFormValues,
+  type ValidationKey,
+} from './recipe-form-schema';
 
-const optionalMinutes = z
-  .string()
-  .trim()
-  .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 10000), 'minutes');
+export type { RecipeFormValues } from './recipe-form-schema';
 
-const schema = z.object({
-  title: z.string().trim().min(1, 'titleRequired').max(120, 'titleRequired'),
-  description: z.string().max(2000),
-  baseServings: z
-    .string()
-    .trim()
-    .refine((v) => {
-      const n = parseNumber(v);
-      return n !== null && n >= 0.5 && n <= 100;
-    }, 'servings'),
-  difficulty: z.enum(['', 'easy', 'medium', 'hard']),
-  activeMinutes: optionalMinutes,
-  passiveMinutes: optionalMinutes,
-  totalMinutes: optionalMinutes,
-  categories: z.array(z.custom<ItemKey>()).max(20),
-  tagKeys: z.array(z.custom<ItemKey>()).max(30),
-  equipmentStatus: z.enum(['unspecified', 'none', 'defined']),
-  methods: z
-    .array(z.object({ label: z.string().max(60), utensils: z.array(z.custom<ItemKey>()).max(20) }))
-    .max(5),
-  /** Utensils that help but are not needed: never used to hide a recipe. */
-  optionalUtensils: z.array(z.custom<ItemKey>()).max(20),
-  sourceUrl: z
-    .string()
-    .trim()
-    .max(2000)
-    .refine((v) => v === '' || /^https?:\/\/\S+$/i.test(v), 'url'),
-  sourceAuthor: z.string().max(120),
-  notes: z.string().max(4000),
-  storageNotes: z.string().max(1000),
-  freezingNotes: z.string().max(1000),
-  reheatingNotes: z.string().max(1000),
-  ingredients: z.array(z.object({ text: z.string().max(300), optional: z.boolean() })),
-  steps: z.array(z.object({ body: z.string().max(4000), timer: optionalMinutes })),
-  /** Pasted text not yet split into rows (new recipes start here). */
-  ingredientsPaste: z.string().max(30000),
-  stepsPaste: z.string().max(60000),
-});
-
-type FormValues = z.infer<typeof schema>;
-export type RecipeFormValues = FormValues;
-type ValidationKey =
-  | 'titleRequired'
-  | 'servings'
-  | 'ingredientsRequired'
-  | 'stepsRequired'
-  | 'minutes'
-  | 'url'
-  | 'equipmentRequired';
+/** Pause after the last change before writing the local draft. */
+const DRAFT_SAVE_DELAY_MS = 600;
 
 const minutesOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
 const textOrNull = (v: string) => (v.trim() === '' ? null : v.trim());
 
-function toFormValues(recipe?: RecipeDetail): FormValues {
-  return {
-    title: recipe?.title ?? '',
-    description: recipe?.description ?? '',
-    baseServings: recipe ? String(Number(recipe.base_servings)) : '4',
-    difficulty: (recipe?.difficulty as FormValues['difficulty']) ?? '',
-    activeMinutes: recipe?.active_minutes?.toString() ?? '',
-    passiveMinutes: recipe?.passive_minutes?.toString() ?? '',
-    totalMinutes: recipe?.total_minutes?.toString() ?? '',
-    categories: recipe?.categoryKeys ?? [],
-    tagKeys: recipe?.tagKeys ?? [],
-    equipmentStatus: recipe?.equipment.status ?? 'unspecified',
-    methods: recipe?.equipment.methods.length
-      ? recipe.equipment.methods.map((m) => ({ label: m.label ?? '', utensils: m.utensils }))
-      : [{ label: '', utensils: [] }],
-    optionalUtensils: recipe?.optionalUtensils ?? [],
-    sourceUrl: recipe?.source_url ?? '',
-    sourceAuthor: recipe?.source_author ?? '',
-    notes: recipe?.notes ?? '',
-    storageNotes: recipe?.storage_notes ?? '',
-    freezingNotes: recipe?.freezing_notes ?? '',
-    reheatingNotes: recipe?.reheating_notes ?? '',
-    ingredients: recipe?.ingredients.length
-      ? recipe.ingredients.map((i) => ({ text: i.original_text, optional: i.optional }))
-      : [],
-    steps: recipe?.steps.length
-      ? recipe.steps.map((s) => ({ body: s.body, timer: s.timer_minutes?.toString() ?? '' }))
-      : [],
-    ingredientsPaste: '',
-    stepsPaste: '',
-  };
+/** Paths of every field with an error, in the order the resolver reported them. */
+function errorPaths(errors: FieldErrors, prefix = ''): string[] {
+  const out: string[] = [];
+  for (const [key, value] of Object.entries(errors)) {
+    if (key === 'ref' || key === 'root' || !value || typeof value !== 'object') continue;
+    const path = prefix ? `${prefix}.${key}` : key;
+    if ('type' in value) out.push(path);
+    else out.push(...errorPaths(value as FieldErrors, path));
+  }
+  return out;
 }
 
 export function RecipeFormPage() {
   const { recipeId } = useParams();
-  if (!recipeId) return <RecipeForm />;
+  const { active } = useActiveHousehold();
+  if (!recipeId) return <NewRecipe key={active?.id ?? 'none'} householdId={active?.id ?? null} />;
   return <EditRecipe recipeId={recipeId} />;
 }
 
@@ -140,31 +81,240 @@ function EditRecipe({ recipeId }: { recipeId: string }) {
   return <RecipeForm recipe={recipe.data} />;
 }
 
-function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
+interface DraftSettings {
+  userId: string;
+  householdId: string;
+  /** Draft the person chose to recover: loaded into the form once, when it mounts. */
+  initial: RecipeDraft | null;
+  /** True while an older draft is offered: do not overwrite it until the person decides. */
+  paused: boolean;
+}
+
+/** New recipe: offers the local draft of this account and household, if there is one. */
+function NewRecipe({ householdId }: { householdId: string | null }) {
+  const user = useCurrentUser();
+  const toast = useToast();
+  const { t } = useTranslation('recipes');
+  const [offer, setOffer] = useState(() => (householdId ? readDraft(user.id, householdId) : null));
+  const [restored, setRestored] = useState<{ draft: RecipeDraft; version: number } | null>(null);
+
+  const draft: DraftSettings | undefined = householdId
+    ? { userId: user.id, householdId, initial: restored?.draft ?? null, paused: offer !== null }
+    : undefined;
+
+  return (
+    <RecipeForm
+      key={restored?.version ?? 0}
+      draft={draft}
+      banner={
+        offer && householdId ? (
+          <DraftOffer
+            draft={offer}
+            onRestore={() => {
+              setRestored((r) => ({ draft: offer, version: (r?.version ?? 0) + 1 }));
+              setOffer(null);
+              toast.show(t('form.draft.restored'));
+            }}
+            onDiscard={() => {
+              clearDraft(user.id, householdId);
+              setOffer(null);
+            }}
+          />
+        ) : null
+      }
+    />
+  );
+}
+
+function DraftOffer({
+  draft,
+  onRestore,
+  onDiscard,
+}: {
+  draft: RecipeDraft;
+  onRestore: () => void;
+  onDiscard: () => void;
+}) {
+  const { t, i18n } = useTranslation('recipes');
+  const date = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(draft.savedAt));
+  const title = draft.values.title.trim();
+  return (
+    <Card
+      role="region"
+      aria-labelledby="recipe-draft-title"
+      className="border-primary/40 bg-primary-soft/30 flex flex-col gap-3"
+    >
+      <div className="flex items-start gap-3">
+        <History aria-hidden="true" className="text-primary mt-0.5 size-5 shrink-0" />
+        <div className="min-w-0">
+          <h2 id="recipe-draft-title" className="font-sans text-base font-semibold">
+            {t('form.draft.title')}
+          </h2>
+          <p className="text-fg-muted text-sm">
+            {title ? t('form.draft.body', { title, date }) : t('form.draft.bodyUntitled', { date })}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" onClick={onRestore}>
+          {t('form.draft.restore')}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onDiscard}>
+          {t('form.draft.discard')}
+        </Button>
+      </div>
+      <p className="text-fg-muted text-xs">{t('form.draft.note')}</p>
+    </Card>
+  );
+}
+
+function RecipeForm({
+  recipe,
+  draft,
+  banner,
+}: {
+  recipe?: RecipeDetail;
+  draft?: DraftSettings;
+  banner?: React.ReactNode;
+}) {
   const { t } = useTranslation(['recipes', 'common']);
   const navigate = useNavigate();
   const toast = useToast();
   const { active } = useActiveHousehold();
   const save = useSaveRecipe();
+  const upload = useUploadPhoto();
   const [listError, setListError] = useState<ValidationKey | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [photo, setPhoto] = useState<PendingPhoto | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [openSections, setOpenSections] = useState<ReadonlySet<DetailSection>>(new Set());
   const backTo = recipe ? `/recipes/${recipe.id}` : '/recipes';
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const form = useForm<RecipeFormValues>({
+    resolver: zodResolver(recipeFormSchema),
     defaultValues: toFormValues(recipe),
+    // Fields can sit in closed sections: `reveal` opens them before focusing.
+    shouldFocusError: false,
   });
   const { errors, isDirty } = form.formState;
   const ingredients = useFieldArray({ control: form.control, name: 'ingredients' });
   const steps = useFieldArray({ control: form.control, name: 'steps' });
   const classification = useRecipeClassification(form, {
     isNew: !recipe,
-    dismissed: recipe?.dismissed_suggestions ?? [],
+    dismissed: recipe?.dismissed_suggestions ?? draft?.initial?.dismissed ?? [],
   });
+
+  // --- Local draft (new recipes only) -------------------------------------------------------
+  const initialDraft = draft?.initial ?? null;
+  useEffect(() => {
+    // keepDefaultValues: the recovered content counts as unsaved changes (leave confirmation).
+    if (initialDraft) form.reset(initialDraft.values, { keepDefaultValues: true });
+  }, [initialDraft, form]);
+
+  const finished = useRef(false);
+  const latest = useRef({ paused: draft?.paused ?? false, dismissed: classification.dismissed });
+  useEffect(() => {
+    latest.current = { paused: draft?.paused ?? false, dismissed: classification.dismissed };
+  });
+  const draftUser = draft?.userId;
+  const draftHousehold = draft?.householdId;
+  useEffect(() => {
+    if (!draftUser || !draftHousehold) return;
+    let timer: number | undefined;
+    const flush = () => {
+      timer = undefined;
+      if (finished.current || latest.current.paused) return;
+      const values = form.getValues();
+      if (!hasDraftContent(values)) clearDraft(draftUser, draftHousehold);
+      else if (form.formState.isDirty) {
+        writeDraft(draftUser, draftHousehold, values, latest.current.dismissed());
+      }
+    };
+    const flushPending = () => {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      flush();
+    };
+    // Leaving or hiding the page (reload, closed tab, app sent to the background) must not lose
+    // the last keystrokes still waiting for the debounce.
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') flushPending();
+    };
+    const unsubscribe = form.subscribe({
+      formState: { values: true },
+      callback: () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(flush, DRAFT_SAVE_DELAY_MS);
+      },
+    });
+    window.addEventListener('pagehide', flushPending);
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('pagehide', flushPending);
+      document.removeEventListener('visibilitychange', onHidden);
+      flushPending();
+    };
+  }, [draftUser, draftHousehold, form]);
+
+  // --- Photo picked before the recipe exists ------------------------------------------------
+  const photoUrl = useRef<string | null>(null);
+  const changePhoto = (next: PendingPhoto | null) => {
+    if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
+    photoUrl.current = next?.url ?? null;
+    setPhoto(next);
+  };
+  useEffect(
+    () => () => {
+      if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
+    },
+    [],
+  );
+
+  // --- Progressive disclosure ---------------------------------------------------------------
+  const toggleSection = (section: DetailSection, open: boolean) =>
+    setOpenSections((current) => {
+      const next = new Set(current);
+      if (open) next.add(section);
+      else next.delete(section);
+      return next;
+    });
+
+  const openSection = (section: DetailSection) => {
+    flushSync(() => {
+      setMoreOpen(true);
+      toggleSection(section, true);
+    });
+    document.getElementById(sectionDomId(section))?.scrollIntoView({ block: 'start' });
+  };
+
+  /** Opens whatever section holds `path` and moves the focus there. */
+  const reveal = (path: string) => {
+    const section = sectionForField(path);
+    if (section) openSection(section);
+    form.setFocus(path as Path<RecipeFormValues>);
+  };
+
+  const errorSections = new Set<DetailSection>(
+    errorPaths(errors)
+      .map(sectionForField)
+      .filter((s): s is DetailSection => s !== null),
+  );
+  if (listError === 'equipmentRequired') errorSections.add('equipment');
 
   const v = (key?: string) => (key ? t(`form.validation.${key as ValidationKey}`) : undefined);
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const onInvalid = (invalid: FieldErrors<RecipeFormValues>) => {
+    const paths = errorPaths(invalid);
+    // Basic fields first: they are on screen and usually what the person was just typing.
+    const first = paths.find((p) => sectionForField(p) === null) ?? paths[0];
+    if (first) reveal(first);
+  };
+
+  const submit = async (values: RecipeFormValues) => {
     // Text still in the paste boxes counts too, so "Guardar" works without pressing "Separar".
     const ingredientRows = [
       ...values.ingredients,
@@ -174,11 +324,21 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
       ...values.steps,
       ...splitSteps(values.stepsPaste).map((body) => ({ body, timer: '' })),
     ].filter((row) => row.body.trim() !== '');
-    if (!ingredientRows.length) return setListError('ingredientsRequired');
-    if (!stepRows.length) return setListError('stepsRequired');
+    if (!ingredientRows.length) {
+      setListError('ingredientsRequired');
+      document.getElementById('recipe-ingredients')?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    if (!stepRows.length) {
+      setListError('stepsRequired');
+      document.getElementById('recipe-steps')?.scrollIntoView({ block: 'start' });
+      return;
+    }
     const methods = values.methods.filter((m) => m.utensils.length > 0);
     if (values.equipmentStatus === 'defined' && !methods.length) {
-      return setListError('equipmentRequired');
+      setListError('equipmentRequired');
+      openSection('equipment');
+      return;
     }
     setListError(null);
     if (!active) return;
@@ -193,7 +353,7 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
       active_minutes: minutesOrNull(values.activeMinutes),
       passive_minutes: minutesOrNull(values.passiveMinutes),
       total_minutes: minutesOrNull(values.totalMinutes),
-      source_url: textOrNull(values.sourceUrl),
+      source_url: values.sourceUrl.trim() ? normaliseSourceUrl(values.sourceUrl) : null,
       source_author: textOrNull(values.sourceAuthor),
       notes: textOrNull(values.notes),
       storage_notes: textOrNull(values.storageNotes),
@@ -225,14 +385,33 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
       })),
     };
     const id = await save.mutateAsync(input);
+    finished.current = true;
+    if (draft) clearDraft(draft.userId, draft.householdId);
+    if (!recipe && photo) {
+      // The recipe exists now, so the photo gets its final private path. If the upload fails the
+      // recipe stays saved without a photo (no orphan file) and the person can add it later.
+      try {
+        await upload.mutateAsync({
+          recipe: { id, household_id: input.household_id, photo_path: null },
+          file: photo.blob,
+        });
+      } catch (e) {
+        toast.show(t('form.photoUploadFailed', { error: errorMessage(e) }), 'error');
+      }
+    }
     toast.show(t('form.saved'));
     void navigate(`/recipes/${id}`, { replace: true });
-  });
+  };
 
   return (
     <ClassificationContext.Provider value={classification}>
       <PageHeader title={recipe ? t('form.editTitle') : t('form.newTitle')} />
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6 pb-24">
+      <form
+        onSubmit={(event) => void form.handleSubmit(submit, onInvalid)(event)}
+        noValidate
+        className="flex flex-col gap-6 pb-24"
+      >
+        {banner}
         {save.isError && <Alert tone="error">{errorMessage(save.error)}</Alert>}
 
         <Card className="flex flex-col gap-5">
@@ -242,45 +421,34 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
               placeholder={t('form.titlePlaceholder')}
               maxLength={120}
               autoComplete="off"
+              enterKeyHint="next"
               {...form.register('title')}
             />
           </Field>
-          <Field label={t('form.description')}>
-            <Textarea
-              rows={2}
-              placeholder={t('form.descriptionPlaceholder')}
-              maxLength={2000}
-              {...form.register('description')}
-            />
-          </Field>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             <Field
-              label={t('form.baseServings')}
-              hint={t('form.baseServingsHint')}
+              label={t('form.baseServingsShort')}
+              hint={t('form.baseServingsHintShort')}
               error={v(errors.baseServings?.message)}
             >
               <Input inputMode="decimal" {...form.register('baseServings')} />
             </Field>
-            <Field label={t('difficulty.label')}>
-              <select
-                className="border-border bg-surface min-h-12 w-full rounded-md border px-4 text-base"
-                {...form.register('difficulty')}
-              >
-                <option value="">{t('difficulty.none')}</option>
-                <option value="easy">{t('difficulty.easy')}</option>
-                <option value="medium">{t('difficulty.medium')}</option>
-                <option value="hard">{t('difficulty.hard')}</option>
-              </select>
+            <Field
+              label={t('form.totalMinutesBasic')}
+              hint={t('form.optionalHint')}
+              error={v(errors.totalMinutes?.message)}
+            >
+              <Input inputMode="numeric" {...form.register('totalMinutes')} />
             </Field>
           </div>
           {recipe ? (
             <PhotoField recipe={recipe} />
           ) : (
-            <p className="text-fg-muted text-sm">{t('form.photoAfterSave')}</p>
+            <PendingPhotoField value={photo} onChange={changePhoto} />
           )}
         </Card>
 
-        <Card className="flex flex-col gap-4">
+        <Card className="flex scroll-mt-24 flex-col gap-4" id="recipe-ingredients">
           <div>
             <h2 className="text-xl">{t('form.ingredients')}</h2>
             <p className="text-fg-muted mt-1 text-sm">{t('form.ingredientsHint')}</p>
@@ -370,7 +538,7 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
           )}
         </Card>
 
-        <Card className="flex flex-col gap-4">
+        <Card className="flex scroll-mt-24 flex-col gap-4" id="recipe-steps">
           <h2 className="text-xl">{t('form.steps')}</h2>
           {listError === 'stepsRequired' && <Alert tone="error">{v(listError)}</Alert>}
           {steps.fields.length > 0 && (
@@ -383,7 +551,7 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
                   >
                     {index + 1}
                   </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <Textarea
                       aria-label={t('form.stepLine', { number: index + 1 })}
                       placeholder={t('form.stepPlaceholder')}
@@ -391,15 +559,7 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
                       maxLength={4000}
                       {...form.register(`steps.${index}.body`)}
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Input
-                        aria-label={t('form.stepTimer')}
-                        placeholder={t('form.stepTimer')}
-                        inputMode="numeric"
-                        className="max-w-48"
-                        aria-invalid={errors.steps?.[index]?.timer ? true : undefined}
-                        {...form.register(`steps.${index}.timer`)}
-                      />
+                    <div className="flex justify-end">
                       <RowActions
                         index={index}
                         count={steps.fields.length}
@@ -450,71 +610,22 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
           )}
         </Card>
 
-        <Card className="flex flex-col gap-4">
-          <div>
-            <h2 className="text-xl">{t('form.times')}</h2>
-            <p className="text-fg-muted mt-1 text-sm">{t('form.timesHint')}</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label={t('form.activeMinutes')} error={v(errors.activeMinutes?.message)}>
-              <Input inputMode="numeric" {...form.register('activeMinutes')} />
-            </Field>
-            <Field label={t('form.passiveMinutes')} error={v(errors.passiveMinutes?.message)}>
-              <Input inputMode="numeric" {...form.register('passiveMinutes')} />
-            </Field>
-            <Field
-              label={t('form.totalMinutes')}
-              hint={t('form.totalAuto')}
-              error={v(errors.totalMinutes?.message)}
-            >
-              <Input inputMode="numeric" {...form.register('totalMinutes')} />
-            </Field>
-          </div>
-        </Card>
-
-        <SmartClassification control={form.control} api={classification} />
-
-        <Card className="flex flex-col gap-5">
-          <h2 className="text-xl">{t('form.organisation')}</h2>
-          <OrganisationFields control={form.control} />
-        </Card>
-
-        <EquipmentSection
+        <ClassificationSummary
           control={form.control}
-          error={listError === 'equipmentRequired' ? v(listError) : undefined}
+          api={classification}
+          onReview={() => openSection('organisation')}
         />
 
-        <Card className="flex flex-col gap-5">
-          <h2 className="text-xl">{t('form.extra')}</h2>
-          <Field label={t('form.notes')}>
-            <Textarea rows={3} maxLength={4000} {...form.register('notes')} />
-          </Field>
-          <div className="grid gap-5 sm:grid-cols-3">
-            <Field label={t('form.storageNotes')}>
-              <Textarea rows={2} maxLength={1000} {...form.register('storageNotes')} />
-            </Field>
-            <Field label={t('form.freezingNotes')}>
-              <Textarea rows={2} maxLength={1000} {...form.register('freezingNotes')} />
-            </Field>
-            <Field label={t('form.reheatingNotes')}>
-              <Textarea rows={2} maxLength={1000} {...form.register('reheatingNotes')} />
-            </Field>
-          </div>
-          <h3 className="text-lg">{t('form.source')}</h3>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label={t('form.sourceUrl')} error={v(errors.sourceUrl?.message)}>
-              <Input
-                type="url"
-                inputMode="url"
-                autoComplete="off"
-                {...form.register('sourceUrl')}
-              />
-            </Field>
-            <Field label={t('form.sourceAuthor')}>
-              <Input maxLength={120} {...form.register('sourceAuthor')} />
-            </Field>
-          </div>
-        </Card>
+        <RecipeDetails
+          control={form.control}
+          open={moreOpen}
+          onOpenChange={setMoreOpen}
+          openSections={openSections}
+          onToggleSection={toggleSection}
+          classification={classification}
+          equipmentError={listError === 'equipmentRequired' ? v(listError) : undefined}
+          errorSections={errorSections}
+        />
 
         <div className="bg-bg/95 border-border/70 pb-safe fixed inset-x-0 bottom-16 z-20 border-t px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-5xl justify-end gap-2">
@@ -525,7 +636,7 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
             >
               {t('common:actions.cancel')}
             </Button>
-            <Button type="submit" loading={save.isPending}>
+            <Button type="submit" loading={save.isPending || upload.isPending}>
               {t('form.save')}
             </Button>
           </div>
@@ -536,15 +647,19 @@ function RecipeForm({ recipe }: { recipe?: RecipeDetail }) {
         open={confirmLeave}
         onOpenChange={setConfirmLeave}
         title={t('form.discardTitle')}
-        description={t('form.discardBody')}
+        description={draft ? t('form.discardBodyDraft') : t('form.discardBody')}
         confirmLabel={t('form.discard')}
-        onConfirm={() => void navigate(backTo)}
+        onConfirm={() => {
+          finished.current = true;
+          if (draft) clearDraft(draft.userId, draft.householdId);
+          void navigate(backTo);
+        }}
       />
     </ClassificationContext.Provider>
   );
 }
 
-function ParsedPreview({ control, index }: { control: Control<FormValues>; index: number }) {
+function ParsedPreview({ control, index }: { control: Control<RecipeFormValues>; index: number }) {
   const { t, i18n } = useTranslation('recipes');
   const text = useWatch({ control, name: `ingredients.${index}.text` });
   if (!text?.trim()) return null;
@@ -623,7 +738,7 @@ function BulkEntry({
   onManual,
 }: {
   name: 'ingredientsPaste' | 'stepsPaste';
-  control: Control<FormValues>;
+  control: Control<RecipeFormValues>;
   label: string;
   hint: string;
   placeholder: string;
@@ -710,256 +825,5 @@ function PasteList({
         />
       </Dialog>
     </>
-  );
-}
-
-function PhotoField({ recipe }: { recipe: RecipeDetail }) {
-  const { t } = useTranslation('recipes');
-  const toast = useToast();
-  const input = useRef<HTMLInputElement>(null);
-  const upload = useUploadPhoto();
-  const remove = useRemovePhoto();
-  const [error, setError] = useState<string | null>(null);
-
-  async function onFile(file: File | undefined) {
-    if (!file) return;
-    setError(null);
-    try {
-      const blob = await preparePhoto(file);
-      await upload.mutateAsync({ recipe, file: blob });
-      toast.show(t('form.photoUploaded'));
-    } catch (e) {
-      setError(
-        e instanceof Error && e.message.startsWith('photo')
-          ? t('form.photoTooBig')
-          : errorMessage(e),
-      );
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      <span className="text-sm font-semibold">{t('form.photo')}</span>
-      {error && <Alert tone="error">{error}</Alert>}
-      <div className="flex flex-wrap items-center gap-4">
-        <RecipePhoto
-          path={recipe.photo_path}
-          alt={recipe.title}
-          className="aspect-[4/3] w-40 rounded-md"
-        />
-        <div className="flex flex-col gap-2">
-          <input
-            ref={input}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden="true"
-            onChange={(event) => {
-              void onFile(event.target.files?.[0]);
-              event.target.value = '';
-            }}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => input.current?.click()}
-            loading={upload.isPending}
-          >
-            <ImagePlus aria-hidden="true" />
-            {recipe.photo_path ? t('form.changePhoto') : t('form.addPhoto')}
-          </Button>
-          {recipe.photo_path && (
-            <Button
-              type="button"
-              variant="dangerGhost"
-              onClick={() => remove.mutate(recipe)}
-              loading={remove.isPending}
-            >
-              {t('form.removePhoto')}
-            </Button>
-          )}
-          <p className="text-fg-muted text-xs">{t('form.photoHint')}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function OrganisationFields({ control }: { control: Control<FormValues> }) {
-  const { t } = useTranslation('recipes');
-  const catalog = useCatalog();
-  const classification = useClassification();
-  const categories = useController({ control, name: 'categories' });
-  const tags = useController({ control, name: 'tagKeys' });
-  if (catalog.isError) return <Alert tone="error">{errorMessage(catalog.error)}</Alert>;
-  if (!catalog.data) return <Skeleton className="h-40 w-full" />;
-  return (
-    <>
-      <ChipPicker
-        kind="category"
-        legend={t('form.categories')}
-        items={catalog.data.categories}
-        value={categories.field.value}
-        onChange={(next) => {
-          classification?.onManualChange('category', categories.field.value, next);
-          categories.field.onChange(next);
-        }}
-        max={20}
-      />
-      <ChipPicker
-        kind="tag"
-        legend={t('form.tags')}
-        items={catalog.data.tags}
-        value={tags.field.value}
-        onChange={(next) => {
-          classification?.onManualChange('tag', tags.field.value, next);
-          tags.field.onChange(next);
-        }}
-        max={30}
-      />
-      <p className="text-fg-muted text-sm">{t('form.autoTagsHint')}</p>
-    </>
-  );
-}
-
-const EQUIPMENT_STATUSES: EquipmentStatus[] = ['unspecified', 'none', 'defined'];
-
-function EquipmentSection({ control, error }: { control: Control<FormValues>; error?: string }) {
-  const { t } = useTranslation('recipes');
-  const catalog = useCatalog();
-  const status = useController({ control, name: 'equipmentStatus' });
-  const methods = useFieldArray({ control, name: 'methods' });
-  return (
-    <Card className="flex flex-col gap-4">
-      <div>
-        <h2 className="text-xl">{t('equipment.title')}</h2>
-        <p className="text-fg-muted mt-1 text-sm">{t('equipment.formHint')}</p>
-      </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">{t('equipment.title')}</legend>
-        {EQUIPMENT_STATUSES.map((option) => (
-          <label
-            key={option}
-            className={cn(
-              'flex min-h-12 cursor-pointer items-start gap-3 rounded-md border px-4 py-3',
-              status.field.value === option ? 'border-primary bg-primary-soft/40' : 'border-border',
-            )}
-          >
-            <input
-              type="radio"
-              name={status.field.name}
-              value={option}
-              checked={status.field.value === option}
-              onChange={() => status.field.onChange(option)}
-              className="accent-primary mt-1 size-4"
-            />
-            <span>
-              <span className="block font-semibold">{t(`equipment.status.${option}`)}</span>
-              <span className="text-fg-muted block text-sm">
-                {t(`equipment.statusHint.${option}`)}
-              </span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      {error && <Alert tone="error">{error}</Alert>}
-      {status.field.value === 'defined' &&
-        (catalog.data ? (
-          <ol className="flex flex-col gap-4">
-            {methods.fields.map((method, index) => (
-              <li
-                key={method.id}
-                className="border-border/70 flex flex-col gap-3 rounded-md border p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-sans text-base font-semibold">
-                    {methods.fields.length > 1
-                      ? t('equipment.methodNumber', { number: index + 1 })
-                      : t('equipment.utensils')}
-                  </h3>
-                  {methods.fields.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="dangerGhost"
-                      size="sm"
-                      onClick={() => methods.remove(index)}
-                    >
-                      <Trash2 aria-hidden="true" />
-                      {t('equipment.removeMethod')}
-                    </Button>
-                  )}
-                </div>
-                {methods.fields.length > 1 && <MethodLabel control={control} index={index} />}
-                <MethodUtensils control={control} index={index} />
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <Skeleton className="h-24 w-full" />
-        ))}
-      {status.field.value === 'defined' && methods.fields.length < 5 && (
-        <div className="flex flex-col gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-fit"
-            onClick={() => methods.append({ label: '', utensils: [] })}
-          >
-            <Plus aria-hidden="true" />
-            {t('equipment.addMethod')}
-          </Button>
-          <p className="text-fg-muted text-sm">{t('equipment.addMethodHint')}</p>
-        </div>
-      )}
-      <OptionalUtensils control={control} />
-    </Card>
-  );
-}
-
-function MethodLabel({ control, index }: { control: Control<FormValues>; index: number }) {
-  const { t } = useTranslation('recipes');
-  const label = useController({ control, name: `methods.${index}.label` });
-  return (
-    <Field label={t('equipment.methodLabel')} hint={t('equipment.methodLabelHint')}>
-      <Input maxLength={60} {...label.field} />
-    </Field>
-  );
-}
-
-function MethodUtensils({ control, index }: { control: Control<FormValues>; index: number }) {
-  const { t } = useTranslation('recipes');
-  const catalog = useCatalog();
-  const utensils = useController({ control, name: `methods.${index}.utensils` });
-  if (!catalog.data) return null;
-  return (
-    <UtensilPicker
-      label={t('equipment.utensils')}
-      items={catalog.data.utensils}
-      maps={catalog.data.maps.utensil}
-      value={utensils.field.value}
-      onChange={utensils.field.onChange}
-    />
-  );
-}
-
-function OptionalUtensils({ control }: { control: Control<FormValues> }) {
-  const { t } = useTranslation('recipes');
-  const catalog = useCatalog();
-  const optional = useController({ control, name: 'optionalUtensils' });
-  if (!catalog.data) return null;
-  return (
-    <div className="border-border/70 flex flex-col gap-2 border-t pt-4">
-      <h3 className="font-sans text-base font-semibold">{t('equipment.optionalTitle')}</h3>
-      <p className="text-fg-muted text-sm">{t('equipment.optionalHint')}</p>
-      <UtensilPicker
-        label={t('equipment.optionalTitle')}
-        buttonLabel={t('equipment.chooseOptional')}
-        items={catalog.data.utensils}
-        maps={catalog.data.maps.utensil}
-        value={optional.field.value}
-        onChange={optional.field.onChange}
-      />
-    </div>
   );
 }

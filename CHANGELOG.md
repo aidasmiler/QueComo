@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Añadido
 
+- Formulario de recetas simplificado (§106): al crear solo se ve lo básico (título, raciones, tiempo total, foto, ingredientes y pasos con pegado y «Separar») y un resumen compacto de la clasificación. «Añadir más detalles» agrupa en 7 apartados plegables la descripción y dificultad, tiempos detallados, categorías y etiquetas, utensilios y métodos, conservación, notas y fuente, y temporizadores por paso; cada apartado muestra un resumen aunque esté cerrado y, si tiene un error, se abre y lleva el foco al campo.
+- Foto al crear la receta: se elige y se ve antes de guardar y se sube al terminar el guardado; si la subida falla, la receta queda guardada sin foto y se avisa.
+- Borradores locales de recetas nuevas, separados por cuenta y hogar (sin fotos, caducan a los 14 días): al volver se pueden recuperar o descartar; se borran al guardar, al «Salir sin guardar» y al cerrar sesión.
 - Selección múltiple en el listado de recetas: «Seleccionar», casillas accesibles en cada tarjeta y barra fija con «Archivar» (con «Deshacer») o «Restaurar» y «Eliminar» (con confirmación). Lo que ocultan la búsqueda o los filtros queda fuera de la operación; los fallos parciales se informan y siguen seleccionados para reintentar.
 - Las restricciones alimentarias personales («No como / no puedo comer») se aplican en el recetario: se ocultan por defecto las recetas con ingredientes que las incumplen (p. ej. huevo, leche o miel para «Vegano»), con «Ver todas» y aviso «No apta para ti» o «Sin confirmar» en la tarjeta y el motivo en la receta. Solo afectan a la vista de cada persona; Sin gluten/Sin lactosa nunca se dan por seguras sin etiqueta confirmada.
 - Clasificación inteligente de recetas (reglas y diccionarios es/en, sin IA): sugiere categorías, etiquetas y utensilios con confianza alta/media/baja y motivo; preselecciona solo lo muy claro; respeta lo elegido a mano y no vuelve a proponer lo descartado (se guarda con la receta). Vegetariana/Vegana solo con todos los ingredientes reconocidos; Sin gluten/Sin lactosa solo si la receta lo dice y con confirmación.
@@ -27,3 +30,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - Hogares: crear, renombrar, invitar mediante enlace de un solo uso (7 días), aceptar, revocar, quitar miembros, transferir propiedad, abandonar y eliminar; hogar activo por dispositivo.
 - Perfil: nombre visible, idioma persistente por usuario, preferencias alimentarias personales, guía de instalación, privacidad y ayuda integrada.
 - Base de datos: perfiles, hogares, miembros, invitaciones (token con hash) y preferencias con RLS y RPC transaccionales.
+
+### Corregido
+
+- Enlace de la fuente: se valida de verdad (dominio con extensión, solo http/https, sin espacios) y se aceptan formas habituales como «www.ejemplo.com/receta», que se guardan como https://…
+- Borrador de receta: se guarda también al recargar, cerrar la pestaña o pasar la app a segundo plano, así no se pierden las últimas teclas escritas.
+- Subida de fotos: si no se puede enlazar la foto a la receta, se borra el archivo subido para no dejar archivos huérfanos en Storage.

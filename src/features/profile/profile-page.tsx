@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
+import { clearUserDrafts } from '@/features/recipes/recipe-drafts';
 import { supabase } from '@/lib/supabase/client';
 import { useChangeLocale, useProfile } from './hooks';
 
@@ -35,6 +36,8 @@ export function ProfilePage() {
 
   async function onSignOut() {
     setSigningOut(true);
+    // Recipe drafts are per device; do not leave them behind for whoever uses it next.
+    clearUserDrafts(user.id);
     await supabase.auth.signOut();
     setSigningOut(false);
     void navigate('/login', { replace: true });
