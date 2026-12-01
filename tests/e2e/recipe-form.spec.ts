@@ -27,7 +27,14 @@ test.describe('simplified recipe form (real backend)', () => {
     // Draft: typed, reloaded, recovered.
     await page.getByLabel('Título').fill('Tortilla E2E');
     await page.getByLabel('Pega aquí los ingredientes').fill('4 huevos\n2 patatas\nsal');
-    await page.waitForTimeout(1000);
+    // Wait for the autosave instead of a fixed delay: classification may still be editing values.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Object.keys(localStorage).some((k) => k.startsWith('quecomo:recipe-draft:v1:')),
+        ),
+      )
+      .toBe(true);
     await page.reload();
     await expect(page.getByText('Tienes una receta sin terminar')).toBeVisible();
     await expect(page.getByLabel('Título')).toHaveValue('');

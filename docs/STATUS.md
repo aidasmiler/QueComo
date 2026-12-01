@@ -40,7 +40,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 - `npm run check` ✔ (lint, formato, tipos, i18n, guía de usuario, 100 pruebas unitarias; 19 de integración omitidas sin backend) · `npm run build` ✔.
 - Recorrido real de la app en Chromium (Pixel 7 y escritorio) con las respuestas de Supabase simuladas: lo básico, foto previa, resumen de clasificación, error en un apartado cerrado (se abre y enfoca el campo), apartados con resumen, borrador recuperado tras recargar, sin desbordamiento horizontal. Capturas en `docs/screenshots/recipe-form/`.
-- GitHub Actions PR #6 (f47d4dd): calidad ✔, E2E público ✔, backend ✔ (integración 19/19 y E2E 26/26, incluido `recipe-form.spec.ts` con guardado, foto, borradores y errores en apartados cerrados).
+- GitHub Actions PR #6 (89d1614, tras integrar `main` con PR #7): calidad ✔, E2E público ✔, backend ✔ (integración 19/19 y E2E con backend, incluido `recipe-form.spec.ts` con guardado, foto, borradores y errores en apartados cerrados). La prueba del borrador fallaba tras el merge porque se recargaba antes del autoguardado (600 ms): ahora el borrador se guarda también al ocultar o recargar la página, y la prueba espera al borrador en vez de a un tiempo fijo.
 - No probado: Safari/iOS y teclado/lectores de pantalla de dispositivos físicos.
 
 ### 2026-11-26/27 (nube Linux, Chromium 1243 de Playwright)
