@@ -437,5 +437,47 @@
     "unconfirmed": "Unconfirmed: {{restriction}}",
     "notForYouDetail": "Does not fit your “{{restriction}}” restriction: it has “{{term}}”.",
     "unconfirmedDetail": "We cannot confirm it fits your “{{restriction}}” restriction. Check the ingredients, or add the tag if it does. Tags do not guarantee the absence of allergens."
+  },
+  "bulk": {
+    "select": "Select",
+    "selectRecipe": "Select “{{title}}”",
+    "barLabel": "Actions for the selected recipes",
+    "selected_one": "{{count}} recipe selected",
+    "selected_other": "{{count}} recipes selected",
+    "archive": "Archive",
+    "restore": "Restore",
+    "undo": "Undo",
+    "done": {
+      "archive_one": "Recipe archived",
+      "archive_other": "{{count}} recipes archived",
+      "restore_one": "Recipe restored",
+      "restore_other": "{{count}} recipes restored",
+      "delete_one": "Recipe deleted",
+      "delete_other": "{{count}} recipes deleted"
+    },
+    "partial": {
+      "archive_one": "Archived {{done}} of {{count}} recipes. The rest are still selected so you can retry: {{error}}",
+      "archive_other": "Archived {{done}} of {{count}} recipes. The rest are still selected so you can retry: {{error}}",
+      "restore_one": "Restored {{done}} of {{count}} recipes. The rest are still selected so you can retry: {{error}}",
+      "restore_other": "Restored {{done}} of {{count}} recipes. The rest are still selected so you can retry: {{error}}",
+      "delete_one": "Deleted {{done}} of {{count}} recipes. The rest are still selected so you can retry: {{error}}",
+      "delete_other": "Deleted {{done}} of {{count}} recipes. The rest are still selected so you can retry: {{error}}"
+    },
+    "failed": {
+      "archive_one": "The recipe could not be archived: {{error}}",
+      "archive_other": "None of the {{count}} recipes could be archived: {{error}}",
+      "restore_one": "The recipe could not be restored: {{error}}",
+      "restore_other": "None of the {{count}} recipes could be restored: {{error}}",
+      "delete_one": "The recipe could not be deleted: {{error}}",
+      "delete_other": "None of the {{count}} recipes could be deleted: {{error}}"
+    },
+    "undoFailed_one": "{{count}} recipe could not be restored: {{error}}",
+    "undoFailed_other": "{{count}} recipes could not be restored: {{error}}",
+    "deleteTitle_one": "Delete {{count}} recipe?",
+    "deleteTitle_other": "Delete {{count}} recipes?",
+    "deleteBody_one": "It will be permanently deleted from the shared recipe book of “{{household}}”, for everyone in the household, with its photo. This cannot be undone. To just hide it, archive it.",
+    "deleteBody_other": "They will be permanently deleted from the shared recipe book of “{{household}}”, for everyone in the household, with their photos. This cannot be undone. To just hide them, archive them.",
+    "deleteConfirm_one": "Delete {{count}} recipe",
+    "deleteConfirm_other": "Delete {{count}} recipes"
   }
 }
