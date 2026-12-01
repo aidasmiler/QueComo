@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase/client';
-import { unwrap } from '@/lib/supabase/errors';
+import { AppError, unwrap } from '@/lib/supabase/errors';
 import type { Database } from '@/lib/supabase/database.types';
 import { rowKey, type ItemKey, type ItemRef } from '@/domain/recipes/catalog';
 import type { EquipmentStatus, RecipeEquipment } from '@/domain/recipes/equipment';
@@ -134,17 +134,25 @@ export async function saveRecipe(input: RecipeInput): Promise<string> {
   return unwrap(await supabase.rpc('save_recipe', { p_recipe: input as never }));
 }
 
+/** Throws when no row changed: RLS hid it, or another member already deleted it. */
+function expectRow(rows: { id: string }[]) {
+  if (!rows.length) throw new AppError('server', 'QC_FORBIDDEN', 'recipe not changed');
+}
+
 export async function setArchived(recipeId: string, archived: boolean) {
-  unwrap(
-    await supabase
-      .from('recipes')
-      .update({ archived_at: archived ? new Date().toISOString() : null })
-      .eq('id', recipeId),
+  expectRow(
+    unwrap(
+      await supabase
+        .from('recipes')
+        .update({ archived_at: archived ? new Date().toISOString() : null })
+        .eq('id', recipeId)
+        .select('id'),
+    ),
   );
 }
 
 export async function deleteRecipe(recipe: Pick<Recipe, 'id' | 'photo_path'>) {
-  unwrap(await supabase.from('recipes').delete().eq('id', recipe.id));
+  expectRow(unwrap(await supabase.from('recipes').delete().eq('id', recipe.id).select('id')));
   if (recipe.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([recipe.photo_path]);
 }
 

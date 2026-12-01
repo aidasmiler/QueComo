@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Añadido
 
+- Selección múltiple en el listado de recetas: «Seleccionar», casillas accesibles en cada tarjeta y barra fija con «Archivar» (con «Deshacer») o «Restaurar» y «Eliminar» (con confirmación). Lo que ocultan la búsqueda o los filtros queda fuera de la operación; los fallos parciales se informan y siguen seleccionados para reintentar.
 - Catálogos del recetario: 17 categorías comunes con icono y color, etiquetas comunes (dieta, práctico, momento del día) y 36 utensilios; categorías, etiquetas y utensilios propios del hogar; ocultar elementos comunes. Solo quien administra el hogar los gestiona (aplicado en RLS).
 - «Mi cocina»: equipamiento por hogar con búsqueda, grupos y configuración rápida (nada marcado por defecto).
 - «Utensilios necesarios» en cada receta (sin especificar, nada especial o lista) con métodos alternativos; el recetario oculta por defecto lo que no podéis preparar, con «Mostrar todas», filtro automático desactivable y utensilios que faltan.
