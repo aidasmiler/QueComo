@@ -233,6 +233,16 @@ function RecipeForm({
         writeDraft(draftUser, draftHousehold, values, latest.current.dismissed());
       }
     };
+    const flushPending = () => {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      flush();
+    };
+    // Leaving or hiding the page (reload, closed tab, app sent to the background) must not lose
+    // the last keystrokes still waiting for the debounce.
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') flushPending();
+    };
     const unsubscribe = form.subscribe({
       formState: { values: true },
       callback: () => {
@@ -240,12 +250,13 @@ function RecipeForm({
         timer = window.setTimeout(flush, DRAFT_SAVE_DELAY_MS);
       },
     });
+    window.addEventListener('pagehide', flushPending);
+    document.addEventListener('visibilitychange', onHidden);
     return () => {
       unsubscribe();
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-        flush();
-      }
+      window.removeEventListener('pagehide', flushPending);
+      document.removeEventListener('visibilitychange', onHidden);
+      flushPending();
     };
   }, [draftUser, draftHousehold, form]);
 
