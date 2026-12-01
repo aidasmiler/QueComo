@@ -294,7 +294,12 @@
     "hiddenByEquipment_one": "{{count}} recipe hidden for missing equipment.",
     "hiddenByEquipment_other": "{{count}} recipes hidden for missing equipment.",
     "showAll": "Show all",
-    "allHiddenByEquipment": "The matching recipes need utensils you don't have."
+    "allHiddenByEquipment": "The matching recipes need utensils you don't have.",
+    "hiddenByDiet_one": "{{count}} recipe hidden by your dietary restrictions.",
+    "hiddenByDiet_other": "{{count}} recipes hidden by your dietary restrictions.",
+    "showAllDiet": "Show all",
+    "allHiddenByDiet": "The matching recipes have ingredients that do not fit your restrictions.",
+    "dietAllChip": "Includes recipes not for you"
   },
   "kitchen": {
     "title": "Kitchen equipment",
@@ -426,5 +431,11 @@
       "freezingNotes": "The freezing notes say it can be frozen."
     },
     "choose": "How is it used?"
+  },
+  "diet": {
+    "notForYou": "Not for you: {{restriction}}",
+    "unconfirmed": "Unconfirmed: {{restriction}}",
+    "notForYouDetail": "Does not fit your “{{restriction}}” restriction: it has “{{term}}”.",
+    "unconfirmedDetail": "We cannot confirm it fits your “{{restriction}}” restriction. Check the ingredients, or add the tag if it does. Tags do not guarantee the absence of allergens."
   }
 }

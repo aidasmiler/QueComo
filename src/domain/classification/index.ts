@@ -8,3 +8,5 @@ export * from './types';
 export * from './decisions';
 export { rulesClassifier, combineSuggestions } from './rules-classifier';
 export { normalize } from './text';
+export { dietFacts, type DietFacts } from './rules-classifier';
+export * from './diet';

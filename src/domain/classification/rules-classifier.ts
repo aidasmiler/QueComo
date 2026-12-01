@@ -385,6 +385,54 @@ function classifyTags(f: Fields, board: Board) {
   classifyDiet(f, board);
 }
 
+/** What a recipe's ingredients say about diets. Strings are the first ingredient line found. */
+export interface DietFacts {
+  classes: Set<DietClass>;
+  /** Every non-optional ingredient was recognised. */
+  known: boolean;
+  firstUnknown?: string;
+  /** Meat or fish. */
+  flesh?: string;
+  /** Eggs, dairy, honey, gelatine... */
+  animal?: string;
+  gluten?: string;
+  lactose?: string;
+}
+
+function factsFrom(rows: AnalysedIngredient[], skipOptional: boolean): DietFacts {
+  const facts: DietFacts = { classes: new Set(), known: false };
+  const counted = skipOptional ? rows.filter((r) => !r.source.optional) : rows;
+  for (const row of counted) {
+    const lineSays = (tag: 'gluten_free' | 'lactose_free') =>
+      DIET_TERMS[tag].some((t) => row.text.find(normalize(t)).length > 0);
+    const hits = row.families.filter((h) => !h.negated);
+    if (!hits.length) {
+      facts.classes.add('unknown');
+      facts.firstUnknown ??= row.source.text;
+      continue;
+    }
+    for (const hit of hits) {
+      const family = familyOf(hit.target);
+      facts.classes.add(family.diet);
+      if (family.diet === 'unknown') facts.firstUnknown ??= row.source.text;
+      if (family.diet === 'flesh') facts.flesh ??= row.source.text;
+      if (family.diet === 'animalProduct') facts.animal ??= row.source.text;
+      if (family.gluten && !lineSays('gluten_free')) facts.gluten ??= row.source.text;
+      if (family.lactose && !lineSays('lactose_free')) facts.lactose ??= row.source.text;
+    }
+  }
+  facts.known = counted.length > 0 && !facts.classes.has('unknown');
+  return facts;
+}
+
+/**
+ * Diet facts of a list of ingredients. Optional ingredients are left out: a recipe with
+ * "queso (opcional)" can still be made without it.
+ */
+export function dietFacts(ingredients: ClassifiableIngredient[]): DietFacts {
+  return factsFrom(analyseIngredients(ingredients), true);
+}
+
 function classifyDiet(f: Fields, board: Board) {
   const explicit = new Map<string, string>();
   const scan = (text: SearchableText, slot: EvidenceSource, points: number) => {
@@ -398,32 +446,10 @@ function classifyDiet(f: Fields, board: Board) {
   scan(f.storage, 'notes', 1);
 
   // What the ingredients say. Unknown or processed ingredients mean "cannot tell".
-  const classes = new Set<DietClass>();
-  let firstUnknown: string | undefined;
-  let flesh: string | undefined;
-  let animal: string | undefined;
-  let gluten: string | undefined;
-  let lactose: string | undefined;
-  for (const row of f.ingredients) {
-    const lineSays = (tag: 'gluten_free' | 'lactose_free') =>
-      DIET_TERMS[tag].some((t) => row.text.find(normalize(t)).length > 0);
-    const hits = row.families.filter((h) => !h.negated);
-    if (!hits.length) {
-      classes.add('unknown');
-      firstUnknown ??= row.source.text;
-      continue;
-    }
-    for (const hit of hits) {
-      const family = familyOf(hit.target);
-      classes.add(family.diet);
-      if (family.diet === 'unknown') firstUnknown ??= row.source.text;
-      if (family.diet === 'flesh') flesh ??= row.source.text;
-      if (family.diet === 'animalProduct') animal ??= row.source.text;
-      if (family.gluten && !lineSays('gluten_free')) gluten ??= row.source.text;
-      if (family.lactose && !lineSays('lactose_free')) lactose ??= row.source.text;
-    }
-  }
-  const known = f.ingredients.length > 0 && !classes.has('unknown');
+  const { classes, firstUnknown, flesh, animal, gluten, lactose, known } = factsFrom(
+    f.ingredients,
+    false,
+  );
 
   // Vegetarian / vegan: medium at most, never a promise.
   if (flesh) {
