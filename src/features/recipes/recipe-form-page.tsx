@@ -24,6 +24,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { keyRef } from '@/domain/recipes/catalog';
+import type { RecipeImportDraft, ReviewReason } from '@/domain/recipes/import/draft';
 import { sectionDomId, sectionForField, type DetailSection } from '@/domain/recipes/form-sections';
 import { splitIngredientLines, splitSteps } from '@/domain/recipes/paste';
 import { normaliseSourceUrl } from '@/domain/recipes/source-url';
@@ -33,6 +34,8 @@ import { useActiveHousehold } from '@/features/households/active-household';
 import { errorMessage } from '@/lib/supabase/errors';
 import type { RecipeDetail, RecipeInput } from './api';
 import { useRecipe, useSaveRecipe, useUploadPhoto } from './hooks';
+import { applyImportDraft, type ImportTarget } from './import/apply-draft';
+import { ImportReview, TextImportEntry } from './import/recipe-text-import';
 import { ClassificationSummary } from './recipe-classification';
 import { ClassificationContext, useRecipeClassification } from './recipe-classification-state';
 import { clearDraft, readDraft, writeDraft, type RecipeDraft } from './recipe-drafts';
@@ -191,6 +194,7 @@ function RecipeForm({
   const [photo, setPhoto] = useState<PendingPhoto | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [openSections, setOpenSections] = useState<ReadonlySet<DetailSection>>(new Set());
+  const [imported, setImported] = useState<ImportedState | null>(null);
   const backTo = recipe ? `/recipes/${recipe.id}` : '/recipes';
 
   const form = useForm<RecipeFormValues>({
@@ -262,6 +266,24 @@ function RecipeForm({
     },
     [],
   );
+
+  // --- Full text or dictation (§107): fills the form, never saves ----------------------------
+  const applyImport = (next: RecipeImportDraft) => {
+    const before = form.getValues();
+    const result = applyImportDraft(before, next, toFormValues());
+    // keepDefaultValues: the imported content counts as unsaved changes (draft, leave confirmation).
+    form.reset(result.values, { keepDefaultValues: true });
+    setListError(null);
+    setImported({ draft: next, before, filled: result.filled, kept: result.kept });
+    if (result.values.steps.some((s) => s.timer !== '')) toggleSection('timers', true);
+  };
+  const undoImport = () => {
+    if (!imported) return;
+    form.reset(imported.before, { keepDefaultValues: true });
+    setImported(null);
+  };
+  const ingredientMarks = reviewMarks(imported, 'ingredients');
+  const stepMarks = reviewMarks(imported, 'steps');
 
   // --- Progressive disclosure ---------------------------------------------------------------
   const toggleSection = (section: DetailSection, open: boolean) =>
@@ -401,6 +423,18 @@ function RecipeForm({
         className="flex flex-col gap-6 pb-24"
       >
         {banner}
+        {!recipe &&
+          (imported ? (
+            <ImportReview
+              draft={imported.draft}
+              filled={imported.filled}
+              kept={imported.kept}
+              onUndo={undoImport}
+              onClose={() => setImported(null)}
+            />
+          ) : (
+            <TextImportEntry onDraft={applyImport} />
+          ))}
         {save.isError && <Alert tone="error">{errorMessage(save.error)}</Alert>}
 
         <Card className="flex flex-col gap-5">
@@ -473,6 +507,11 @@ function RecipeForm({
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-1">
                     <ParsedPreview control={form.control} index={index} />
+                    <ReviewMark
+                      control={form.control}
+                      name={`ingredients.${index}.text`}
+                      marks={ingredientMarks}
+                    />
                     <label className="text-fg-muted inline-flex min-h-9 items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -548,7 +587,13 @@ function RecipeForm({
                       maxLength={4000}
                       {...form.register(`steps.${index}.body`)}
                     />
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-end gap-2">
+                      <ReviewMark
+                        control={form.control}
+                        name={`steps.${index}.body`}
+                        marks={stepMarks}
+                        className="mr-auto"
+                      />
                       <RowActions
                         index={index}
                         count={steps.fields.length}
@@ -645,6 +690,54 @@ function RecipeForm({
         }}
       />
     </ClassificationContext.Provider>
+  );
+}
+
+interface ImportedState {
+  draft: RecipeImportDraft;
+  /** Form values before filling, for "Deshacer". */
+  before: RecipeFormValues;
+  filled: ImportTarget[];
+  kept: ImportTarget[];
+}
+
+/** Lines of the imported draft to check, by their text: editing a line clears its mark. */
+function reviewMarks(
+  imported: ImportedState | null,
+  field: 'ingredients' | 'steps',
+): ReadonlyMap<string, ReviewReason> {
+  const marks = new Map<string, ReviewReason>();
+  if (!imported || !imported.filled.includes(field)) return marks;
+  for (const item of imported.draft.review) {
+    if (item.field !== field || item.index === undefined) continue;
+    const line =
+      field === 'ingredients'
+        ? imported.draft.ingredients[item.index]?.text
+        : imported.draft.steps[item.index]?.body;
+    if (line) marks.set(line, item.reason);
+  }
+  return marks;
+}
+
+function ReviewMark({
+  control,
+  name,
+  marks,
+  className,
+}: {
+  control: Control<RecipeFormValues>;
+  name: `ingredients.${number}.text` | `steps.${number}.body`;
+  marks: ReadonlyMap<string, ReviewReason>;
+  className?: string;
+}) {
+  const { t } = useTranslation('recipes');
+  const value = useWatch({ control, name });
+  const reason = marks.get(value);
+  if (!reason || reason === 'missing' || reason === 'guessed') return null;
+  return (
+    <span className={`text-warning text-xs font-semibold ${className ?? ''}`}>
+      {t(`import.mark.${reason}`)}
+    </span>
   );
 }
 

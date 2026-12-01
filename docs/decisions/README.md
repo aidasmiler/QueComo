@@ -14,3 +14,4 @@ Formato breve: contexto, decisión, consecuencias. Solo decisiones relevantes. L
 | [0007](0007-recipe-catalogs-equipment.md) | Catálogos, equipamiento del hogar e historial | Propuesta |
 | [0008](0008-smart-classification.md) | Clasificación inteligente de recetas por reglas | Propuesta |
 | [0009](0009-simplified-recipe-form.md) | Formulario de recetas simplificado y borradores locales | Propuesta |
+| [0010](0010-text-and-voice-recipe-import.md) | Texto completo y dictado sobre un borrador de receta común | Propuesta |
