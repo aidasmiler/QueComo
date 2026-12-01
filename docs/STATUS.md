@@ -4,7 +4,7 @@ _Última actualización: 2026-12-01 (Claude Code en la nube)._
 
 ## Resumen
 
-PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. Tercera entrega: **catálogos, equipamiento e historial** (`feature/recipe-catalogs`, PR #3 → `main`; incluye también los commits de la PR #2 porque Netlify solo genera previews de PR contra `main`); migración aplicada en pruebas y CI en verde, pendiente de revisión. Cuarta entrega: **clasificación inteligente** (rama `claude/project-thread-p97x4g`, PR #4 apilada sobre la #3, ADR 0008): migración aplicada en pruebas y CI en verde, pendiente de revisión. Filtro del recetario por preferencias alimentarias en la PR #5 (apilada sobre la #4, otro hilo). Quinta entrega: **formulario de recetas simplificado** (§106, rama `claude/project-thread-gcgzsl`, apilada sobre la #4, ADR 0009): sin migración; pendiente de CI y revisión. §107 (texto completo y dictado) es lo siguiente. Aún no hay menú ni compra.
+PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. Tercera entrega: **catálogos, equipamiento e historial** (`feature/recipe-catalogs`, PR #3 → `main`; incluye también los commits de la PR #2 porque Netlify solo genera previews de PR contra `main`); migración aplicada en pruebas y CI en verde, pendiente de revisión. Cuarta entrega: **clasificación inteligente** (rama `claude/project-thread-p97x4g`, PR #4 apilada sobre la #3, ADR 0008): migración aplicada en pruebas y CI en verde, pendiente de revisión. Filtro del recetario por preferencias alimentarias en la PR #5 (apilada sobre la #4, otro hilo). Quinta entrega: **formulario de recetas simplificado** (§106, PR #6, rama `claude/project-thread-gcgzsl`, apilada sobre la #4, ADR 0009): sin migración; pendiente de CI y revisión. §107 (texto completo y dictado) es lo siguiente. Aún no hay menú ni compra.
 
 ## Leyenda
 
@@ -74,7 +74,7 @@ PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas e
 
 ## Notion
 
-Actualizado el 26/11/2026: ficha de entrega de la PR #1 (En revisión, CI pendiente), funcionalidades 1, 2, 3 y 9 → «En revisión», 10 (Inicio y preferencias) → «En desarrollo» (falta completar Inicio) y estado/bloqueo/próximo paso del dashboard.
+Actualizado el 01/12/2026: ficha de entrega «PR #6 · Formulario de recetas simplificado» (En revisión, CI pendiente, relacionada con Recetario) y estado/próximo paso del dashboard. Notion no permite consultas SQL en el plan actual: las fichas se localizan con la búsqueda.
 
 ## Siguiente acción concreta
 
