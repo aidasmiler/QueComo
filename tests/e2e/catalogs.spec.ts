@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { backendEnabled, expectNoHorizontalOverflow, signUp, uniqueEmail } from './helpers';
+import {
+  backendEnabled,
+  expectNoHorizontalOverflow,
+  signUp,
+  uniqueEmail,
+  openDetails,
+} from './helpers';
 
 // Runs against the shared TEST Supabase project only (never production). Enable with E2E_BACKEND=1.
 test.describe('kitchen equipment and cooking history (real backend)', () => {
@@ -27,10 +33,12 @@ test.describe('kitchen equipment and cooking history (real backend)', () => {
     await page.getByLabel('Pega aquí los ingredientes').fill('2 lomos de salmón');
     await page.getByLabel('Pega aquí los pasos').fill('Cocinar 8 minutos.');
     // "Salmón" in the title: preselected by the classifier.
+    await openDetails(page, 'organisation');
     await expect(
       page.getByRole('button', { name: 'Pescados y mariscos', pressed: true }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Cena' }).click();
+    await openDetails(page, 'equipment');
     await page.getByLabel('Indicar utensilios').check();
     await page.getByRole('button', { name: 'Elegir utensilios', exact: true }).click();
     const dialog = page.getByRole('dialog');
@@ -39,7 +47,7 @@ test.describe('kitchen equipment and cooking history (real backend)', () => {
     await dialog.getByPlaceholder('Buscar utensilios').fill('microondas');
     await dialog.getByLabel('Microondas').check();
     await dialog.getByRole('button', { name: 'Listo' }).click();
-    await page.getByLabel('Total (min)').fill('15');
+    await page.getByLabel('Tiempo total (min)').fill('15');
     await page.getByRole('button', { name: 'Guardar receta' }).click();
 
     await expect(page.getByRole('heading', { name: 'Salmón Lékué E2E' })).toBeVisible();

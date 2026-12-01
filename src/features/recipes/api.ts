@@ -201,7 +201,12 @@ export async function uploadPhoto(
       .from(PHOTO_BUCKET)
       .upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false }),
   );
-  unwrap(await supabase.from('recipes').update({ photo_path: path }).eq('id', recipe.id));
+  const linked = await supabase.from('recipes').update({ photo_path: path }).eq('id', recipe.id);
+  if (linked.error) {
+    // Never leave an uploaded file that no recipe points to.
+    await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    unwrap(linked);
+  }
   if (recipe.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([recipe.photo_path]);
   return path;
 }

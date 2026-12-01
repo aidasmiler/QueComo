@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Añadido
 
+- Formulario de recetas simplificado (§106): al crear solo se ve lo básico (título, raciones, tiempo total, foto, ingredientes y pasos con pegado y «Separar») y un resumen compacto de la clasificación. «Añadir más detalles» agrupa en 7 apartados plegables la descripción y dificultad, tiempos detallados, categorías y etiquetas, utensilios y métodos, conservación, notas y fuente, y temporizadores por paso; cada apartado muestra un resumen aunque esté cerrado y, si tiene un error, se abre y lleva el foco al campo.
+- Foto al crear la receta: se elige y se ve antes de guardar y se sube al terminar el guardado; si la subida falla, la receta queda guardada sin foto y se avisa.
+- Borradores locales de recetas nuevas, separados por cuenta y hogar (sin fotos, caducan a los 14 días): al volver se pueden recuperar o descartar; se borran al guardar, al «Salir sin guardar» y al cerrar sesión.
 - Clasificación inteligente de recetas (reglas y diccionarios es/en, sin IA): sugiere categorías, etiquetas y utensilios con confianza alta/media/baja y motivo; preselecciona solo lo muy claro; respeta lo elegido a mano y no vuelve a proponer lo descartado (se guarda con la receta). Vegetariana/Vegana solo con todos los ingredientes reconocidos; Sin gluten/Sin lactosa solo si la receta lo dice y con confirmación.
 - Palabras clave por hogar en categorías, etiquetas y utensilios propios (solo propietarios, aplicado en RLS) que el clasificador reconoce.
 - Utensilios opcionales en las recetas: se muestran pero nunca ocultan la receta.
@@ -25,3 +28,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - Hogares: crear, renombrar, invitar mediante enlace de un solo uso (7 días), aceptar, revocar, quitar miembros, transferir propiedad, abandonar y eliminar; hogar activo por dispositivo.
 - Perfil: nombre visible, idioma persistente por usuario, preferencias alimentarias personales, guía de instalación, privacidad y ayuda integrada.
 - Base de datos: perfiles, hogares, miembros, invitaciones (token con hash) y preferencias con RLS y RPC transaccionales.
+
+### Corregido
+
+- Subida de fotos: si no se puede enlazar la foto a la receta, se borra el archivo subido para no dejar archivos huérfanos en Storage.

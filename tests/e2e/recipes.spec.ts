@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { backendEnabled, expectNoHorizontalOverflow, signUp, uniqueEmail } from './helpers';
+import {
+  backendEnabled,
+  expectNoHorizontalOverflow,
+  signUp,
+  uniqueEmail,
+  openDetails,
+} from './helpers';
 
 // Runs against the shared TEST Supabase project only (never production). Enable with E2E_BACKEND=1.
 test.describe('recipes (real backend)', () => {
@@ -16,7 +22,7 @@ test.describe('recipes (real backend)', () => {
     await page.getByRole('link', { name: 'Nueva receta' }).first().click();
 
     await page.getByLabel('Título').fill('Arroz E2E');
-    await page.getByLabel('Raciones de la receta').fill('4');
+    await page.getByLabel('Raciones', { exact: true }).fill('4');
     // New recipes start with paste boxes: everything at once, then split into rows.
     await page
       .getByLabel('Pega aquí los ingredientes')
@@ -27,9 +33,16 @@ test.describe('recipes (real backend)', () => {
     await page.getByLabel('Pega aquí los pasos').fill('1. Cocer el arroz.\n2. Servir.');
     await page.getByRole('button', { name: 'Separar en 2 filas' }).click();
     await expect(page.getByLabel('Paso 2')).toHaveValue('Servir.');
+    await openDetails(page, 'times');
     await page.getByLabel('Activo (min)').fill('20');
     await page.getByLabel('Pasivo (min)').fill('25');
     // "Arroz" in the title: the classifier preselects the category (shown as added by QuéComo).
+    await expect(
+      page
+        .getByRole('list', { name: 'Categorías y etiquetas elegidas' })
+        .getByText('Arroces y cereales'),
+    ).toBeVisible();
+    await openDetails(page, 'organisation');
     await expect(page.getByRole('button', { name: 'Quitar Arroces y cereales' })).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Arroces y cereales', pressed: true }),

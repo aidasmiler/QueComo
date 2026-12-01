@@ -24,3 +24,24 @@ export async function expectNoHorizontalOverflow(page: Page) {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+const DETAIL_SECTION_TITLES = {
+  description: 'Descripción y dificultad',
+  times: 'Tiempos detallados',
+  organisation: 'Categorías y etiquetas',
+  equipment: 'Utensilios y métodos',
+  storage: 'Conservación y congelación',
+  notes: 'Notas, fuente y autoría',
+  timers: 'Temporizadores por paso',
+} as const;
+
+/** Opens "Añadir más detalles" and one of its subsections in the recipe form (if closed). */
+export async function openDetails(page: Page, section: keyof typeof DETAIL_SECTION_TITLES) {
+  const more = page.getByRole('button', { name: /^Añadir más detalles/ });
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+  const button = page.getByRole('button', {
+    name: new RegExp(`^${DETAIL_SECTION_TITLES[section]}`),
+  });
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+}

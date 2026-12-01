@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-_Última actualización: 2026-11-27 (Claude Code en la nube)._
+_Última actualización: 2026-12-01 (Claude Code en la nube)._
 
 ## Resumen
 
-PR #1 (base + cuentas + hogares + perfil) **integrada en `main`** el 27/11 con aprobación de Aída. Segunda entrega: **recetario** (PR #2, `feature/recipes` → `main`) con CI completo en verde, pendiente de revisión en su preview. Tercera entrega: **catálogos, equipamiento e historial** (`feature/recipe-catalogs`, PR #3 → `main`; incluye también los commits de la PR #2 porque Netlify solo genera previews de PR contra `main`); migración aplicada en pruebas y CI en verde, pendiente de revisión. Cuarta entrega: **clasificación inteligente** (rama `claude/project-thread-p97x4g`, PR #4 apilada sobre la #3, ADR 0008): migración aplicada en pruebas y CI en verde, pendiente de revisión. Ampliaciones §106 (formulario simplificado) y §107 (texto completo y dictado) documentadas y planificadas en PR posteriores. Aún no hay menú ni compra.
+PR #1 (base + cuentas + hogares + perfil) y PR #2 (**recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. Tercera entrega: **catálogos, equipamiento e historial** (`feature/recipe-catalogs`, PR #3 → `main`; incluye también los commits de la PR #2 porque Netlify solo genera previews de PR contra `main`); migración aplicada en pruebas y CI en verde, pendiente de revisión. Cuarta entrega: **clasificación inteligente** (rama `claude/project-thread-p97x4g`, PR #4 apilada sobre la #3, ADR 0008): migración aplicada en pruebas y CI en verde, pendiente de revisión. Filtro del recetario por preferencias alimentarias en la PR #5 (apilada sobre la #4, otro hilo). Quinta entrega: **formulario de recetas simplificado** (§106, rama `claude/project-thread-gcgzsl`, apilada sobre la #4, ADR 0009): sin migración; pendiente de CI y revisión. §107 (texto completo y dictado) es lo siguiente. Aún no hay menú ni compra.
 
 ## Leyenda
 
@@ -21,11 +21,19 @@ PR #1 (base + cuentas + hogares + perfil) **integrada en `main`** el 27/11 con a
 | 5 · Escalado de raciones                 | Sí                                                 | Unit (ejemplos §7.1)                                                                                                 | Con el recetario                      | No       |
 | 4b · Catálogos, equipamiento e historial | Sí (`feature/recipe-catalogs`)                     | Unit, `db:verify` catálogos en PGlite, integración RLS 8/8 y E2E con backend en CI ✔ (migración aplicada el 27/11)   | Preview PR #3                         | No       |
 | 4c · Clasificación inteligente (§105)    | Sí (`claude/project-thread-p97x4g`)                | Unit, `db:verify` clasificación en PGlite, integración 19/19 y E2E con backend en CI ✔ (migración aplicada el 27/11) | Preview PR #4                         | No       |
-| 4d · Formulario simplificado (§106)      | No (siguiente)                                     | —                                                                                                                    | —                                     | —        |
+| 4d · Formulario simplificado (§106)      | Sí (`claude/project-thread-gcgzsl`)                | Unit (secciones, esquema, borradores), app real con backend simulado en Chromium; E2E con backend en CI (pendiente)  | Preview de su PR                      | No       |
 | 4e · Texto completo y dictado (§107)     | No                                                 | —                                                                                                                    | —                                     | —        |
 | 6–8, 11                                  | No                                                 | —                                                                                                                    | —                                     | —        |
 
-## Pruebas ejecutadas (2026-11-26/27, nube Linux, Chromium 1243 de Playwright)
+## Pruebas ejecutadas
+
+### 2026-12-01 · formulario simplificado (nube Linux, Chromium de Playwright)
+
+- `npm run check` ✔ (lint, formato, tipos, i18n, guía de usuario, 100 pruebas unitarias; 19 de integración omitidas sin backend) · `npm run build` ✔.
+- Recorrido real de la app en Chromium (Pixel 7 y escritorio) con las respuestas de Supabase simuladas: lo básico, foto previa, resumen de clasificación, error en un apartado cerrado (se abre y enfoca el campo), apartados con resumen, borrador recuperado tras recargar, sin desbordamiento horizontal. Capturas en `docs/screenshots/recipe-form/`.
+- No probado aquí: guardado y subida real de la foto, ni el nuevo E2E `recipe-form.spec.ts` (requieren el Supabase de pruebas: se ejecutan en CI). Safari/iOS y teclado de dispositivos físicos sin probar.
+
+### 2026-11-26/27 (nube Linux, Chromium 1243 de Playwright)
 
 - `npm run lint` ✔ · `npm run typecheck` ✔ · `npm run i18n:check` ✔ · `npm run format:check` ✔
 - `npm run test` → 12 pasan, 8 omitidas (integración sin backend habilitado).
@@ -56,6 +64,7 @@ PR #1 (base + cuentas + hogares + perfil) **integrada en `main`** el 27/11 con a
 - PGlite aborta en los `RAISE` de plpgsql: en `db:verify` los casos denegados por excepción (nombre duplicado, equipamiento sin métodos) se confirman por el aborto, no por el código `QC_*`; el código exacto lo comprueban las pruebas de integración.
 - Las estimaciones de tiempo se calculan en el cliente con todos los registros del hogar.
 
+- Borradores de recetas: solo en el dispositivo; en Safari iOS la barra «Guardar» puede quedar tapada por el teclado (no hay `interactive-widget`).
 - Bundle JS en un solo chunk: dividir por rutas cuando llegue el menú.
 - Al reducir raciones el nombre del ingrediente no cambia de número («1 cebollas»).
 - Netlify solo crea Deploy Previews para PR cuya base es `main`: una PR apilada sobre otra rama no tiene preview.
@@ -69,6 +78,6 @@ Actualizado el 26/11/2026: ficha de entrega de la PR #1 (En revisión, CI pendie
 
 ## Siguiente acción concreta
 
-Aída revisa y valida las PR #2, #3 y #4 en sus previews (sin merge sin su aprobación). Después, cada una en su PR: formulario simplificado (§106), texto completo y dictado (§107) y el bloque de productos/menú/compra (6a → 6 → 7 → 7a–7c del roadmap).
+Aída revisa y valida las PR #3, #4, #5 y la del formulario simplificado (§106) en sus previews (sin merge sin su aprobación). Siguiente PR: texto completo y dictado (§107) sobre el mismo formulario; después el bloque de productos/menú/compra (6a → 6 → 7 → 7a–7c del roadmap).
 
 Prioridad acordada con Aída (27/11): justo después del menú semanal, **importar una receta pegando el texto completo** (§8.3, reglas locales, sin IA, con revisión) y recibirla desde el menú «Compartir» del móvil (Web Share Target, Android). Importación desde URL con JSON-LD (§8.1) después del núcleo P0.
