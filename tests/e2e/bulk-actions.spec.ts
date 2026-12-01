@@ -58,8 +58,10 @@ test.describe('recipe list multiple selection (real backend)', () => {
     await expect(card(page, 'Dos E2E')).toHaveCount(0);
     await expect(card(page, 'Uno E2E')).toBeVisible();
 
+    // Still in selection mode, with nothing selected after the restore.
+    await expect(page.getByText('0 recetas seleccionadas')).toBeVisible();
+
     // A filter change leaves hidden recipes out of the operation.
-    await page.getByRole('button', { name: 'Seleccionar' }).click();
     await box(page, 'Uno E2E').check();
     await box(page, 'Tres E2E').check();
     await page.getByPlaceholder('Título, ingrediente o etiqueta').fill('Tres');
