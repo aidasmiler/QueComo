@@ -6,7 +6,7 @@
 | Backend        | Supabase local (Docker) o **pruebas** | Supabase **pruebas**           | Supabase **producción** (pendiente)           |
 | Datos          | Ficticios                             | Ficticios / usuarios de prueba | Reales                                        |
 | `VITE_APP_ENV` | `local`                               | `preview` (etiqueta visible)   | `production`                                  |
-| Acceso         | —                                     | Netlify team login             | URL pública; solo entran invitados (ADR 0014) |
+| Acceso         | —                                     | Netlify team login             | URL pública; solo entran invitados (ADR 0015) |
 
 Publicación: las PR se validan en su Deploy Preview; fusionar en `main` construye producción pero no la publica; Aída publica a mano cada versión de la beta (`PRODUCTION_SETUP.md`).
 

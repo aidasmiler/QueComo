@@ -3929,7 +3929,7 @@ _Plan revisado con Aída el 02/12/2026. Concreta §5 y §76. Para el piloto prev
 
 Todo ello en el entorno de producción, separado de pruebas:
 
-1. Cualquiera puede abrir la URL, pero solo se crea cuenta y se entra con una invitación (ADR 0014). Dos personas entran por invitación.
+1. Cualquiera puede abrir la URL, pero solo se crea cuenta y se entra con una invitación (ADR 0015). Dos personas entran por invitación.
 2. Guardan una receta, la añaden al menú, generan la compra y ven los cambios compartidos desde dos móviles.
 3. Un hogar distinto queda aislado (comprobado con una tercera cuenta).
 4. Se puede recuperar el acceso por correo real.

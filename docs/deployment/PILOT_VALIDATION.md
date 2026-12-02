@@ -15,7 +15,7 @@ Apunta el resultado de cada paso (✔ / ✘ y una nota) y pásalo a `docs/STATUS
 ## A. Sin invitación no se entra
 
 1. En el móvil 2, sin sesión, abre la URL de producción. **Esperado**: se ve la pantalla de inicio de sesión de QuéComo, sin la etiqueta «preview».
-2. Ve a «Crear cuenta» e intenta registrarte con el correo C sin enlace de invitación. **Esperado**: la app explica que la beta es privada y que necesitas un enlace de invitación, y no se crea ninguna cuenta. Compruébalo en Supabase → Authentication → Users. Requiere el hook del ADR 0014: mientras no esté activo, este paso **falla** y bloquea el piloto.
+2. Ve a «Crear cuenta» e intenta registrarte con el correo C sin enlace de invitación. **Esperado**: la app explica que la beta es privada y que necesitas un enlace de invitación, y no se crea ninguna cuenta. Compruébalo en Supabase → Authentication → Users. Requiere el hook del ADR 0015: mientras no esté activo, este paso **falla** y bloquea el piloto.
 
 ## B. Invitación y confirmación de correo
 
@@ -23,8 +23,9 @@ Apunta el resultado de cada paso (✔ / ✘ y una nota) y pásalo a `docs/STATUS
 2. En el móvil 2, abre el enlace de invitación. **Esperado**: sin sesión, ofrece «Crear cuenta» o «Iniciar sesión» y avisa de que hay una invitación pendiente. El nombre del hogar y quién invita se ven después de entrar.
 3. Crea la cuenta con el correo B. **Esperado**: mensaje «Revisa tu correo».
 4. Abre el correo de confirmación **en el mismo móvil**. **Esperado**: llega en menos de 2 minutos, no está en spam, va en español y el enlace abre `https://quecomo-app.netlify.app/auth/callback…` con la sesión iniciada.
-5. **Esperado**: la invitación se acepta sola y entras en el hogar «Piloto». Si el correo se abrió en otro navegador (por ejemplo, el navegador interno de Gmail) y no entraste en el hogar, vuelve a abrir el enlace de invitación con la sesión iniciada. Anótalo como incidencia de experiencia, no de seguridad.
-6. Abre otra vez el mismo enlace con otra cuenta. **Esperado**: «Invitación ya usada».
+5. **Esperado**: la invitación se acepta sola y entras en el hogar «Piloto».
+6. Repite los pasos 2–5 con otro correo, pero abre el correo de confirmación **en otro navegador** (por ejemplo, el navegador interno de Gmail en iPhone) o desde la PWA instalada. **Esperado**: el enlace funciona igual, inicia la sesión y la app ofrece unirse al hogar de la invitación. Requiere las plantillas con `token_hash` de `PRODUCTION_SETUP.md`, paso 4.5.
+7. Abre otra vez el primer enlace de invitación con otra cuenta. **Esperado**: «Invitación ya usada».
 
 ## C. Inicio de sesión
 

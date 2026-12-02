@@ -38,7 +38,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 ### Documentación
 
 - Plan revisado (02/12/2026): orden de entregas con despensa y «Qué cocino hoy», lector de códigos con datos nutricionales (Open Food Facts) y beta privada por etapas, con criterios de aceptación y estado real por bloque (`docs/ROADMAP.md`, §110–§112 de `docs/PRODUCT_SPEC.md`, `docs/STATUS.md`). Los IDs de roadmap quedan separados de los números de PR.
-- Preparación del piloto B1: guía de producción (`docs/deployment/PRODUCTION_SETUP.md`: Supabase de producción, SMTP gratuito, URLs de retorno, Netlify con publicación manual), guion de validación desde el móvil (`docs/deployment/PILOT_VALIDATION.md`), propuesta de registro solo por invitación (ADR 0014) y flujo de validación de cada PR en su Deploy Preview.
+- Preparación del piloto B1: guía de producción (`docs/deployment/PRODUCTION_SETUP.md`: Supabase de producción, SMTP gratuito, URLs de retorno, Netlify con publicación manual), guion de validación desde el móvil (`docs/deployment/PILOT_VALIDATION.md`), propuesta de registro solo por invitación (ADR 0015) y flujo de validación de cada PR en su Deploy Preview.
 
 ### Corregido
 

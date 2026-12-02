@@ -39,7 +39,7 @@ Aplícalas **en orden**, solo las que ya estén en `main` en ese momento. Usa el
 | 4     | `20261127180000_recipe_classification.sql`   | Sí        | Clasificación                             |
 | 5     | `20261202120000_recipe_import_drafts.sql`    | Sí        | Borradores de importación                 |
 | 6     | `20261202180000_recipe_photo_source.sql`     | No (#10)  | Cuando se integre la #10                  |
-| —     | Hook de invitación (ADR 0014)                | No        | Cuando se apruebe y se integre su PR      |
+| —     | Hook de invitación (ADR 0015)                | No        | Cuando se apruebe y se integre su PR      |
 | —     | Productos, menú y compra (6a, 6, 7)          | No        | Cuando existan                            |
 
 Esta tabla se actualiza en cada PR que añada una migración.
@@ -64,8 +64,8 @@ En el proyecto de **producción**:
    - **Secure password change** y **Secure email change**: activados.
    - Proveedores sociales: ninguno.
 3. _Authentication → Rate Limits_: deja los valores por defecto. Cuando el SMTP propio esté activo, sube «emails per hour» a un valor razonable (por ejemplo, 30).
-4. _Authentication → Hooks → Before User Created_: actívalo cuando se integre la PR del ADR 0014 (registro solo con invitación). Hasta entonces, **no invites a nadie**: el registro sigue abierto.
-5. Crea **tu propia cuenta** en producción antes de activar el hook, o añade tu correo a `beta_signup_allowlist` según indique esa PR.
+4. _Authentication → Hooks → Before User Created_: actívalo cuando se integre la PR del ADR 0015 (registro solo con invitación). Hasta entonces, **no invites a nadie**: el registro sigue abierto.
+5. Crea **tu propia cuenta** en producción antes de activar el hook, o añade tu correo a `signup_allowlist` según indique esa PR.
 
 ## 4. SMTP gratuito (Aída)
 
@@ -77,7 +77,12 @@ Recomendado: **Brevo, plan gratuito** (unos 300 correos al día según su web el
 2. Verifica el remitente: un correo tuyo o, mejor, uno creado para QuéComo. Con dominio propio, configura también SPF y DKIM para que los correos no acaben en spam.
 3. En Brevo → _SMTP & API → SMTP_: anota servidor, puerto y usuario, y genera una **clave SMTP**.
 4. En Supabase (producción) → _Authentication → Emails → SMTP Settings_ → _Enable custom SMTP_: remitente, nombre «QuéComo», host, puerto 587, usuario y clave SMTP. Guardar.
-5. _Authentication → Emails → Templates_: traduce al español los asuntos y textos de **Confirm signup** y **Reset password**. Deja los enlaces `{{ .ConfirmationURL }}` tal cual.
+5. _Authentication → Emails → Templates_: traduce al español los asuntos y textos de **Confirm signup** y **Reset password**, y **cambia el enlace**. La app usa el flujo PKCE (`flowType: 'pkce'`): con el `{{ .ConfirmationURL }}` por defecto, el enlace solo funciona en el mismo navegador donde se pidió. Falla si el correo se abre en la PWA instalada del iPhone o en el navegador interno de Gmail. Usa estos enlaces, que funcionan en cualquier navegador:
+   - **Confirm signup**: `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email`
+   - **Reset password**: `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery`
+
+   Requiere que `/auth/callback` verifique `token_hash` con `verifyOtp`, lo que llega con la PR del ADR 0015. **No cambies las plantillas antes de integrar esa PR**: con la app actual, esos enlaces no funcionarían. Haz el mismo cambio en el proyecto de pruebas para ensayarlo en las previews.
+
 6. Envíate un «Reset password» de prueba desde la app y comprueba que llega y que no está en spam.
 
 ## 5. Netlify: variables de producción y publicación manual (Aída)
@@ -90,7 +95,7 @@ Recomendado: **Brevo, plan gratuito** (unos 300 correos al día según su web el
    Las previews y los branch deploys siguen en el proyecto de pruebas: lo fija `netlify.toml` y **no se cambia**. Alternativa: cuando el proyecto exista, Claude puede añadir esas dos variables al bloque `[context.production.environment]` de `netlify.toml` en una PR, porque ambas son públicas.
 
 2. **Publicación manual.** _Deploys → Stop auto publishing_. Con esto, cada fusión en `main` construye un deploy de producción pero **no lo publica**. Para publicar una versión de la beta: _Deploys_ → elige el deploy → _Publish deploy_. Para volver atrás, publica uno anterior (no revierte la base de datos).
-3. **Acceso.** _Project configuration → Access & security → Visitor access_: deja _Netlify team login_ solo para **non-production deploys**, de modo que cualquiera pueda abrir la URL de producción. El control de quién entra lo hace el registro solo con invitación (ADR 0014), no Netlify.
+3. **Acceso.** _Project configuration → Access & security → Visitor access_: deja _Netlify team login_ solo para **non-production deploys**, de modo que cualquiera pueda abrir la URL de producción. El control de quién entra lo hace el registro solo con invitación (ADR 0015), no Netlify.
 4. Comprueba que `https://quecomo-app.netlify.app` muestra el entorno de producción, sin la etiqueta «preview», y que el registro sin invitación está bloqueado cuando el hook esté activo.
 
 ## 6. Copias de seguridad (Aída)

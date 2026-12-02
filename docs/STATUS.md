@@ -45,7 +45,7 @@ Criterios para abrir el piloto B1 (§112.2) y su estado real. **Verificado** = c
 
 | Criterio B1                                            | Estado real                                                                                                                   | Verificado | Guion |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------- | ----- |
-| Solo entran personas invitadas; la URL es pública (P7) | **No se cumple**: el registro está abierto y cualquiera crea cuenta y hogar. Propuesta: hook _Before User Created_ (ADR 0014) | No         | A     |
+| Solo entran personas invitadas; la URL es pública (P7) | **No se cumple**: el registro está abierto y cualquiera crea cuenta y hogar. Propuesta: hook _Before User Created_ (ADR 0015) | No         | A     |
 | Entrar por invitación (P2)                             | Implementado (#1); probado en CI contra pruebas sin confirmación de correo; sin probar con correo real                        | No         | B     |
 | Confirmación de correo e inicio de sesión (P2)         | Implementado; confirmación desactivada en pruebas; en producción requiere SMTP propio                                         | No         | B, C  |
 | Recuperar el acceso por correo (P2)                    | Implementado en el cliente (`/forgot-password` → `/reset-password`); nunca probado con correo real                            | No         | D     |
@@ -109,12 +109,12 @@ Flujo de publicación (Aída, 02/12/2026): cada PR se valida en su Deploy Previe
 1. ~~Enlazar el repositorio a Netlify **quecomo-app**~~ (hecho por Aída el 27/11, rama de producción `main`; Deploy Previews quedan activas por defecto). Preview comprobada por Aída.
 2. ~~Supabase pruebas: Site URL, Redirect URLs y desactivar _Confirm email_~~ (hecho por Aída el 27/11).
    2b. ~~Aplicar la migración del recetario en pruebas~~ (hecho por Aída el 27/11).
-3. Decidir el registro solo por invitación (ADR 0014) y, después, seguir `deployment/PRODUCTION_SETUP.md` (proyecto de producción, SMTP, Netlify con publicación manual).
+3. Decidir el registro solo por invitación (ADR 0015) y, después, seguir `deployment/PRODUCTION_SETUP.md` (proyecto de producción, SMTP, Netlify con publicación manual).
 4. Desplegar de nuevo la Edge Function `import-recipe-url` con ese nombre exacto en el proyecto de pruebas (se desplegó como `smooth-responder`) para verificar #10 y #11. Mientras tanto no bloquea empezar 6a.
 
 ## Decisiones pendientes
 
-- Registro solo por invitación: hook _Before User Created_ (recomendado) o registro desactivado con invitaciones desde el panel (ADR 0014).
+- Registro solo por invitación: hook _Before User Created_ (recomendado) o registro desactivado con invitaciones desde el panel (ADR 0015).
 - Proveedor SMTP gratuito para el piloto (recomendado Brevo, que no exige dominio propio; Resend lo exige): necesario para invitaciones y recuperación de contraseña de personas fuera de la organización de Supabase (P2).
 - Cuándo crear el proyecto Supabase de producción (el plan gratuito permite dos) y cuándo quitar el _Netlify team login_ del contexto de producción (P1).
 - Exportación de datos y eliminación de cuenta (P0 §32): Edge Function con privilegios; qué pasa con los datos compartidos cuando se va el propietario de un hogar (P3).
@@ -144,4 +144,4 @@ Actualizado el 02/12/2026 con el plan revisado: fichas de funcionalidad de produ
 1. ~~#8 y #9 integradas (02/12).~~
 2. Aída despliega `import-recipe-url` con su nombre; se verifican #10 y #11 con webs y enlaces reales y se integran.
 3. **Siguiente PR: 6a · Productos del hogar mínimos**, desde `origin/main`. Puede empezar ya, en paralelo al cierre del recetario, porque no depende de #9–#11. Después 6 (menú) y 7 (compra).
-4. En paralelo, preparar el piloto: P7 (registro solo por invitación, ADR 0014) en cuanto Aída lo decida; P1 y P2 siguiendo `deployment/PRODUCTION_SETUP.md`; validación con `deployment/PILOT_VALIDATION.md`.
+4. En paralelo, preparar el piloto: P7 (registro solo por invitación, ADR 0015) en cuanto Aída lo decida; P1 y P2 siguiendo `deployment/PRODUCTION_SETUP.md`; validación con `deployment/PILOT_VALIDATION.md`.

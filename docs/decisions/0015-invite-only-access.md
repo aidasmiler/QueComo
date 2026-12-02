@@ -1,4 +1,4 @@
-# ADR 0014 · Acceso a la beta solo por invitación
+# ADR 0015 · Acceso a la beta solo por invitación
 
 - Estado: **Propuesta** (pendiente de la decisión de Aída, 02/12/2026)
 - Relacionado: §112 (beta por etapas), ADR 0003 (autorización con RLS y RPC), `docs/deployment/PRODUCTION_SETUP.md`
@@ -19,24 +19,29 @@ Revisión del código actual en `main` (02/12/2026):
 Activar el hook de Supabase Auth **Before User Created** (disponible en el plan gratuito) con una función de Postgres que **solo permite crear la cuenta** si se cumple una de estas condiciones:
 
 1. La petición trae en `user_metadata.invitation_token` un token de invitación pendiente, que no esté revocado, aceptado ni caducado.
-2. El correo coincide con un patrón de la tabla `public.beta_signup_allowlist`. Sirve para la cuenta de Aída en producción y, **solo en el proyecto de pruebas**, para los correos de CI (`qc-e2e-%@example.com`, `qc-it-%@example.com`).
+2. El correo coincide con una entrada (correo exacto o `@dominio`) de la tabla `public.signup_allowlist`. Sirve para la cuenta de Aída en producción y, **solo en el proyecto de pruebas**, para los correos de CI (`@example.com`).
 
-En cualquier otro caso responde `{"error": {"http_code": 403, "message": "QC_INVITATION_REQUIRED"}}` y Supabase no crea el usuario.
+En cualquier otro caso responde `{"error": {"http_code": 403, "message": "QC_SIGNUP_INVITATION_REQUIRED"}}` y Supabase no crea el usuario.
 
 Cambios concretos:
 
 - **Migración nueva** (no se edita ninguna aplicada):
-  - Tabla `public.beta_signup_allowlist(pattern text primary key, note text, created_at timestamptz)` con RLS activado y sin políticas, de modo que no se puede leer ni escribir desde la app. Se gestiona desde el SQL Editor.
-  - Función `public.hook_before_user_created(event jsonb) returns jsonb`, con `security definer` y `search_path=''`. `execute` solo para `supabase_auth_admin`, y revocado a `anon`, `authenticated` y `public`. También se concede a `supabase_auth_admin` el `select` sobre `household_invitations` y `beta_signup_allowlist` que la función necesita.
+  - Tabla `public.signup_allowlist(pattern text primary key, note text, created_at timestamptz)`, donde `pattern` es un correo o un `@dominio`, con RLS activado y sin políticas, de modo que no se puede leer ni escribir desde la app. Se gestiona desde el SQL Editor.
+  - Función `public.hook_before_user_created(event jsonb) returns jsonb`, con `security definer` y `search_path=''`. `execute` solo para `supabase_auth_admin`, y revocado a `anon`, `authenticated` y `public`. También se concede a `supabase_auth_admin` el `select` sobre `household_invitations` y `signup_allowlist` que la función necesita.
 - **Cliente:**
   - `SignUpPage` envía `invitation_token: peekPendingInvitation()` en `options.data`.
   - Sin una invitación pendiente, `/signup` explica que la beta es privada y que hace falta un enlace de invitación, y enlaza a «Iniciar sesión».
-  - El error `QC_INVITATION_REQUIRED` se mapea en `src/lib/supabase/errors.ts` y en `errors.json`, en es-ES y en-GB.
+  - El error `QC_SIGNUP_INVITATION_REQUIRED` se mapea en `src/lib/supabase/errors.ts` y en `errors.json`, en es-ES y en-GB.
+- **Enlaces de correo que funcionan en cualquier navegador.** La app usa PKCE, así que el `{{ .ConfirmationURL }}` por defecto falla si el correo se abre en otro navegador (la PWA del iPhone o el navegador interno de Gmail). Las plantillas de confirmación y recuperación pasan a `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email|recovery`, y `/auth/callback` los verifica con `verifyOtp` (`recovery` lleva a `/reset-password`).
 - **Panel (Aída):** Authentication → Hooks → _Before User Created_ → Postgres → `public.hook_before_user_created`, primero en pruebas y después en producción.
 - **Pruebas:**
   - `db:verify` (PGlite) de la función: token válido, caducado, revocado y usado; correo en la lista; correo fuera de la lista.
   - Unitarias del mapeo de errores.
   - E2E con backend: registro sin invitación rechazado y registro con invitación aceptado. Solo se ejecuta cuando el hook está activo en pruebas.
+
+## Implementación de referencia
+
+En la rama `claude/project-thread-b98mx8` (commit `e5712bc`, sin PR) hay una implementación lista para reutilizar si se elige esta opción: migración `20261203090000_invite_only_signup.sql` con la tabla `signup_allowlist` (correo exacto o `@dominio`) y `hook_before_user_created`, `db:verify` correcto (18 comprobaciones), token de invitación en el registro, `token_hash` en `/auth/callback` y la bienvenida con la invitación. Los E2E están escritos, pero sin ejecutar. Antes de abrir la PR hay que corregir la referencia al ADR en la migración.
 
 ## Alternativas
 
@@ -47,5 +52,5 @@ Cambios concretos:
 ## Consecuencias
 
 - Un enlace de invitación sigue sirviendo para crear la cuenta mientras esté pendiente. Si se reenvía, otra persona podría registrarse con él, pero solo una puede aceptarlo y unirse al hogar. Es aceptable para una beta familiar.
-- Si se abre el correo de confirmación en otro navegador (por ejemplo, el navegador interno de Gmail en iPhone), se pierde el token guardado. La cuenta ya existe y basta con volver a abrir el enlace de invitación con la sesión iniciada. El guion de validación lo prueba.
+- Si se abre el correo de confirmación en otro navegador (por ejemplo, el navegador interno de Gmail en iPhone), el token guardado en el navegador original no está. Como el token también viaja en `user_metadata`, la pantalla de bienvenida puede ofrecer unirse a ese hogar. El guion de validación lo prueba.
 - Las cuentas ya creadas en el proyecto de pruebas no se ven afectadas.
