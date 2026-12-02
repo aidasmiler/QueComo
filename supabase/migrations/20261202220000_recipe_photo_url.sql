@@ -5,10 +5,12 @@
 -- thumbnail or a link the person pasted). The image is never copied to Storage, so it costs
 -- nothing. Never both at once.
 --
--- photo_source_url (20261202180000, only ever in the test project) is dropped: it recorded where
--- an uploaded suggested photo came from, and suggested photos are no longer uploaded. The address
--- of the original recipe stays in source_url and never changes the cover by itself.
-alter table public.recipes drop column photo_source_url;
+-- photo_source_url (20261202180000, only ever in the test project) is no longer used: it recorded
+-- where an uploaded suggested photo came from, and suggested photos are no longer uploaded. It is
+-- kept (non-destructive) but can no longer be written. The address of the original recipe stays in
+-- source_url and never changes the cover by itself.
+revoke update (photo_source_url) on public.recipes from authenticated;
+comment on column public.recipes.photo_source_url is 'Obsoleta (ADR 0014): usar photo_url.';
 
 alter table public.recipes
   add column photo_url text

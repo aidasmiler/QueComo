@@ -51,6 +51,8 @@ const denied = {
       w.id,
       `https://a.example/${'x'.repeat(2000)}`,
     ]),
+  'member writes the obsolete photo_source_url': (w) =>
+    w.as(A, `update public.recipes set photo_source_url = $2 where id = $1`, [w.id, IMG]),
   'Storage photo and external cover at once': (w) =>
     w.as(A, `update public.recipes set photo_url = $2, photo_path = 'h/r/x.webp' where id = $1`, [
       w.id,

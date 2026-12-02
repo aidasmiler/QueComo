@@ -194,6 +194,7 @@ export type Database = {
           notes: string | null;
           passive_minutes: number | null;
           photo_path: string | null;
+          photo_source_url: string | null;
           photo_url: string | null;
           reheating_notes: string | null;
           source_author: string | null;
@@ -208,6 +209,7 @@ export type Database = {
         Update: {
           archived_at?: string | null;
           photo_path?: string | null;
+          photo_source_url?: string | null;
           photo_url?: string | null;
         };
         Relationships: [];
