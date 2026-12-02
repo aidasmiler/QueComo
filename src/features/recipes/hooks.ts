@@ -85,12 +85,20 @@ export function useUploadPhoto() {
     mutationFn: ({
       recipe,
       file,
-      sourceUrl,
     }: {
       recipe: Pick<api.Recipe, 'id' | 'household_id' | 'photo_path'>;
       file: Blob;
-      sourceUrl?: string | null;
-    }) => api.uploadPhoto(recipe, file, sourceUrl ?? null),
+    }) => api.uploadPhoto(recipe, file),
+    onSuccess: (_, { recipe }) => invalidate(recipe.id),
+  });
+}
+
+/** External cover: the image is shown from its own address, nothing is uploaded. */
+export function useSetPhotoUrl() {
+  const invalidate = useInvalidateRecipes();
+  return useMutation({
+    mutationFn: ({ recipe, url }: { recipe: Pick<api.Recipe, 'id' | 'photo_path'>; url: string }) =>
+      api.setPhotoUrl(recipe, url),
     onSuccess: (_, { recipe }) => invalidate(recipe.id),
   });
 }
