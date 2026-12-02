@@ -127,6 +127,44 @@ export type Database = {
           },
         ];
       };
+      recipe_import_drafts: {
+        Row: {
+          attempts: number;
+          created_at: string;
+          created_by: string | null;
+          error: string | null;
+          form: Json | null;
+          household_id: string;
+          id: string;
+          method: string;
+          original_text: string | null;
+          source_url: string | null;
+          status: string;
+          title: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          attempts?: number;
+          error?: string | null;
+          form?: Json | null;
+          household_id: string;
+          method: string;
+          original_text?: string | null;
+          source_url?: string | null;
+          status?: string;
+          title?: string | null;
+        };
+        Update: {
+          attempts?: number;
+          error?: string | null;
+          form?: Json | null;
+          original_text?: string | null;
+          source_url?: string | null;
+          status?: string;
+          title?: string | null;
+        };
+        Relationships: [];
+      };
       recipe_user_state: {
         Row: {
           favorite: boolean;
@@ -326,6 +364,7 @@ export type Database = {
       is_household_owner: { Args: { p_household_id: string }; Returns: boolean };
       leave_household: { Args: { p_household_id: string }; Returns: undefined };
       remove_household_member: { Args: { p_household_id: string; p_user_id: string }; Returns: undefined };
+      save_imported_recipe: { Args: { p_draft_id: string; p_recipe: Json }; Returns: string };
       save_recipe: { Args: { p_recipe: Json }; Returns: string };
       revoke_household_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       shares_household_with: { Args: { p_user_id: string }; Returns: boolean };

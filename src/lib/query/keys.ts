@@ -7,6 +7,8 @@ export const queryKeys = {
   invitationPreview: (token: string) => ['invitation', token] as const,
   recipes: (householdId: string) => ['recipes', householdId] as const,
   recipe: (recipeId: string) => ['recipe', recipeId] as const,
+  importDrafts: (householdId: string) => ['import-drafts', householdId] as const,
+  importDraft: (draftId: string) => ['import-draft', draftId] as const,
   recipeCategories: (householdId: string) => ['recipe-categories', householdId] as const,
   recipeUserState: (userId: string, householdId: string) =>
     ['recipe-user-state', userId, householdId] as const,

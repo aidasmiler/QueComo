@@ -615,5 +615,71 @@
       "merged": "Revisa: ¿varios ingredientes?",
       "unclear": "Revisa: cantidad"
     }
+  },
+  "drafts": {
+    "saveForLater": "Guardar para revisar después",
+    "savedForLater": "Guardado en Recetas › Por revisar",
+    "open": "Abrir",
+    "pasteLink": "Pegar enlace",
+    "linkTitle": "Guardar un enlace",
+    "linkDescription": "Guarda la receta tal como la encuentras y revísala otro día. No tienes que esperar a que se lea nada.",
+    "linkLabel": "Enlace de la receta",
+    "captionLabel": "Texto de la receta o pie de foto (opcional)",
+    "captionHint": "Si es una publicación de Instagram, TikTok o YouTube, pega aquí la descripción o el pie de foto y lo separamos en ingredientes y pasos.",
+    "linkHint": "El enlace queda en Recetas › Por revisar. Siempre conservamos el enlace original.",
+    "saveLink": "Guardar enlace",
+    "reviewTitleLink": "Formulario rellenado con el texto del enlace",
+    "reviewHint": "Revisa y corrige lo que haga falta. Puedes guardar la receta ahora o dejarla para revisarla otro día.",
+    "reviewHintSaved": "Revisa y corrige lo que haga falta. Tus cambios se guardan solos en el borrador; la receta solo se crea al pulsar «Guardar receta».",
+    "pageTitle": "Receta por revisar",
+    "panelTitle": "Borrador guardado",
+    "status": {
+      "pending": "Pendiente de importar",
+      "ready": "Lista para revisar",
+      "attention": "Necesita tu ayuda"
+    },
+    "statusHelp": {
+      "pending": "Aún no hemos leído la receta de este enlace. Pega aquí el texto o el pie de foto y rellenamos el formulario.",
+      "ready": "Tiene título, ingredientes y pasos. Revísala y pulsa «Guardar receta» para añadirla al recetario.",
+      "attention": "Falta algo para poder guardarla como receta. Complétalo cuando quieras: lo que cambies se guarda solo."
+    },
+    "missing": "Falta: {{parts}}.",
+    "parts": {
+      "title": "título",
+      "ingredients": "ingredientes",
+      "steps": "pasos"
+    },
+    "autosave": {
+      "saved": "Cambios guardados en el borrador",
+      "pending": "Cambios sin guardar…",
+      "saving": "Guardando…",
+      "error": "No se han podido guardar los últimos cambios"
+    },
+    "autosaveFailed": "No hemos podido guardar los últimos cambios del borrador (¿sin conexión?). Siguen en pantalla: vuelve a intentarlo antes de salir.",
+    "retrySave": "Volver a intentarlo",
+    "errors": {
+      "unreachable": "No hemos podido leer la página. Conservamos el enlace: pega el texto de la receta o vuelve a intentarlo más tarde.",
+      "notRecipe": "La página no trae una receta que sepamos leer. Conservamos el enlace: pega la receta completa.",
+      "partial": "La página solo traía parte de la receta: hemos rellenado lo que había y el resto queda pendiente."
+    },
+    "openLink": "Abrir el enlace original ({{host}})",
+    "discard": "Descartar borrador",
+    "discardTitle": "¿Descartar este borrador?",
+    "discardBody": "Se borra el borrador con su enlace, el texto original y tus cambios. No afecta a ninguna receta.",
+    "discardConfirm": "Descartar",
+    "discarded": "Borrador descartado",
+    "later": "Seguir más tarde",
+    "keptForLater": "Borrador guardado. Lo tienes en Recetas › Por revisar.",
+    "pasteTitle": "¿Tienes el texto de la receta?",
+    "pasteBody": "Pégalo o díctalo y rellenamos lo que falte. Lo que ya hayas corregido no se cambia.",
+    "goneTitle": "Este borrador ya no existe",
+    "goneBody": "Puede que ya se haya guardado como receta o que se haya descartado.",
+    "backToRecipes": "Volver a Recetas",
+    "listTitle_one": "Por revisar ({{count}})",
+    "listTitle_other": "Por revisar ({{count}})",
+    "listHint": "Recetas guardadas para revisar más tarde. No aparecen en el recetario, el menú ni la compra hasta que las guardes.",
+    "listError": "No se han podido cargar los borradores: {{error}}",
+    "untitled": "Sin título",
+    "updated": "Actualizado el {{date}}"
   }
 }

@@ -28,22 +28,34 @@ type TextField = {
 
 const minutes = (value: number | null) => (value === null ? '' : String(value));
 
+const sameRows = <R>(a: readonly R[], b: readonly R[], text: (row: R) => string) => {
+  const clean = (rows: readonly R[]) => rows.map(text).filter((line) => line.trim() !== '');
+  return JSON.stringify(clean(a)) === JSON.stringify(clean(b));
+};
+
 /**
  * Fills the form with an imported draft without overwriting what the person already wrote: a
  * field is only filled while it still holds its initial value. Ingredients and steps are filled
  * only when the form has none (typed rows or pasted text). Classification is left to the
  * classifier, which re-runs on the new content and keeps the person's decisions.
+ *
+ * `previous` is the form as a former import of the same saved draft left it (retry): a field
+ * that still holds what that import wrote was not edited by the person, so the new import may
+ * refresh it. Lists are replaced as a whole, never appended, so a retry cannot duplicate them.
  */
 export function applyImportDraft(
   current: RecipeFormValues,
   draft: RecipeImportDraft,
   initial: RecipeFormValues,
+  previous: RecipeFormValues | null = null,
 ): ApplyResult {
   const values: RecipeFormValues = structuredClone(current);
   const filled = new Set<ImportTarget>();
   const kept = new Set<ImportTarget>();
 
-  const isInitial = (field: TextField) => current[field].trim() === initial[field].trim();
+  const isInitial = (field: TextField) =>
+    current[field].trim() === initial[field].trim() ||
+    (previous !== null && current[field].trim() === previous[field].trim());
   const set = (target: ImportTarget, field: TextField, value: string | null) => {
     if (value === null || value.trim() === '') return;
     if (isInitial(field)) {
@@ -58,7 +70,7 @@ export function applyImportDraft(
   set('description', 'description', draft.description);
   set('servings', 'baseServings', draft.servings === null ? null : String(draft.servings));
   if (draft.difficulty) {
-    if (current.difficulty === initial.difficulty) {
+    if (current.difficulty === initial.difficulty || current.difficulty === previous?.difficulty) {
       values.difficulty = draft.difficulty;
       filled.add('difficulty');
     } else if (current.difficulty !== draft.difficulty) kept.add('difficulty');
@@ -77,8 +89,14 @@ export function applyImportDraft(
   set('source', 'sourceUrl', draft.source.url);
   set('source', 'sourceAuthor', draft.source.author);
 
+  const ingredientsUntouched =
+    previous !== null &&
+    current.ingredientsPaste.trim() === previous.ingredientsPaste.trim() &&
+    sameRows(current.ingredients, previous.ingredients, (r) => r.text.trim());
   const hasIngredients =
-    current.ingredients.some((r) => r.text.trim() !== '') || current.ingredientsPaste.trim() !== '';
+    !ingredientsUntouched &&
+    (current.ingredients.some((r) => r.text.trim() !== '') ||
+      current.ingredientsPaste.trim() !== '');
   if (draft.ingredients.length) {
     if (hasIngredients) kept.add('ingredients');
     else {
@@ -88,8 +106,13 @@ export function applyImportDraft(
     }
   }
 
+  const stepsUntouched =
+    previous !== null &&
+    current.stepsPaste.trim() === previous.stepsPaste.trim() &&
+    sameRows(current.steps, previous.steps, (r) => `${r.body.trim()}|${r.timer}`);
   const hasSteps =
-    current.steps.some((r) => r.body.trim() !== '') || current.stepsPaste.trim() !== '';
+    !stepsUntouched &&
+    (current.steps.some((r) => r.body.trim() !== '') || current.stepsPaste.trim() !== '');
   if (draft.steps.length) {
     if (hasSteps) kept.add('steps');
     else {

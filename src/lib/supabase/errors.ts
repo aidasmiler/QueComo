@@ -22,6 +22,8 @@ const SERVER_CODES = [
   'QC_CATALOG_DUPLICATE',
   'QC_RECIPE_EQUIPMENT',
   'QC_RECIPE_SUGGESTIONS',
+  'QC_IMPORT_DRAFT_LIMIT',
+  'QC_IMPORT_DRAFT_GONE',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_CODES)[number];
 
