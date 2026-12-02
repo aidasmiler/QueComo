@@ -44,6 +44,19 @@ const SEQUENCE =
 const PRONOUN_CLAUSE =
   /\s+(?=(?:y\s+)?lo\s+(?!que(?![\p{L}])|mejor(?![\p{L}])|m[aá]s(?![\p{L}])|dem[aá]s(?![\p{L}])|suficiente(?![\p{L}])|justo(?![\p{L}]))\p{L})/iu;
 
+/**
+ * "los salteo todo", "y las doro": "los/las" before a word that does not end in -s is a pronoun
+ * with a verb ("los garbanzos", "las espinacas" are plural nouns and end in -s).
+ */
+const PLURAL_PRONOUN_CLAUSE =
+  /(?<![\p{L}](?:de|del|con|en|a|al|por|todos|todas|unos|unas))\s+(?=(?:y\s+)?l[oa]s\s+\p{L}*[^s\P{L}](?![\p{L}]))/iu;
+
+/**
+ * Phone dictation often capitalises each sentence without adding a full stop ("… dos personas
+ * Primero pico … Luego echo …"). A capitalised word after a lowercase one marks a new sentence.
+ */
+const CAPITAL_BOUNDARY = /(?<=\p{Ll})\s+(?=\p{Lu}\p{Ll})/gu;
+
 /** "y cuando estén hechos…": a new step that keeps its first word. */
 const WHEN_CLAUSE = /\s+(?=(?:y\s+)?(?:cuando|when)(?![\p{L}]))/iu;
 
@@ -112,14 +125,15 @@ function startsAmount(
   return /^\d/.test(wordsToDigits(lower)) && !/^\d/.test(lower) && lower !== 'mil';
 }
 
-/** Amount phrases inside one step, in order. */
 /** Ingredients often said without an amount ("añade sal", "sal al gusto"). */
 const BARE =
   /(?<![\p{L}])(?<!(?<![\p{L}])(?:de|of)\s)(sal|pimienta|or[eé]gano|perejil|salt|pepper)(?:\s+(al\s+gusto|to\s+taste))?(?![\p{L}])/giu;
 
+/** Amount phrases and bare ingredients inside one step, in the order they are said. */
 function amountsIn(step: string, english: boolean): NarrativeIngredient[] {
   const list = words(step);
-  const found: NarrativeIngredient[] = [];
+  const starts = [...step.matchAll(/\S+/g)].map((m) => m.index);
+  const found: (NarrativeIngredient & { at: number })[] = [];
   let i = 0;
   while (i < list.length) {
     const word = list[i] ?? '';
@@ -142,10 +156,11 @@ function amountsIn(step: string, english: boolean): NarrativeIngredient[] {
     }
     const phrase = list.slice(i, j).map((w) => w.replace(/[.,;:]$/, ''));
     const head = (phrase[1] ?? '').toLowerCase();
+    const i0 = i;
     i = j;
     const qualifier = /^(?:poco|poquito|pel[ií]n|bit|little)$/i.test(head);
     if (qualifier && /^(?:de|of)$/i.test(phrase[2] ?? '')) {
-      found.push({ text: phrase.join(' '), unclear: false });
+      found.push({ text: phrase.join(' '), unclear: false, at: starts[i0] ?? 0 });
       continue;
     }
     if (phrase.length < 2 || NOT_INGREDIENT.has(head)) {
@@ -171,22 +186,26 @@ function amountsIn(step: string, english: boolean): NarrativeIngredient[] {
     const article = /^(?:un|una|uno|an?)$/i.test(phrase[0] ?? '');
     const hasDe = /^(?:de|of)$/i.test(phrase[2] ?? '');
     const unclear = article && hasDe && !MEASURES.has(head);
-    found.push({ text, unclear });
+    found.push({ text, unclear, at: starts[i0] ?? 0 });
   }
   for (const match of step.matchAll(BARE)) {
     const word = (match[1] ?? '').toLowerCase();
     if (found.some((f) => new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'iu').test(f.text)))
       continue;
-    found.push({ text: clean(match[0]), unclear: false });
+    found.push({ text: clean(match[0]), unclear: false, at: match.index });
   }
-  return found;
+  return found.sort((a, b) => a.at - b.at).map(({ text, unclear }) => ({ text, unclear }));
 }
 
 function splitSteps(body: string): string[] {
   const out: string[] = [];
   for (const sentence of body.split(/(?<=[.!?;])\s+/)) {
     for (const part of sentence.split(SEQUENCE)) {
-      for (const clause of part.split(PRONOUN_CLAUSE).flatMap((c) => c.split(WHEN_CLAUSE))) {
+      const clauses = part
+        .split(PRONOUN_CLAUSE)
+        .flatMap((c) => c.split(PLURAL_PRONOUN_CLAUSE))
+        .flatMap((c) => c.split(WHEN_CLAUSE));
+      for (const clause of clauses) {
         const step = clean(clause.replace(/^(?:y|and)\s+/i, ''));
         if (words(step).length >= 2) out.push(step);
       }
@@ -216,7 +235,7 @@ export function parseNarrative(paragraph: string): NarrativeRecipe {
       body = end ? after.slice(end.index) : '';
     }
   }
-  body = body.replace(SERVINGS_CLAUSE, ' ');
+  body = body.replace(SERVINGS_CLAUSE, ' ').replace(CAPITAL_BOUNDARY, '; ');
 
   const steps = splitSteps(body);
   const count = (pattern: RegExp) => (text.match(pattern) ?? []).length;
