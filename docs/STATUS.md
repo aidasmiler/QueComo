@@ -76,7 +76,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Bloqueos / acciones de Aída
 
-- **Aplicar `20261202220000_recipe_photo_url.sql`** en el proyecto de pruebas (PR #10, fotos por enlace). La Edge Function `import-recipe-url` y `20261202180000_recipe_photo_source.sql` ya están (02/12).
+- ~~Aplicar `20261202220000_recipe_photo_url.sql` en pruebas~~ (aplicada el 02/12). La Edge Function `import-recipe-url` y `20261202180000_recipe_photo_source.sql` ya están (02/12).
 
 - **Aplicar la migración `supabase/migrations/20261202120000_recipe_import_drafts.sql` en el proyecto de pruebas** (SQL Editor). Hasta entonces el job `backend` de la PR de borradores falla.
 
