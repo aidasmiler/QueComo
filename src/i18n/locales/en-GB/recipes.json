@@ -615,5 +615,71 @@
       "merged": "Check: several ingredients?",
       "unclear": "Check: amount"
     }
+  },
+  "drafts": {
+    "saveForLater": "Save to review later",
+    "savedForLater": "Saved in Recipes › To review",
+    "open": "Open",
+    "pasteLink": "Paste link",
+    "linkTitle": "Save a link",
+    "linkDescription": "Save the recipe as you find it and review it another day. You don't have to wait for anything to be read.",
+    "linkLabel": "Recipe link",
+    "captionLabel": "Recipe text or caption (optional)",
+    "captionHint": "For an Instagram, TikTok or YouTube post, paste the description or caption here and we'll split it into ingredients and steps.",
+    "linkHint": "The link goes to Recipes › To review. We always keep the original link.",
+    "saveLink": "Save link",
+    "reviewTitleLink": "Form filled with the text from the link",
+    "reviewHint": "Check and fix anything you need. You can save the recipe now or leave it to review another day.",
+    "reviewHintSaved": "Check and fix anything you need. Your changes are saved to the draft automatically; the recipe is only created when you tap “Save recipe”.",
+    "pageTitle": "Recipe to review",
+    "panelTitle": "Saved draft",
+    "status": {
+      "pending": "Waiting to import",
+      "ready": "Ready to review",
+      "attention": "Needs your help"
+    },
+    "statusHelp": {
+      "pending": "We haven't read the recipe from this link yet. Paste the text or caption here and we'll fill in the form.",
+      "ready": "It has a title, ingredients and steps. Review it and tap “Save recipe” to add it to your recipe book.",
+      "attention": "Something is missing before it can be saved as a recipe. Complete it whenever you like: your changes are saved automatically."
+    },
+    "missing": "Missing: {{parts}}.",
+    "parts": {
+      "title": "title",
+      "ingredients": "ingredients",
+      "steps": "steps"
+    },
+    "autosave": {
+      "saved": "Changes saved to the draft",
+      "pending": "Unsaved changes…",
+      "saving": "Saving…",
+      "error": "The latest changes could not be saved"
+    },
+    "autosaveFailed": "We couldn't save the latest changes to the draft (offline?). They are still on screen: try again before leaving.",
+    "retrySave": "Try again",
+    "errors": {
+      "unreachable": "We couldn't read the page. The link is kept: paste the recipe text or try again later.",
+      "notRecipe": "The page doesn't contain a recipe we can read. The link is kept: paste the full recipe.",
+      "partial": "The page only had part of the recipe: we filled in what was there and the rest is still to do."
+    },
+    "openLink": "Open the original link ({{host}})",
+    "discard": "Discard draft",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "The draft is deleted with its link, the original text and your changes. No recipe is affected.",
+    "discardConfirm": "Discard",
+    "discarded": "Draft discarded",
+    "later": "Continue later",
+    "keptForLater": "Draft saved. You'll find it in Recipes › To review.",
+    "pasteTitle": "Do you have the recipe text?",
+    "pasteBody": "Paste or dictate it and we'll fill in what's missing. Anything you've already corrected is left as it is.",
+    "goneTitle": "This draft no longer exists",
+    "goneBody": "It may already have been saved as a recipe or discarded.",
+    "backToRecipes": "Back to Recipes",
+    "listTitle_one": "To review ({{count}})",
+    "listTitle_other": "To review ({{count}})",
+    "listHint": "Recipes saved to review later. They don't appear in the recipe book, the menu or the shopping list until you save them.",
+    "listError": "Drafts could not be loaded: {{error}}",
+    "untitled": "Untitled",
+    "updated": "Updated {{date}}"
   }
 }

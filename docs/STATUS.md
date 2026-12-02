@@ -4,7 +4,7 @@ _Última actualización: 2026-12-02 (Claude Code en la nube)._
 
 ## Resumen
 
-Integradas en `main` con aprobación de Aída: PR #1 (base, cuentas, hogares y perfil), #2 (recetario), #3 (catálogos, equipamiento e historial), #4 (clasificación inteligente), #5 (restricciones alimentarias), #6 (formulario simplificado, §106), #7 (selección múltiple) y #8 (texto completo y dictado, §107, integrada el 02/12). Abiertas y apiladas **#9 → #10 → #11** (guardar para revisar después; importar desde una web; enlaces de TikTok y YouTube). Aún no hay productos, menú ni compra, ni entorno de producción.
+Integradas en `main` con aprobación de Aída: PR #1 (base, cuentas, hogares y perfil), #2 (recetario), #3 (catálogos, equipamiento e historial), #4 (clasificación inteligente), #5 (restricciones alimentarias), #6 (formulario simplificado, §106), #7 (selección múltiple), #8 (texto completo y dictado, §107) y #9 (guardar para revisar después), integradas el 02/12. Abiertas: **#10 → #11** (importar desde una web; enlaces de TikTok y YouTube). Aún no hay productos, menú ni compra, ni entorno de producción.
 
 **Plan revisado el 02/12/2026** (ver `ROADMAP.md` y §110–§112 de `PRODUCT_SPEC.md`): cerrar el recetario en curso → productos mínimos → menú semanal → compra (P0), preparando el piloto en paralelo; después despensa y «Qué cocino hoy», nutrición y lector de códigos, y modo cocina / foto del ticket según el uso de la beta.
 
@@ -28,7 +28,7 @@ La primera columna usa el **ID de roadmap** (`ROADMAP.md`) y el número de la fi
 | 4d · Formulario simplificado (§106)                  | #6     | Sí (`main`)                                        | Unit, app con backend simulado y E2E con backend en CI ✔ (26/26)                                                     | Preview PR #6                         | No       |
 | 4f · Selección múltiple en el listado                | #7     | Sí (`main`)                                        | E2E con backend en CI ✔                                                                                              | Preview PR #7                         | No       |
 | 4e · Texto completo y dictado (§107)                 | #8     | Sí (`main`)                                        | Unit y E2E con backend en CI ✔ (ver «Pruebas ejecutadas»)                                                            | Preview PR #8                         | No       |
-| 4g · Guardar para revisar después                    | #9     | Sí (rama apilada sobre #8)                         | Ver la rama de la PR                                                                                                 | Sin preview propia (apilada)          | No       |
+| 4g · Guardar para revisar después                    | #9     | Sí (`main`)                                        | Integración y E2E con backend en CI ✔                                                                                | Sin preview propia (apilada)          | No       |
 | 4h · Importar desde una web                          | #10    | Sí (rama apilada sobre #9)                         | Ver la rama de la PR; función sin verificar en Supabase                                                              | Función pendiente de desplegar        | No       |
 | 4i · Enlaces de TikTok y YouTube                     | #11    | Sí (rama apilada sobre #10)                        | Ver la rama de la PR                                                                                                 | Función pendiente de desplegar        | No       |
 | 6a, 6, 7 · Productos, menú y compra (6, 7)           | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
@@ -60,6 +60,12 @@ Criterios para abrir el piloto B1 (§112.2) y su estado real. **Verificado** = c
 Flujo de publicación (Aída, 02/12/2026): cada PR se valida en su Deploy Preview y no se fusiona sin su validación; fusionar en `main` no publica producción; la primera publicación para familiares y amigos será manual cuando funcione receta → menú → compra compartida desde dos móviles y se cumplan los criterios de B1.
 
 ## Pruebas ejecutadas
+
+### 2026-12-02 · guardar para revisar después (nube Linux, Chromium de Playwright)
+
+- `npm run check` ✔ (170 unitarias; integración omitida sin backend) · `npm run db:verify` ✔ (incluye `db-verify-import-drafts.mjs`: aislamiento por hogar, columnas inmutables, límites, confirmación única y repetida) · `npm run build` ✔ · E2E públicos 14/14 ✔.
+- Recorrido real de la app en Chromium (Pixel 7 y escritorio) con Supabase simulado: guardar enlace (pendiente), texto incompleto (necesita ayuda) y texto revisado y editado (lista); cerrar la pestaña y volver; pegar el pie en el borrador del enlace; autoguardado; recarga con el cambio conservado; reintento que conserva el título editado y no duplica ingredientes; confirmar crea una sola receta con el enlace y borra el borrador; un borrador incompleto no se guarda; descartar. Sin desbordamiento horizontal. Capturas en `docs/screenshots/import-drafts/`.
+- Pendiente: `tests/integration/import-drafts.test.ts` y `tests/e2e/import-drafts.spec.ts` contra el proyecto de pruebas (CI, tras aplicar la migración); Safari/iOS real.
 
 ### 2026-12-02 · recetas narradas (corrección tras la prueba de Aída en iPhone)
 
@@ -95,6 +101,8 @@ Flujo de publicación (Aída, 02/12/2026): cada PR se valida en su Deploy Previe
 
 ## Bloqueos / acciones de Aída
 
+- **Aplicar la migración `supabase/migrations/20261202120000_recipe_import_drafts.sql` en el proyecto de pruebas** (SQL Editor). Hasta entonces el job `backend` de la PR de borradores falla.
+
 0. ~~Aplicar la migración de catálogos en pruebas~~ (hecho por Aída el 27/11).
    0b. ~~Aplicar la migración de clasificación en pruebas~~ (hecho por Aída el 27/11).
 
@@ -103,7 +111,6 @@ Flujo de publicación (Aída, 02/12/2026): cada PR se valida en su Deploy Previe
    2b. ~~Aplicar la migración del recetario en pruebas~~ (hecho por Aída el 27/11).
 3. Decidir el registro solo por invitación (ADR 0014) y, después, seguir `deployment/PRODUCTION_SETUP.md` (proyecto de producción, SMTP, Netlify con publicación manual).
 4. Desplegar de nuevo la Edge Function `import-recipe-url` con ese nombre exacto en el proyecto de pruebas (se desplegó como `smooth-responder`) para verificar #10 y #11. Mientras tanto no bloquea empezar 6a.
-5. Validar #9 en su preview y aprobar su integración.
 
 ## Decisiones pendientes
 
@@ -134,7 +141,7 @@ Actualizado el 02/12/2026 con el plan revisado: fichas de funcionalidad de produ
 
 ## Siguiente acción concreta
 
-1. ~~#8 integrada (02/12).~~ Aída valida #9 y aprueba su integración; la #9 pasa a apuntar a `main`.
+1. ~~#8 y #9 integradas (02/12).~~
 2. Aída despliega `import-recipe-url` con su nombre; se verifican #10 y #11 con webs y enlaces reales y se integran.
 3. **Siguiente PR: 6a · Productos del hogar mínimos**, desde `origin/main`. Puede empezar ya, en paralelo al cierre del recetario, porque no depende de #9–#11. Después 6 (menú) y 7 (compra).
 4. En paralelo, preparar el piloto: P7 (registro solo por invitación, ADR 0014) en cuanto Aída lo decida; P1 y P2 siguiendo `deployment/PRODUCTION_SETUP.md`; validación con `deployment/PILOT_VALIDATION.md`.

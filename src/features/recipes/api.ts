@@ -234,3 +234,60 @@ export async function signedPhotoUrl(path: string): Promise<string | null> {
   const { data, error } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(path, 60 * 60);
   return error ? null : data.signedUrl;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Import drafts ("Guardar para revisar después", supabase/migrations/20261202120000_*.sql)
+// ---------------------------------------------------------------------------------------------
+
+export type ImportDraftRow = Tables['recipe_import_drafts']['Row'];
+type ImportDraftInsert = Tables['recipe_import_drafts']['Insert'];
+type ImportDraftUpdate = Tables['recipe_import_drafts']['Update'];
+
+/** Listed fields only: the form can be large and the list does not need it. */
+export type ImportDraftSummary = Pick<
+  ImportDraftRow,
+  'id' | 'method' | 'status' | 'source_url' | 'title' | 'error' | 'updated_at' | 'created_by'
+>;
+
+export async function fetchImportDrafts(householdId: string): Promise<ImportDraftSummary[]> {
+  return unwrap(
+    await supabase
+      .from('recipe_import_drafts')
+      .select('id, method, status, source_url, title, error, updated_at, created_by')
+      .eq('household_id', householdId)
+      .order('updated_at', { ascending: false }),
+  );
+}
+
+export async function fetchImportDraft(draftId: string): Promise<ImportDraftRow | null> {
+  return unwrap(
+    await supabase.from('recipe_import_drafts').select('*').eq('id', draftId).maybeSingle(),
+  );
+}
+
+export async function createImportDraft(input: ImportDraftInsert): Promise<string> {
+  const { data, error } = await supabase
+    .from('recipe_import_drafts')
+    .insert(input)
+    .select('id')
+    .single();
+  return unwrap<{ id: string }>({ data, error }).id;
+}
+
+export async function updateImportDraft(draftId: string, patch: ImportDraftUpdate) {
+  const rows = unwrap(
+    await supabase.from('recipe_import_drafts').update(patch).eq('id', draftId).select('id'),
+  );
+  if (!rows.length) throw new AppError('server', 'QC_IMPORT_DRAFT_GONE', 'draft not found');
+}
+
+export async function deleteImportDraft(draftId: string) {
+  unwrap(await supabase.from('recipe_import_drafts').delete().eq('id', draftId));
+}
+
+/** Creates the recipe and deletes the draft in one transaction (never two recipes). */
+export async function saveImportedRecipe(draftId: string, input: RecipeInput): Promise<string> {
+  return unwrap(
+    await supabase.rpc('save_imported_recipe', { p_draft_id: draftId, p_recipe: input as never }),
+  );
+}

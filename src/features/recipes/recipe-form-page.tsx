@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowDown, ArrowUp, ClipboardPaste, History, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ClipboardPaste, History, Inbox, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -12,7 +12,7 @@ import {
   type Path,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -21,21 +21,38 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { keyRef } from '@/domain/recipes/catalog';
-import type { RecipeImportDraft, ReviewReason } from '@/domain/recipes/import/draft';
+import type { ImportMethod, RecipeImportDraft, ReviewReason } from '@/domain/recipes/import/draft';
 import { sectionDomId, sectionForField, type DetailSection } from '@/domain/recipes/form-sections';
 import { splitIngredientLines, splitSteps } from '@/domain/recipes/paste';
 import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 import { formatQuantity, parseIngredientLine, parseNumber } from '@/domain/recipes/quantity';
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
-import { errorMessage } from '@/lib/supabase/errors';
-import type { RecipeDetail, RecipeInput } from './api';
-import { useRecipe, useSaveRecipe, useUploadPhoto } from './hooks';
+import { errorMessage, toAppError } from '@/lib/supabase/errors';
+import type { ImportDraftRow, RecipeDetail, RecipeInput } from './api';
+import {
+  useCreateImportDraft,
+  useImportDraft,
+  useRecipe,
+  useSaveImportedRecipe,
+  useSaveRecipe,
+  useUploadPhoto,
+} from './hooks';
 import { applyImportDraft, type ImportTarget } from './import/apply-draft';
+import { ImportDraftPanel } from './import/import-draft-panel';
+import {
+  draftStatus,
+  readStoredForm,
+  type ImportDraftError,
+  type LastImport,
+  type StoredForm,
+} from './import/import-drafts';
 import { ImportReview, TextImportEntry } from './import/recipe-text-import';
+import { useDraftAutosave } from './import/use-draft-autosave';
 import { ClassificationSummary } from './recipe-classification';
 import { ClassificationContext, useRecipeClassification } from './recipe-classification-state';
 import { clearDraft, readDraft, writeDraft, type RecipeDraft } from './recipe-drafts';
@@ -74,6 +91,35 @@ export function RecipeFormPage() {
   const { active } = useActiveHousehold();
   if (!recipeId) return <NewRecipe key={active?.id ?? 'none'} householdId={active?.id ?? null} />;
   return <EditRecipe recipeId={recipeId} />;
+}
+
+/** A saved import draft ("Por revisar"), opened to continue reviewing it. */
+export function ImportDraftPage() {
+  const { draftId = '' } = useParams();
+  const { t } = useTranslation('recipes');
+  const draft = useImportDraft(draftId);
+  if (draft.isPending) return <Skeleton className="h-96 w-full" />;
+  if (draft.isError) return <Alert tone="error">{errorMessage(draft.error)}</Alert>;
+  if (!draft.data) {
+    return (
+      <EmptyState
+        icon={Inbox}
+        title={t('drafts.goneTitle')}
+        body={t('drafts.goneBody')}
+        action={
+          <Button asChild>
+            <Link to="/recipes">{t('drafts.backToRecipes')}</Link>
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <RecipeForm
+      key={draft.data.id}
+      saved={{ row: draft.data, stored: readStoredForm(draft.data.form) }}
+    />
+  );
 }
 
 function EditRecipe({ recipeId }: { recipeId: string }) {
@@ -174,13 +220,29 @@ function DraftOffer({
   );
 }
 
+interface SavedDraft {
+  row: ImportDraftRow;
+  /** The form as it was left; null for a link saved without content (or an unreadable form). */
+  stored: StoredForm | null;
+}
+
+/** Form values a saved draft opens with. */
+function savedValues(saved: SavedDraft): RecipeFormValues {
+  if (saved.stored) return saved.stored.values;
+  return { ...toFormValues(), sourceUrl: saved.row.source_url ?? '' };
+}
+
 function RecipeForm({
   recipe,
   draft,
+  saved,
   banner,
 }: {
   recipe?: RecipeDetail;
+  /** Local draft of a new recipe (this device only). */
   draft?: DraftSettings;
+  /** Import draft saved in Supabase to review later. */
+  saved?: SavedDraft;
   banner?: React.ReactNode;
 }) {
   const { t } = useTranslation(['recipes', 'common']);
@@ -194,12 +256,21 @@ function RecipeForm({
   const [photo, setPhoto] = useState<PendingPhoto | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [openSections, setOpenSections] = useState<ReadonlySet<DetailSection>>(new Set());
-  const [imported, setImported] = useState<ImportedState | null>(null);
+  const [imported, setImported] = useState<ImportedState | null>(
+    () => saved?.stored?.lastImport ?? null,
+  );
+  const [showReview, setShowReview] = useState(() => Boolean(saved?.stored?.lastImport));
+  const [originalText, setOriginalText] = useState(saved?.row.original_text ?? null);
+  const [importError, setImportError] = useState<ImportDraftError | null>(
+    () => (saved?.row.error as ImportDraftError | null) ?? null,
+  );
+  const createDraft = useCreateImportDraft();
+  const saveImported = useSaveImportedRecipe();
   const backTo = recipe ? `/recipes/${recipe.id}` : '/recipes';
 
   const form = useForm<RecipeFormValues>({
     resolver: zodResolver(recipeFormSchema),
-    defaultValues: toFormValues(recipe),
+    defaultValues: saved ? savedValues(saved) : toFormValues(recipe),
     // Fields can sit in closed sections: `reveal` opens them before focusing.
     shouldFocusError: false,
   });
@@ -208,7 +279,27 @@ function RecipeForm({
   const steps = useFieldArray({ control: form.control, name: 'steps' });
   const classification = useRecipeClassification(form, {
     isNew: !recipe,
-    dismissed: recipe?.dismissed_suggestions ?? draft?.initial?.dismissed ?? [],
+    dismissed:
+      recipe?.dismissed_suggestions ?? draft?.initial?.dismissed ?? saved?.stored?.dismissed ?? [],
+  });
+
+  // --- Saved import draft (Supabase): every change is kept while reviewing ------------------
+  const savedMethod = (saved?.row.method ?? 'text') as ImportMethod;
+  const autosave = useDraftAutosave(form, saved?.row ?? null, () => {
+    const values = form.getValues();
+    const stored: StoredForm = {
+      v: 1,
+      values,
+      dismissed: classification.dismissed(),
+      lastImport: imported,
+    };
+    return {
+      form: stored,
+      title: values.title.trim().slice(0, 120) || null,
+      status: draftStatus(savedMethod, values, importError),
+      original_text: originalText,
+      error: importError,
+    };
   });
 
   // --- Local draft (new recipes only) -------------------------------------------------------
@@ -279,19 +370,88 @@ function RecipeForm({
   );
 
   // --- Full text or dictation (§107): fills the form, never saves ----------------------------
+  /** Fills the form with an import; a former import of the same draft is the retry baseline. */
+  const importInto = (current: RecipeFormValues, next: RecipeImportDraft): ImportedState => {
+    const result = applyImportDraft(current, next, toFormValues(), imported?.after ?? null);
+    return {
+      draft: next,
+      before: current,
+      after: result.values,
+      filled: result.filled,
+      kept: result.kept,
+    };
+  };
   const applyImport = (next: RecipeImportDraft) => {
-    const before = form.getValues();
-    const result = applyImportDraft(before, next, toFormValues());
+    const state = importInto(form.getValues(), next);
     // keepDefaultValues: the imported content counts as unsaved changes (draft, leave confirmation).
-    form.reset(result.values, { keepDefaultValues: true });
+    form.reset(state.after, { keepDefaultValues: true });
     setListError(null);
-    setImported({ draft: next, before, filled: result.filled, kept: result.kept });
-    if (result.values.steps.some((s) => s.timer !== '')) toggleSection('timers', true);
+    setImported(state);
+    setShowReview(true);
+    if (next.source.originalText) setOriginalText(next.source.originalText);
+    setImportError(null);
+    if (state.after.steps.some((s) => s.timer !== '')) toggleSection('timers', true);
+    autosave.schedule();
   };
   const undoImport = () => {
     if (!imported) return;
     form.reset(imported.before, { keepDefaultValues: true });
     setImported(null);
+    setShowReview(false);
+    autosave.schedule();
+  };
+
+  // --- "Guardar para revisar después" from a new recipe -------------------------------------
+  const saveForLater = async (
+    values: RecipeFormValues,
+    lastImport: LastImport | null,
+    method: ImportMethod,
+    text: string | null,
+  ) => {
+    if (!active) return;
+    const sourceUrl = values.sourceUrl.trim() ? normaliseSourceUrl(values.sourceUrl) : null;
+    try {
+      const id = await createDraft.mutateAsync({
+        household_id: active.id,
+        method,
+        status: draftStatus(method, values, null),
+        source_url: sourceUrl,
+        original_text: text,
+        title: values.title.trim().slice(0, 120) || null,
+        form: { v: 1, values, dismissed: classification.dismissed(), lastImport },
+      });
+      finished.current = true;
+      if (draft) clearDraft(draft.userId, draft.householdId);
+      toast.show(t('drafts.savedForLater'), 'success', {
+        action: { label: t('drafts.open'), onClick: () => void navigate(`/recipes/drafts/${id}`) },
+      });
+      void navigate('/recipes', { replace: true });
+    } catch (e) {
+      toast.show(errorMessage(e), 'error');
+    }
+  };
+  const saveTextForLater = (next: RecipeImportDraft) => {
+    const state = importInto(form.getValues(), next);
+    void saveForLater(state.after, state, next.source.method, next.source.originalText);
+  };
+  const saveLinkForLater = (url: string, caption: RecipeImportDraft | null) => {
+    const current = form.getValues();
+    const base = current.sourceUrl.trim() ? current : { ...current, sourceUrl: url };
+    if (!caption) {
+      void saveForLater(base, null, 'url', null);
+      return;
+    }
+    const state = importInto(base, caption);
+    void saveForLater(state.after, state, 'url', caption.source.originalText);
+  };
+  const saveReviewedForLater = () => {
+    if (!imported) return;
+    void saveForLater(
+      form.getValues(),
+      imported,
+      imported.draft.source.method,
+      imported.draft.source.originalText,
+    );
   };
   const ingredientMarks = reviewMarks(imported, 'ingredients');
   const stepMarks = reviewMarks(imported, 'steps');
@@ -406,7 +566,20 @@ function RecipeForm({
         timer_minutes: minutesOrNull(row.timer),
       })),
     };
-    const id = await save.mutateAsync(input);
+    let id: string;
+    if (saved) {
+      // Nothing else may be written to the draft: it is deleted when the recipe is created.
+      await autosave.flush();
+      autosave.stop();
+      try {
+        id = await saveImported.mutateAsync({ draftId: saved.row.id, input });
+      } catch (e) {
+        if (toAppError(e).code !== 'QC_IMPORT_DRAFT_GONE') autosave.resume();
+        return;
+      }
+    } else {
+      id = await save.mutateAsync(input);
+    }
     finished.current = true;
     if (draft) clearDraft(draft.userId, draft.householdId);
     if (!recipe && photo) {
@@ -427,26 +600,55 @@ function RecipeForm({
 
   return (
     <ClassificationContext.Provider value={classification}>
-      <PageHeader title={recipe ? t('form.editTitle') : t('form.newTitle')} />
+      <PageHeader
+        title={recipe ? t('form.editTitle') : saved ? t('drafts.pageTitle') : t('form.newTitle')}
+      />
       <form
         onSubmit={(event) => void form.handleSubmit(submit, onInvalid)(event)}
         noValidate
         className="flex flex-col gap-6 pb-24"
       >
         {banner}
+        {saved && (
+          <ImportDraftPanel
+            row={saved.row}
+            control={form.control}
+            method={savedMethod}
+            error={importError}
+            originalText={showReview ? null : originalText}
+            autosave={autosave}
+            onDiscarded={() => {
+              autosave.stop();
+              finished.current = true;
+              toast.show(t('drafts.discarded'));
+              void navigate('/recipes', { replace: true });
+            }}
+          />
+        )}
         {!recipe &&
-          (imported ? (
+          (imported && showReview ? (
             <ImportReview
               draft={imported.draft}
               filled={imported.filled}
               kept={imported.kept}
-              onUndo={undoImport}
-              onClose={() => setImported(null)}
+              onUndo={saved ? undefined : undoImport}
+              onClose={() => (saved ? setShowReview(false) : setImported(null))}
+              onSaveForLater={saved ? undefined : saveReviewedForLater}
+              saving={createDraft.isPending}
+              hint={saved ? t('drafts.reviewHintSaved') : undefined}
             />
           ) : (
-            <TextImportEntry onDraft={applyImport} />
+            <TextImportEntry
+              onDraft={applyImport}
+              onSaveForLater={saved ? undefined : saveTextForLater}
+              onSaveLink={saved ? undefined : saveLinkForLater}
+              saving={createDraft.isPending}
+              title={saved ? t('drafts.pasteTitle') : undefined}
+              body={saved ? t('drafts.pasteBody') : undefined}
+            />
           ))}
         {save.isError && <Alert tone="error">{errorMessage(save.error)}</Alert>}
+        {saveImported.isError && <Alert tone="error">{errorMessage(saveImported.error)}</Alert>}
 
         <Card className="flex flex-col gap-5">
           <h2 className="text-xl">{t('form.basics')}</h2>
@@ -674,14 +876,32 @@ function RecipeForm({
 
         <div className="bg-bg/95 border-border/70 pb-safe fixed inset-x-0 bottom-16 z-20 border-t px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-5xl justify-end gap-2">
+            {saved ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  void autosave.flush().then(() => {
+                    toast.show(t('drafts.keptForLater'));
+                    void navigate('/recipes');
+                  });
+                }}
+              >
+                {t('drafts.later')}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => (isDirty ? setConfirmLeave(true) : void navigate(backTo))}
+              >
+                {t('common:actions.cancel')}
+              </Button>
+            )}
             <Button
-              type="button"
-              variant="ghost"
-              onClick={() => (isDirty ? setConfirmLeave(true) : void navigate(backTo))}
+              type="submit"
+              loading={save.isPending || saveImported.isPending || upload.isPending}
             >
-              {t('common:actions.cancel')}
-            </Button>
-            <Button type="submit" loading={save.isPending || upload.isPending}>
               {t('form.save')}
             </Button>
           </div>
@@ -708,6 +928,8 @@ interface ImportedState {
   draft: RecipeImportDraft;
   /** Form values before filling, for "Deshacer". */
   before: RecipeFormValues;
+  /** Form values right after filling: the baseline of a later retry. */
+  after: RecipeFormValues;
   filled: ImportTarget[];
   kept: ImportTarget[];
 }

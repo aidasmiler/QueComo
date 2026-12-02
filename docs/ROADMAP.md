@@ -41,18 +41,18 @@ Ninguno está validado formalmente en producción: todavía no hay producción c
 
 ## Ahora · cerrar el recetario en curso
 
-La #8 se integró el 02/12. Siguen apiladas **#9 → #10 → #11**. Se validan y se integran en ese orden; al integrar una, la siguiente se reorienta a `main`.
+#8 y #9 se integraron el 02/12. Siguen **#10 → #11** (la #11 apilada sobre la #10). Se validan y se integran en ese orden; al integrar una, la siguiente se reorienta a `main`.
 
 | ID  | Entregable                                                                   | Prioridad | Depende de | PR  | Estado                                                                                 |
 | --- | ---------------------------------------------------------------------------- | --------- | ---------- | --- | -------------------------------------------------------------------------------------- |
 | 4e  | Pegado de texto completo y dictado por voz sobre un borrador común (§107)    | P0/P1     | 4d         | #8  | Integrado (02/12)                                                                      |
-| 4g  | Guardar recetas para revisar después (borradores de importación)             | P0        | 4e         | #9  | En revisión; migración aplicada en pruebas el 02/12                                    |
+| 4g  | Guardar recetas para revisar después (borradores de importación)             | P0        | 4e         | #9  | Integrado (02/12)                                                                      |
 | 4h  | Importar desde una web (Schema.org/Recipe) y sugerir su foto (Edge Function) | P1        | 4g         | #10 | En revisión; función `import-recipe-url` pendiente de desplegar con el nombre correcto |
 | 4i  | Enlaces de TikTok y YouTube por oEmbed; Instagram a mano                     | P2        | 4h         | #11 | En revisión; depende de la misma función                                               |
 
 Criterios de cierre del bloque:
 
-- ~~#8 integrada (02/12).~~ Aída valida #9 en su preview y aprueba su integración.
+- ~~#8 y #9 integradas (02/12).~~
 - #10 y #11 se integran cuando la función `import-recipe-url` esté desplegada con ese nombre en el proyecto de pruebas y se haya probado con webs y enlaces reales (ver `docs/deployment/EDGE_FUNCTIONS.md` en la rama de la #10).
 - **Si el despliegue o la verificación de la función se retrasa**, se registra como bloqueo en `STATUS.md` y se empieza 6a en paralelo desde `main`. 6a no depende de 4g–4i.
 
