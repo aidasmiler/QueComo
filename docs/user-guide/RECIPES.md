@@ -14,6 +14,12 @@ Al abrir «Nueva receta» solo ves lo básico: título, raciones, tiempo total, 
 
 Al crear una receta, pega de golpe todos los ingredientes y todos los pasos en sus recuadros y pulsa «Separar»: QuéComo los divide en filas que puedes revisar antes de guardar. Si prefieres, «Añadir uno a uno»; y en una receta ya creada, «Pegar más».
 
+Si ya tienes la receta escrita (una web, una nota, la descripción de una publicación), pulsa «Pegar receta completa» y pégala entera: QuéComo reconoce título, raciones, ingredientes, pasos, tiempos, dificultad, conservación y enlace, y rellena el formulario. Lo que ya habías escrito no se cambia, lo dudoso se marca con «Revisa» y puedes ver el texto original o «Deshacer». No se guarda nada hasta que pulses «Guardar receta».
+
+Con «Dictar receta» puedes decirla en voz alta: el título, «ingredientes» y la lista, y «preparación» y los pasos; di «siguiente ingrediente» o «siguiente paso» para separar. Entiende expresiones como «media cebolla», «dos cucharadas y media» o «durante diez minutos» (que se convierte en temporizador). El reconocimiento lo hace tu navegador, que puede usar servicios externos y necesitar conexión; QuéComo no graba audio. Si tu navegador no permite dictar, usa el micrófono del teclado del móvil en el mismo cuadro.
+
+También puedes contarla de un tirón, como se la contarías a alguien: «a esta receta la llamo…, da para dos personas, primero…, luego…, al final…». QuéComo saca el título, los pasos en orden con sus tiempos y los ingredientes con cantidad, y te avisa de lo que debes revisar. Si no dices cómo se llama, el título queda para que lo escribas.
+
 Mientras creas una receta, QuéComo guarda un borrador en este dispositivo (sin la foto). Si sales sin guardar, al volver podrás recuperarlo o descartarlo. Se borra al guardar la receta, al descartarlo y al cerrar sesión.
 
 Desde una receta puedes marcarla como favorita, valorarla, duplicarla, archivarla o eliminarla. Favoritas y valoraciones son tuyas; el resto del hogar tiene las suyas. Para archivar, restaurar o eliminar varias a la vez, pulsa «Seleccionar» en el listado, marca las recetas y elige la acción; al archivar puedes «Deshacer».
@@ -71,6 +77,12 @@ Tap “New recipe” and write each ingredient as you'd say it (“400 g rice”
 “New recipe” starts with just the basics: title, servings, total time, photo, ingredients and steps. That's enough to save. Everything else (description, detailed times, categories and tags, utensils, storage, notes and timers) is under “Add more details”, in collapsible sections that show a summary even when closed.
 
 When creating a recipe, paste all the ingredients and all the steps into their boxes and tap «Split»: QuéComo turns them into rows you can review before saving. You can also «Add one by one», and use «Paste more» on an existing recipe.
+
+If the recipe is already written down (a website, a note, a post's caption), tap “Paste full recipe” and paste all of it: QuéComo recognises the title, servings, ingredients, steps, times, difficulty, storage and link, and fills in the form. Anything you had already written is left alone, anything uncertain is marked “Check”, and you can see the original text or “Undo”. Nothing is saved until you tap “Save recipe”.
+
+With “Dictate recipe” you can say it out loud: the title, “ingredients” and the list, then “method” and the steps; say “next ingredient” or “next step” to separate them. It understands phrases like “half an onion”, “two and a half tablespoons” or “for ten minutes” (which becomes a timer). Recognition is done by your browser, which may use external services and need a connection; QuéComo doesn't record audio. If your browser can't dictate, use your phone keyboard's microphone in the same box.
+
+You can also tell it in one go, as you would to someone: “I call it…, it serves two, first…, then…, finally…”. QuéComo picks out the title, the steps in order with their times and the ingredients with amounts, and tells you what to check. If you don't say what it's called, the title is left for you to type.
 
 While you create a recipe, QuéComo keeps a draft on this device (without the photo). If you leave without saving, you can recover or discard it when you come back. It is deleted when you save the recipe, discard it or sign out.
 

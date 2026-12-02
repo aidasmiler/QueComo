@@ -78,7 +78,7 @@ La lógica pura vive en `src/domain/recipes/` (`equipment.ts`, `auto-tags.ts`, `
 
 El motor vive en `src/domain/classification/` (puro y probado): `ClassifiableRecipe` → `RecipeClassifier.classify()` → `Suggestion[]` con confianza y motivo; `decisions.ts` gestiona preselección, aceptación y rechazo. En la interfaz, `src/features/recipes/recipe-classification-state.ts` lo conecta al formulario (debounce de 700 ms) y `recipe-classification.tsx` muestra la sección compacta. Las etiquetas deterministas siguen en `src/domain/recipes/auto-tags.ts`.
 
-### Entrada de recetas: arquitectura común prevista (§106–§107)
+### Entrada de recetas: arquitectura común (§106–§107)
 
 Todos los métodos de creación (manual, texto pegado, dictado y, más adelante, URL/JSON-LD, OCR, redes sociales o IA) seguirán el mismo flujo, sin duplicar lógica:
 
@@ -90,7 +90,9 @@ adaptador de entrada → normalización → extracción → borrador de receta c
 - **Reutilización**: `paste.ts` y `quantity.ts` para ingredientes y pasos; `ClassifiableRecipe` + `RecipeClassifier` para clasificar; el mismo esquema Zod y `save_recipe` para validar y guardar.
 - Solo se implementará lo necesario en cada PR: el formulario simplificado (§106) primero y después texto completo + dictado (§107), sin botones activos para importaciones aún no disponibles.
 
-**Formulario simplificado (§106, ADR 0009, implementado):** `recipe-form-page.tsx` (lo básico, envío y borradores), `recipe-form-details.tsx` («Añadir más detalles», 7 apartados con `components/ui/disclosure.tsx`), `recipe-form-photo.tsx` (foto pendiente en memoria y foto de recetas existentes), `recipe-form-schema.ts` (esquema Zod único, valores iniciales y esquema laxo de borrador) y `recipe-drafts.ts` (borradores en `localStorage` por usuario y hogar). El dominio `src/domain/recipes/form-sections.ts` decide en qué apartado vive cada campo y qué apartados tienen datos. El texto completo y el dictado (§107) rellenarán este mismo formulario.
+**Formulario simplificado (§106, ADR 0009, implementado):** `recipe-form-page.tsx` (lo básico, envío y borradores), `recipe-form-details.tsx` («Añadir más detalles», 7 apartados con `components/ui/disclosure.tsx`), `recipe-form-photo.tsx` (foto pendiente en memoria y foto de recetas existentes), `recipe-form-schema.ts` (esquema Zod único, valores iniciales y esquema laxo de borrador) y `recipe-drafts.ts` (borradores en `localStorage` por usuario y hogar). El dominio `src/domain/recipes/form-sections.ts` decide en qué apartado vive cada campo y qué apartados tienen datos. El texto completo y el dictado (§107) rellenan este mismo formulario.
+
+**Texto completo y dictado (§107, ADR 0010, implementado):** `src/domain/recipes/import/draft.ts` (borrador común `RecipeImportDraft` con origen, texto original y lista `review` de lo dudoso), `src/domain/recipes/import/text-parser.ts` (`RecipeTextParser` por reglas: encabezados, metadatos, ingredientes, pasos, temporizadores y conservación), `src/domain/recipes/import/narrative.ts` (párrafos narrados sin puntuación: título por presentación explícita, pasos por palabras de secuencia, ingredientes por frases con cantidad) y `src/domain/recipes/spoken.ts` (números escritos, cantidades y tiempos hablados; también lo usa `quantity.ts`). En la interfaz, `src/features/recipes/import/`: `speech.ts` (`SpeechTranscriptionProvider` con la Web Speech API), `use-dictation.ts`, `apply-draft.ts` (rellena sin pisar lo escrito) y `recipe-text-import.tsx` (entrada «Pegar receta completa» / «Dictar receta» y aviso de revisión con texto original y «Deshacer»). Un futuro importador (URL/JSON-LD, OCR, IA) solo tiene que producir un `RecipeImportDraft`.
 
 ### Planificador, productos y nutrición: modelo previsto (§108–§109, propuesta)
 
