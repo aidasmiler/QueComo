@@ -8,7 +8,8 @@
  * loading images from other sites). Parsing into a recipe happens in the app
  * (src/domain/recipes/import/schema-org.ts), so this function stays small and dependency-free.
  *
- * Safety: only signed-in users (verify_jwt, the default); http/https on ports 80/443; no
+ * Safety: only signed-in users (verify_jwt, the default, plus a role check: the public anon key
+ * is refused); http/https on ports 80/443; no
  * credentials in URLs; public destinations only, checked again after every redirect (at most 5),
  * with DNS resolution when the runtime allows it; 8 s per request; 2 MB of HTML or 8 MB per
  * image; nothing is stored. Cost: the free Edge Functions quota (no recurring cost).
@@ -308,9 +309,30 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS, 'content-type': 'application/json' },
   });
 
+/**
+ * The gateway (verify_jwt) has already checked the token's signature, but the public anon key is a
+ * valid JWT too: only a signed-in user's session token (role "authenticated") may use the function.
+ */
+export function isSignedIn(request: Request): boolean {
+  const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+  const payload = token?.split('.')[1];
+  if (!payload) return false;
+  try {
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as {
+      role?: unknown;
+      sub?: unknown;
+    };
+    return claims.role === 'authenticated' && typeof claims.sub === 'string' && claims.sub !== '';
+  } catch {
+    return false;
+  }
+}
+
 export async function handle(request: Request, fetcher: typeof fetch = fetch): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!isSignedIn(request)) return json({ error: 'unauthorized' }, 401);
   let body: { url?: unknown; kind?: unknown };
   try {
     body = await request.json();

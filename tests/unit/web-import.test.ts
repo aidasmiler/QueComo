@@ -196,6 +196,9 @@ describe('import-recipe-url function: destinations', () => {
     expect(checkUrl('https://www.example.com/receta').hostname).toBe('www.example.com');
   });
 
+  const jwt = (claims: object) => `x.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.sig`;
+  const signedIn = { authorization: `Bearer ${jwt({ sub: 'u1', role: 'authenticated' })}` };
+
   const response = (status: number, body = '', headers: Record<string, string> = {}) =>
     new Response(status >= 300 && status < 400 ? null : body, { status, headers });
 
@@ -244,11 +247,31 @@ describe('import-recipe-url function: destinations', () => {
     const res = await handle(
       new Request('https://fn.example', {
         method: 'POST',
+        headers: signedIn,
         body: JSON.stringify({ url: 'https://example.com/x' }),
       }),
       fetcher,
     );
     expect(await res.json()).toEqual({ error: 'unreachable' });
+  });
+
+  it('refuses the public anon key and requests without a session', async () => {
+    const fetcher = (async () => response(200, '<html>')) as unknown as typeof fetch;
+    for (const authorization of [
+      `Bearer ${jwt({ role: 'anon', iss: 'supabase' })}`,
+      'Bearer not-a-jwt',
+      '',
+    ]) {
+      const res = await handle(
+        new Request('https://fn.example', {
+          method: 'POST',
+          headers: { authorization },
+          body: JSON.stringify({ url: 'https://example.com/x' }),
+        }),
+        fetcher,
+      );
+      expect(res.status).toBe(401);
+    }
   });
 
   it('only returns images for kind=image', async () => {
@@ -257,6 +280,7 @@ describe('import-recipe-url function: destinations', () => {
     const res = await handle(
       new Request('https://fn.example', {
         method: 'POST',
+        headers: signedIn,
         body: JSON.stringify({ url: 'https://example.com/x.jpg', kind: 'image' }),
       }),
       fetcher,
