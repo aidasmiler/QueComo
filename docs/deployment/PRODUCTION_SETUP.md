@@ -37,7 +37,7 @@ Aplícalas **en orden**, solo las que ya estén en `main` en ese momento. Usa el
 | 2     | `20261127000000_recipes.sql`                 | Sí        | Recetario y bucket privado de fotos       |
 | 3     | `20261127120000_recipe_catalogs.sql`         | Sí        | Catálogos, equipamiento, historial        |
 | 4     | `20261127180000_recipe_classification.sql`   | Sí        | Clasificación                             |
-| 5     | `20261202120000_recipe_import_drafts.sql`    | No (#9)   | Cuando se integre la #9                   |
+| 5     | `20261202120000_recipe_import_drafts.sql`    | Sí        | Borradores de importación                 |
 | 6     | `20261202180000_recipe_photo_source.sql`     | No (#10)  | Cuando se integre la #10                  |
 | —     | Hook de invitación (ADR 0014)                | No        | Cuando se apruebe y se integre su PR      |
 | —     | Productos, menú y compra (6a, 6, 7)          | No        | Cuando existan                            |
