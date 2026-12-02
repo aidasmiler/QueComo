@@ -17,7 +17,7 @@ _Plan revisado con Aída el 02/12/2026: despensa, «Qué cocino hoy», lector de
 | ------------------ | --------------------------------------------------------------- | -------------------- | ------------------------- |
 | Ahora              | Cerrar el recetario en curso                                    | 4e, 4g, 4h, 4i       | P0 (4e, 4g) · P1/P2       |
 | Siguiente          | Productos mínimos → menú semanal → lista de la compra           | 6a → 6 → 7           | P0                        |
-| En paralelo        | Preparar el piloto                                              | P1–P6                | P0                        |
+| En paralelo        | Preparar el piloto                                              | P1–P7                | P0                        |
 | Primera ampliación | Despensa y «Qué cocino hoy»                                     | 14a → 14b → 14c, 14d | Alta (durante la beta)    |
 | A continuación     | Nutrición de productos y lector de códigos                      | 7a → 7b → 7c         | Alta (durante la beta)    |
 | Después            | Modo cocina y foto del ticket                                   | 15, 16               | Según el uso de la beta   |
@@ -87,11 +87,12 @@ Criterios de cierre del bloque:
 
 ## En paralelo · P0: preparar el piloto (§112)
 
-Sustituye al antiguo bloque 10 («Producción»). Se trabaja en paralelo a 6a–7; cada punto es una PR pequeña o una tarea de configuración documentada.
+Sustituye al antiguo bloque 10 («Producción»). Se trabaja en paralelo a 6a–7; cada punto es una PR pequeña o una tarea de configuración documentada. Pasos de panel: `deployment/PRODUCTION_SETUP.md`. Validación desde el móvil: `deployment/PILOT_VALIDATION.md`. Producción se publica a mano: fusionar en `main` no publica.
 
 | ID  | Entregable                                                                                                                                                   | Depende de | PR     | Estado                                                                                  |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------ | --------------------------------------------------------------------------------------- |
-| P1  | Despliegue estable: proyecto Supabase de producción separado de pruebas, Netlify de producción con sus variables, migraciones aplicadas, sin datos de prueba | —          | Sin PR | Pendiente: solo existe el proyecto de pruebas                                           |
+| P7  | Registro solo por invitación: la URL es pública pero solo se crea cuenta con un enlace de invitación válido o desde la lista de acceso (ADR 0014)            | —          | Sin PR | Propuesta: hoy el registro está abierto                                                 |
+| P1  | Despliegue estable: proyecto Supabase de producción separado de pruebas, Netlify de producción con sus variables, migraciones aplicadas, sin datos de prueba | —          | Sin PR | Pendiente: solo existe el proyecto de pruebas; guía lista                               |
 | P2  | Correo real: SMTP gratuito, invitaciones, confirmación y recuperación de contraseña con correo de verdad                                                     | P1         | Sin PR | Pendiente: la recuperación está implementada pero nunca se ha probado con correo real   |
 | P3  | Exportación de datos y eliminación de cuenta según §32 (Edge Function con privilegios, respetando los datos compartidos del hogar)                           | P1         | Sin PR | Pendiente: no implementado                                                              |
 | P4  | Procedimiento de copia y restauración probado de verdad en producción                                                                                        | P1         | Sin PR | Documentado en `BACKUP_RESTORE.md`, sin ensayo                                          |

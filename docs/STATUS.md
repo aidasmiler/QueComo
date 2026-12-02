@@ -32,7 +32,7 @@ La primera columna usa el **ID de roadmap** (`ROADMAP.md`) y el número de la fi
 | 4h · Importar desde una web                          | #10    | Sí (rama apilada sobre #9)                         | Ver la rama de la PR; función sin verificar en Supabase                                                              | Función pendiente de desplegar        | No       |
 | 4i · Enlaces de TikTok y YouTube                     | #11    | Sí (rama apilada sobre #10)                        | Ver la rama de la PR                                                                                                 | Función pendiente de desplegar        | No       |
 | 6a, 6, 7 · Productos, menú y compra (6, 7)           | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
-| P1–P6 · Preparar el piloto (11)                      | Sin PR | Parcial (ver «Preparación del piloto»)             | —                                                                                                                    | —                                     | —        |
+| P1–P7 · Preparar el piloto (11)                      | Sin PR | Parcial (ver «Preparación del piloto»)             | —                                                                                                                    | —                                     | —        |
 | 14a–14d · Despensa y «Qué cocino hoy» (15, 16)       | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
 | 7a–7d · Nutrición y lector de códigos (21, 22)       | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
 | 8, 15, 16 · Offline, modo cocina, ticket (8, 13, 21) | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
@@ -41,19 +41,23 @@ Nota: hasta el 01/12 esta tabla usaba otras etiquetas (4d = restricciones, 4e = 
 
 ## Preparación del piloto (§112)
 
-Estado real de cada condición para abrir el piloto (B1):
+Criterios para abrir el piloto B1 (§112.2) y su estado real. **Verificado** = comprobado con el guion `deployment/PILOT_VALIDATION.md` en producción. Hasta ahora no se ha verificado ninguno.
 
-| Condición                                           | Estado real                                                                                          |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Entorno de producción separado de pruebas (P1)      | No existe. Solo hay un proyecto Supabase (pruebas); Netlify `main` publica sin backend propio        |
-| Entrar por invitación                               | Implementado (#1) y probado en CI contra pruebas; sin probar con correo real                         |
-| Receta → menú → compra compartida desde dos móviles | Solo existe el recetario; faltan 6a, 6 y 7                                                           |
-| Aislamiento entre hogares                           | RLS probado en integración (CI) para hogares y recetas; falta repetirlo con productos, menú y compra |
-| Recuperar el acceso por correo (P2)                 | Flujo de recuperación implementado en el cliente; sin SMTP propio y nunca probado con correo real    |
-| Pérdida de conexión y estado de guardado (P5)       | Parcial: aviso basado en `navigator.onLine`; no indica si un cambio llegó a guardarse                |
-| Exportación y eliminación de cuenta, §32 (P3)       | No implementado                                                                                      |
-| Copia y restauración (P4)                           | Procedimiento escrito en `deployment/BACKUP_RESTORE.md`; sin ensayar                                 |
-| iPhone/Safari y Android/Chrome desde España (P6)    | Solo pruebas puntuales de Aída en iPhone con previews (dictado); sin campaña de pruebas              |
+| Criterio B1                                            | Estado real                                                                                                                   | Verificado | Guion |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------- | ----- |
+| Solo entran personas invitadas; la URL es pública (P7) | **No se cumple**: el registro está abierto y cualquiera crea cuenta y hogar. Propuesta: hook _Before User Created_ (ADR 0014) | No         | A     |
+| Entrar por invitación (P2)                             | Implementado (#1); probado en CI contra pruebas sin confirmación de correo; sin probar con correo real                        | No         | B     |
+| Confirmación de correo e inicio de sesión (P2)         | Implementado; confirmación desactivada en pruebas; en producción requiere SMTP propio                                         | No         | B, C  |
+| Recuperar el acceso por correo (P2)                    | Implementado en el cliente (`/forgot-password` → `/reset-password`); nunca probado con correo real                            | No         | D     |
+| Receta → menú → compra compartida desde dos móviles    | Solo existe el recetario; faltan 6a, 6 y 7                                                                                    | No         | E     |
+| Aislamiento entre hogares                              | RLS probado en integración (CI) para hogares y recetas; falta con productos, menú y compra, y en producción                   | No         | F     |
+| Pérdida de conexión y estado de guardado (P5)          | Parcial: aviso basado en `navigator.onLine`; no dice si un cambio llegó a guardarse                                           | No         | G     |
+| Exportación y eliminación de cuenta, §32 (P3)          | No implementado                                                                                                               | No         | H     |
+| Entorno de producción separado de pruebas (P1)         | No existe. Guía lista: `deployment/PRODUCTION_SETUP.md`                                                                       | No         | —     |
+| Copia y restauración (P4)                              | Procedimiento en `deployment/BACKUP_RESTORE.md`; sin ensayar                                                                  | No         | —     |
+| iPhone/Safari y Android/Chrome desde España (P6)       | Solo pruebas puntuales de Aída en iPhone con previews; sin campaña                                                            | No         | A–H   |
+
+Flujo de publicación (Aída, 02/12/2026): cada PR se valida en su Deploy Preview y no se fusiona sin su validación; fusionar en `main` no publica producción; la primera publicación para familiares y amigos será manual cuando funcione receta → menú → compra compartida desde dos móviles y se cumplan los criterios de B1.
 
 ## Pruebas ejecutadas
 
@@ -97,13 +101,14 @@ Estado real de cada condición para abrir el piloto (B1):
 1. ~~Enlazar el repositorio a Netlify **quecomo-app**~~ (hecho por Aída el 27/11, rama de producción `main`; Deploy Previews quedan activas por defecto). Preview comprobada por Aída.
 2. ~~Supabase pruebas: Site URL, Redirect URLs y desactivar _Confirm email_~~ (hecho por Aída el 27/11).
    2b. ~~Aplicar la migración del recetario en pruebas~~ (hecho por Aída el 27/11).
-3. Desplegar de nuevo la Edge Function `import-recipe-url` con ese nombre exacto en el proyecto de pruebas (se desplegó como `smooth-responder`) para verificar #10 y #11. Mientras tanto no bloquea empezar 6a.
-4. Validar #8 y después #9 en sus previews y aprobar su integración.
-5. Para el piloto: elegir SMTP gratuito y crear el proyecto Supabase de producción (P1, P2).
+3. Decidir el registro solo por invitación (ADR 0014) y, después, seguir `deployment/PRODUCTION_SETUP.md` (proyecto de producción, SMTP, Netlify con publicación manual).
+4. Desplegar de nuevo la Edge Function `import-recipe-url` con ese nombre exacto en el proyecto de pruebas (se desplegó como `smooth-responder`) para verificar #10 y #11. Mientras tanto no bloquea empezar 6a.
+5. Validar #9 en su preview y aprobar su integración.
 
 ## Decisiones pendientes
 
-- Proveedor SMTP gratuito para el piloto (p. ej. Brevo o Resend en plan gratuito): necesario para invitaciones y recuperación de contraseña de personas fuera de la organización de Supabase (P2).
+- Registro solo por invitación: hook _Before User Created_ (recomendado) o registro desactivado con invitaciones desde el panel (ADR 0014).
+- Proveedor SMTP gratuito para el piloto (recomendado Brevo, que no exige dominio propio; Resend lo exige): necesario para invitaciones y recuperación de contraseña de personas fuera de la organización de Supabase (P2).
 - Cuándo crear el proyecto Supabase de producción (el plan gratuito permite dos) y cuándo quitar el _Netlify team login_ del contexto de producción (P1).
 - Exportación de datos y eliminación de cuenta (P0 §32): Edge Function con privilegios; qué pasa con los datos compartidos cuando se va el propietario de un hogar (P3).
 - Canal de feedback de la beta ampliada (B2): formulario o grupo.
@@ -132,4 +137,4 @@ Actualizado el 02/12/2026 con el plan revisado: fichas de funcionalidad de produ
 1. ~~#8 integrada (02/12).~~ Aída valida #9 y aprueba su integración; la #9 pasa a apuntar a `main`.
 2. Aída despliega `import-recipe-url` con su nombre; se verifican #10 y #11 con webs y enlaces reales y se integran.
 3. **Siguiente PR: 6a · Productos del hogar mínimos**, desde `origin/main`. Puede empezar ya, en paralelo al cierre del recetario, porque no depende de #9–#11. Después 6 (menú) y 7 (compra).
-4. En paralelo, preparar el piloto: P1 (producción) y P2 (SMTP) primero, porque condicionan el resto.
+4. En paralelo, preparar el piloto: P7 (registro solo por invitación, ADR 0014) en cuanto Aída lo decida; P1 y P2 siguiendo `deployment/PRODUCTION_SETUP.md`; validación con `deployment/PILOT_VALIDATION.md`.

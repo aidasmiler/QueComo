@@ -3929,7 +3929,7 @@ _Plan revisado con Aída el 02/12/2026. Concreta §5 y §76. Para el piloto prev
 
 Todo ello en el entorno de producción, separado de pruebas:
 
-1. Dos personas entran por invitación.
+1. Cualquiera puede abrir la URL, pero solo se crea cuenta y se entra con una invitación (ADR 0014). Dos personas entran por invitación.
 2. Guardan una receta, la añaden al menú, generan la compra y ven los cambios compartidos desde dos móviles.
 3. Un hogar distinto queda aislado (comprobado con una tercera cuenta).
 4. Se puede recuperar el acceso por correo real.
@@ -3937,6 +3937,8 @@ Todo ello en el entorno de producción, separado de pruebas:
 6. Exportación de datos y eliminación de cuenta disponibles según §32.
 7. Procedimiento de copia y restauración ensayado.
 8. Probado en iPhone/Safari y Android/Chrome desde conexiones reales en España.
+
+La primera publicación para familiares y amigos es **manual** (Aída la publica en Netlify) y solo cuando se cumplan estos criterios. Cada PR se valida antes en su Deploy Preview; fusionar en `main` no publica producción. Guion de comprobación: `docs/deployment/PILOT_VALIDATION.md`.
 
 ### 112.3 Criterio para ampliar (B2)
 

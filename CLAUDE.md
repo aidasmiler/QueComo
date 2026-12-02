@@ -24,10 +24,10 @@ React 19 + TypeScript strict + Vite 8 · React Router 8 · Tailwind CSS 4 (token
 - Seguridad: RLS en todas las tablas; cambios de pertenencia/roles solo vía RPC `SECURITY DEFINER` con `search_path=''`, validación de `auth.uid()` y códigos de error `QC_*` (mapeados en `src/lib/supabase/errors.ts` y `errors.json`). Nunca `service_role` en el frontend. Las variables `VITE_*` son públicas.
 - Migraciones: archivo nuevo en `supabase/migrations/` (nunca editar una ya aplicada). Las herramientas de escritura del MCP de Supabase **no funcionan** para Aída (el diálogo de aprobación no aparece): pedirle que pegue el SQL en el SQL Editor del proyecto de pruebas o usar la CLI si hay token. Nunca migraciones destructivas en producción.
 - Entornos: previews y CI → Supabase de pruebas `hbdcxaynxkaidqdsqdqv`. Producción tendrá su propio proyecto. Las pruebas automáticas jamás tocan producción.
-- Git: ramas cortas desde `origin/main` (no desde un `main` local antiguo). PR con la plantilla, preview real, capturas y resultados reales. **Nunca merge a `main` sin aprobación de Aída**, nunca force push.
+- Git: ramas cortas desde `origin/main` (no desde un `main` local antiguo). PR con la plantilla: **enlace del Deploy Preview** (cuando exista), pasos concretos de prueba con su resultado esperado, capturas y resultados reales. **Aída valida cada PR en su Deploy Preview; nunca merge a `main` sin esa validación**, nunca force push. Fusionar no publica producción: Aída publica a mano las versiones de la beta.
 - No declarar probado lo que no se ha ejecutado. Distinguir implementado / probado / desplegado / validado (solo Aída valida).
 - 0 €/mes: solo planes gratuitos; nada de servicios de pago ni IA externa en el MVP.
-- Al terminar un entregable o antes de compactar: actualizar `docs/STATUS.md`, CHANGELOG, ADR si aplica y la ficha de Notion.
+- Al cerrar cada PR, al terminar un entregable o antes de compactar: actualizar `docs/STATUS.md` (incluidos los criterios de B1 verificados/pendientes), CHANGELOG, ayuda y guías, ADR si aplica y Notion (entrega y funcionalidad).
 
 ## Entornos de trabajo
 

@@ -1,9 +1,9 @@
 # Supabase
 
-| Entorno    | Proyecto                           | Región              | Uso                                                 |
-| ---------- | ---------------------------------- | ------------------- | --------------------------------------------------- |
-| Pruebas    | `hbdcxaynxkaidqdsqdqv` («QueComo») | eu-west-1 (Irlanda) | Previews, CI, tests de integración, datos ficticios |
-| Producción | pendiente de crear                 | UE                  | Usuarios y datos reales                             |
+| Entorno    | Proyecto                                   | Región              | Uso                                                 |
+| ---------- | ------------------------------------------ | ------------------- | --------------------------------------------------- |
+| Pruebas    | `hbdcxaynxkaidqdsqdqv` («QueComo»)         | eu-west-1 (Irlanda) | Previews, CI, tests de integración, datos ficticios |
+| Producción | pendiente de crear (`PRODUCTION_SETUP.md`) | UE                  | Usuarios y datos reales                             |
 
 ## Migraciones
 
@@ -16,6 +16,8 @@
 | `20261126220000_households_and_profiles` | perfiles, hogares, miembros, invitaciones, preferencias, RLS, RPC | Aplicada 2026-11-26 (SQL Editor) | —          |
 
 ## Auth (configurar en cada proyecto)
+
+Pasos completos de producción (SMTP, URLs de retorno, hook de invitación): `PRODUCTION_SETUP.md`.
 
 - URL Configuration → _Site URL_: la URL de la app (`https://quecomo-app.netlify.app` en producción).
 - _Redirect URLs_ (pruebas): `https://*--quecomo-app.netlify.app/**`, `http://localhost:5173/**`. En producción, **solo** la URL de producción (sin comodines).
