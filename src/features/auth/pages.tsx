@@ -75,7 +75,7 @@ export function SignInPage() {
           {t('signIn.submit')}
         </Button>
         <p className="text-fg-muted text-center text-sm">
-          {t('signIn.noAccount')}{' '}
+          {t('signIn.invited')}{' '}
           <Link
             to="/signup"
             className="text-primary font-semibold underline-offset-4 hover:underline"
@@ -95,7 +95,7 @@ export function SignUpPage() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const navigate = useNavigate();
   const form = useForm<z.infer<typeof signUpSchema>>({ resolver: zodResolver(signUpSchema) });
-  const hasInvitation = Boolean(peekPendingInvitation());
+  const invitationToken = peekPendingInvitation();
 
   const onSubmit = form.handleSubmit(async ({ displayName, email, password }) => {
     setError(null);
@@ -105,7 +105,13 @@ export function SignUpPage() {
       options: {
         emailRedirectTo: redirectUrl('/auth/callback'),
         // The language chosen before signing up becomes the profile language (validated in SQL).
-        data: { display_name: displayName, locale: matchLocale(i18n.language) },
+        // The invitation token lets the sign-up hook admit invited people (private beta, ADR 0015)
+        // and lets onboarding offer the invitation again if the email is confirmed elsewhere.
+        data: {
+          display_name: displayName,
+          locale: matchLocale(i18n.language),
+          ...(invitationToken ? { invitation_token: invitationToken } : {}),
+        },
       },
     });
     if (authError) return setError(errorMessage(authError));
@@ -137,7 +143,7 @@ export function SignUpPage() {
   return (
     <AuthLayout title={t('signUp.title')} subtitle={t('signUp.subtitle')}>
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-        {hasInvitation && <Alert>{t('signUp.invitationNotice')}</Alert>}
+        <Alert>{invitationToken ? t('signUp.invitationNotice') : t('signUp.privateBeta')}</Alert>
         {error && <Alert tone="error">{error}</Alert>}
         <Field
           label={t('fields.displayName')}
@@ -269,28 +275,65 @@ export function ResetPasswordPage() {
   );
 }
 
-/** Landing page for email confirmation links. supabase-js exchanges the PKCE code automatically. */
+type EmailLinkType = 'signup' | 'email' | 'recovery' | 'email_change';
+const EMAIL_LINK_TYPES: readonly EmailLinkType[] = ['signup', 'email', 'recovery', 'email_change'];
+
+/**
+ * Landing page for email links. Two formats are supported:
+ * - `?token_hash=…&type=…` (custom email templates, see docs/deployment/PRODUCTION_SETUP.md): verified
+ *   here, so the link works in any browser, e.g. Mail opening Safari while the app is installed;
+ * - `?code=…` (default Supabase templates, PKCE): supabase-js exchanges it automatically, which only
+ *   works in the browser where the request was made.
+ */
 export function AuthCallbackPage() {
   const { t } = useTranslation('auth');
   const { session, loading } = useAuth();
+  const navigate = useNavigate();
   const [timedOut, setTimedOut] = useState(false);
+  const [verifyFailed, setVerifyFailed] = useState(false);
+  const search = new URLSearchParams(window.location.search);
+  const tokenHash = search.get('token_hash');
+  const rawType = search.get('type');
+  const linkType = EMAIL_LINK_TYPES.find((type) => type === rawType) ?? null;
   const failed =
-    new URLSearchParams(window.location.search).has('error') ||
-    new URLSearchParams(window.location.hash.slice(1)).has('error');
+    verifyFailed ||
+    search.has('error') ||
+    new URLSearchParams(window.location.hash.slice(1)).has('error') ||
+    (tokenHash !== null && linkType === null);
 
   useEffect(() => {
     const id = window.setTimeout(() => setTimedOut(true), 8000);
     return () => window.clearTimeout(id);
   }, []);
 
-  if (session) return <Navigate to="/" replace />;
-  if (failed || (!loading && timedOut)) {
+  useEffect(() => {
+    if (!tokenHash || !linkType) return;
+    let active = true;
+    void supabase.auth
+      .verifyOtp({ token_hash: tokenHash, type: linkType })
+      .then(async ({ error: verifyError }) => {
+        // A link is single-use: if it was already verified (e.g. a double render), a session exists.
+        const verified = !verifyError || Boolean((await supabase.auth.getSession()).data.session);
+        if (!active) return;
+        if (!verified) return setVerifyFailed(true);
+        void navigate(linkType === 'recovery' ? '/reset-password' : '/', { replace: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [tokenHash, linkType, navigate]);
+
+  if (session && !tokenHash) return <Navigate to="/" replace />;
+  if (failed || (!loading && timedOut && !session)) {
     return (
       <AuthLayout title={t('signIn.title')}>
         <div className="flex flex-col gap-4">
           <Alert tone="error">{t('callback.failed')}</Alert>
           <Button asChild>
             <Link to="/login">{t('signIn.submit')}</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/forgot-password">{t('forgot.submit')}</Link>
           </Button>
         </div>
       </AuthLayout>

@@ -1,6 +1,6 @@
 # ADR 0015 · Acceso a la beta solo por invitación
 
-- Estado: **Propuesta** (pendiente de la decisión de Aída, 02/12/2026)
+- Estado: **Aprobada** por Aída el 02/12/2026 (hook de Supabase con invitación). Implementada en la PR #12; falta activar el hook en cada proyecto.
 - Relacionado: §112 (beta por etapas), ADR 0003 (autorización con RLS y RPC), `docs/deployment/PRODUCTION_SETUP.md`
 
 ## Contexto
@@ -39,9 +39,9 @@ Cambios concretos:
   - Unitarias del mapeo de errores.
   - E2E con backend: registro sin invitación rechazado y registro con invitación aceptado. Solo se ejecuta cuando el hook está activo en pruebas.
 
-## Implementación de referencia
+## Implementación
 
-En la rama `claude/project-thread-b98mx8` (commit `e5712bc`, sin PR) hay una implementación lista para reutilizar si se elige esta opción: migración `20261203090000_invite_only_signup.sql` con la tabla `signup_allowlist` (correo exacto o `@dominio`) y `hook_before_user_created`, `db:verify` correcto (18 comprobaciones), token de invitación en el registro, `token_hash` en `/auth/callback` y la bienvenida con la invitación. Los E2E están escritos, pero sin ejecutar. Antes de abrir la PR hay que corregir la referencia al ADR en la migración.
+Se reutilizó la implementación de la rama `claude/project-thread-b98mx8` (commit `e5712bc`) en la PR #12: migración `20261203090000_invite_only_signup.sql` con la tabla `signup_allowlist` (correo exacto o `@dominio`) y `hook_before_user_created`, `db:verify` correcto (18 comprobaciones), token de invitación en el registro, `token_hash` en `/auth/callback` y la bienvenida con la invitación. E2E públicos 20/20 en Chromium (móvil y escritorio) con la respuesta del hook simulada; la prueba contra el hook real se hace en el proyecto de pruebas al activarlo (`PRODUCTION_SETUP.md`, «Activar el registro solo con invitación»).
 
 ## Alternativas
 

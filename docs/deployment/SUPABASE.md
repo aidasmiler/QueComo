@@ -11,9 +11,10 @@
 - **Pruebas**: se aplican al abrir la PR. Vías posibles: (a) SQL Editor del panel → pegar el archivo → _Run_; (b) CLI: `npx supabase link --project-ref hbdcxaynxkaidqdsqdqv` + `npx supabase db push` (requiere `SUPABASE_ACCESS_TOKEN` y la contraseña de la base de datos). Las herramientas de escritura del MCP no se usan (no se pueden aprobar desde la app).
 - **Producción**: solo tras fusionar en `main`, con `supabase db push` y copia de seguridad previa. Nada destructivo.
 
-| Migración                                | Contenido                                                         | Pruebas                          | Producción |
-| ---------------------------------------- | ----------------------------------------------------------------- | -------------------------------- | ---------- |
-| `20261126220000_households_and_profiles` | perfiles, hogares, miembros, invitaciones, preferencias, RLS, RPC | Aplicada 2026-11-26 (SQL Editor) | —          |
+| Migración                                | Contenido                                                                             | Pruebas                          | Producción |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
+| `20261126220000_households_and_profiles` | perfiles, hogares, miembros, invitaciones, preferencias, RLS, RPC                     | Aplicada 2026-11-26 (SQL Editor) | —          |
+| `20261203090000_invite_only_signup`      | lista de acceso y hook _Before User Created_ (registro solo con invitación, ADR 0015) | Pendiente (PR #12)               | —          |
 
 ## Auth (configurar en cada proyecto)
 

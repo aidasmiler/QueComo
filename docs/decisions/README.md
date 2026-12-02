@@ -16,4 +16,4 @@ Formato breve: contexto, decisión, consecuencias. Solo decisiones relevantes. L
 | [0009](0009-simplified-recipe-form.md) | Formulario de recetas simplificado y borradores locales | Propuesta |
 | [0010](0010-text-and-voice-recipe-import.md) | Texto completo y dictado sobre un borrador de receta común | Propuesta |
 | [0011](0011-recipe-import-drafts.md) | Borradores de importación guardados para revisar después | Propuesta |
-| [0015](0015-invite-only-access.md) | Acceso a la beta solo por invitación (hook Before User Created) | Propuesta |
+| [0015](0015-invite-only-access.md) | Acceso a la beta solo por invitación (hook Before User Created) | Aprobada |

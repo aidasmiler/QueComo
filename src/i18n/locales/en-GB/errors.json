@@ -31,5 +31,6 @@
   "QC_RECIPE_EQUIPMENT": "Add at least one utensil to each preparation method (5 methods and 20 utensils per method at most).",
   "QC_RECIPE_SUGGESTIONS": "The recipe's dismissed suggestions could not be saved.",
   "QC_IMPORT_DRAFT_LIMIT": "You have reached the limit of 100 drafts to review in this household. Review or discard some to save more.",
-  "QC_IMPORT_DRAFT_GONE": "This draft no longer exists: it may have been saved as a recipe or discarded on another device."
+  "QC_IMPORT_DRAFT_GONE": "This draft no longer exists: it may have been saved as a recipe or discarded on another device.",
+  "QC_SIGNUP_INVITATION_REQUIRED": "QuéComo is in private beta and only invited people can create an account. Ask someone in your household for an invitation link and open it before creating your account."
 }

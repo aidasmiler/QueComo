@@ -11,7 +11,8 @@
     "joinHint": "Pega aquí el enlace de invitación que te han enviado.",
     "joinLabel": "Enlace de invitación",
     "join": "Ver invitación",
-    "joinInvalid": "Ese enlace no parece una invitación de QuéComo."
+    "joinInvalid": "Ese enlace no parece una invitación de QuéComo.",
+    "invitedNotice": "Te registraste con una invitación: ya hemos puesto el enlace. Pulsa «Ver invitación» para unirte a ese hogar."
   },
   "list": {
     "title": "Mis hogares",

@@ -39,7 +39,7 @@ Aplícalas **en orden**, solo las que ya estén en `main` en ese momento. Usa el
 | 4     | `20261127180000_recipe_classification.sql`   | Sí        | Clasificación                             |
 | 5     | `20261202120000_recipe_import_drafts.sql`    | Sí        | Borradores de importación                 |
 | 6     | `20261202180000_recipe_photo_source.sql`     | No (#10)  | Cuando se integre la #10                  |
-| —     | Hook de invitación (ADR 0015)                | No        | Cuando se apruebe y se integre su PR      |
+| 7     | `20261203090000_invite_only_signup.sql`      | No (#12)  | Registro solo con invitación (ADR 0015)   |
 | —     | Productos, menú y compra (6a, 6, 7)          | No        | Cuando existan                            |
 
 Esta tabla se actualiza en cada PR que añada una migración.
@@ -64,8 +64,8 @@ En el proyecto de **producción**:
    - **Secure password change** y **Secure email change**: activados.
    - Proveedores sociales: ninguno.
 3. _Authentication → Rate Limits_: deja los valores por defecto. Cuando el SMTP propio esté activo, sube «emails per hour» a un valor razonable (por ejemplo, 30).
-4. _Authentication → Hooks → Before User Created_: actívalo cuando se integre la PR del ADR 0015 (registro solo con invitación). Hasta entonces, **no invites a nadie**: el registro sigue abierto.
-5. Crea **tu propia cuenta** en producción antes de activar el hook, o añade tu correo a `signup_allowlist` según indique esa PR.
+4. Activa el registro solo con invitación siguiendo la sección «Activar el registro solo con invitación». Hasta entonces, **no invites a nadie**: el registro sigue abierto.
+5. Tu propia cuenta: añade tu correo a `signup_allowlist` (ver esa sección) o créala antes de activar el hook.
 
 ## 4. SMTP gratuito (Aída)
 
@@ -81,7 +81,7 @@ Recomendado: **Brevo, plan gratuito** (unos 300 correos al día según su web el
    - **Confirm signup**: `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email`
    - **Reset password**: `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery`
 
-   Requiere que `/auth/callback` verifique `token_hash` con `verifyOtp`, lo que llega con la PR del ADR 0015. **No cambies las plantillas antes de integrar esa PR**: con la app actual, esos enlaces no funcionarían. Haz el mismo cambio en el proyecto de pruebas para ensayarlo en las previews.
+   Requiere que `/auth/callback` verifique `token_hash` con `verifyOtp`, lo que llega con la PR #12 (ADR 0015). **No cambies las plantillas antes de que esa versión esté publicada en el entorno**: con una versión anterior, esos enlaces no funcionarían. Haz el mismo cambio en el proyecto de pruebas para ensayarlo en las previews.
 
 6. Envíate un «Reset password» de prueba desde la app y comprueba que llega y que no está en spam.
 
@@ -97,6 +97,20 @@ Recomendado: **Brevo, plan gratuito** (unos 300 correos al día según su web el
 2. **Publicación manual.** _Deploys → Stop auto publishing_. Con esto, cada fusión en `main` construye un deploy de producción pero **no lo publica**. Para publicar una versión de la beta: _Deploys_ → elige el deploy → _Publish deploy_. Para volver atrás, publica uno anterior (no revierte la base de datos).
 3. **Acceso.** _Project configuration → Access & security → Visitor access_: deja _Netlify team login_ solo para **non-production deploys**, de modo que cualquiera pueda abrir la URL de producción. El control de quién entra lo hace el registro solo con invitación (ADR 0015), no Netlify.
 4. Comprueba que `https://quecomo-app.netlify.app` muestra el entorno de producción, sin la etiqueta «preview», y que el registro sin invitación está bloqueado cuando el hook esté activo.
+
+## Activar el registro solo con invitación (ADR 0015)
+
+Primero en **pruebas** (en cuanto la PR #12 esté validada; se puede hacer antes de fusionarla porque la migración no cambia nada hasta activar el hook) y después en **producción**.
+
+1. SQL Editor → pega y ejecuta `supabase/migrations/20261203090000_invite_only_signup.sql`.
+2. Lista de acceso, en el SQL Editor:
+   - **Pruebas** (CI crea usuarios ficticios con ese dominio): `insert into public.signup_allowlist (pattern, note) values ('@example.com', 'CI');`
+   - **Producción** (tu cuenta, si aún no existe): `insert into public.signup_allowlist (pattern, note) values ('tu-correo@dominio', 'Aída');` Nunca `@gmail.com` ni dominios públicos.
+3. _Authentication → Hooks_ → **Before User Created** → _Add hook_ → tipo **Postgres** → esquema `public` → función `hook_before_user_created` → _Create/Enable_.
+4. Comprueba en la preview (pruebas) o en producción:
+   - Sin sesión, «Crear cuenta» sin enlace de invitación con un correo que no esté en la lista → **Esperado**: «QuéComo está en beta privada y solo pueden crear cuenta las personas invitadas…», y la cuenta **no** aparece en _Authentication → Users_.
+   - Con un enlace de invitación nuevo → «Crear cuenta» → **Esperado**: la cuenta se crea y, al entrar, se une al hogar.
+5. Si algo falla, desactiva el hook en ese mismo panel: el registro vuelve a estar abierto y no se pierde nada.
 
 ## 6. Copias de seguridad (Aída)
 

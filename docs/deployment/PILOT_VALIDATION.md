@@ -15,7 +15,7 @@ Apunta el resultado de cada paso (✔ / ✘ y una nota) y pásalo a `docs/STATUS
 ## A. Sin invitación no se entra
 
 1. En el móvil 2, sin sesión, abre la URL de producción. **Esperado**: se ve la pantalla de inicio de sesión de QuéComo, sin la etiqueta «preview».
-2. Ve a «Crear cuenta» e intenta registrarte con el correo C sin enlace de invitación. **Esperado**: la app explica que la beta es privada y que necesitas un enlace de invitación, y no se crea ninguna cuenta. Compruébalo en Supabase → Authentication → Users. Requiere el hook del ADR 0015: mientras no esté activo, este paso **falla** y bloquea el piloto.
+2. Ve a «Crear cuenta» e intenta registrarte con el correo C sin enlace de invitación. **Esperado**: la app explica que la beta es privada y que necesitas un enlace de invitación, y no se crea ninguna cuenta. Compruébalo en Supabase → Authentication → Users. Requiere el hook del ADR 0015 activado (`PRODUCTION_SETUP.md`): si no lo está, este paso **falla** y bloquea el piloto.
 
 ## B. Invitación y confirmación de correo
 
