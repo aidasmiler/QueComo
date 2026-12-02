@@ -604,12 +604,16 @@
       "stepApproximate": "El paso {{number}} tiene un tiempo aproximado en su temporizador.",
       "titleGuessed": "El título lo hemos deducido del principio del texto.",
       "servingsRange": "Las raciones venían como intervalo: hemos puesto la menor.",
-      "timeApproximate": "Algún tiempo era aproximado."
+      "timeApproximate": "Algún tiempo era aproximado.",
+      "ingredientUnclear": "El ingrediente {{number}} tiene una cantidad poco clara: revísala.",
+      "stepsNarrated": "Hemos separado ingredientes y pasos de un texto narrado: comprueba que estén completos y en orden.",
+      "titleMissing": "No hemos identificado el título: escríbelo tú."
     },
     "mark": {
       "approximate": "Revisa: aproximado",
       "range": "Revisa: intervalo",
-      "merged": "Revisa: ¿varios ingredientes?"
+      "merged": "Revisa: ¿varios ingredientes?",
+      "unclear": "Revisa: cantidad"
     }
   }
 }

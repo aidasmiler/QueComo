@@ -604,12 +604,16 @@
       "stepApproximate": "Step {{number}} has an approximate time in its timer.",
       "titleGuessed": "We worked out the title from the start of the text.",
       "servingsRange": "Servings were given as a range: we used the lower one.",
-      "timeApproximate": "Some time was approximate."
+      "timeApproximate": "Some time was approximate.",
+      "ingredientUnclear": "Ingredient {{number}} has an unclear amount: please check it.",
+      "stepsNarrated": "We split ingredients and steps out of a narrated text: check they're complete and in order.",
+      "titleMissing": "We couldn't tell the title: please type it."
     },
     "mark": {
       "approximate": "Check: approximate",
       "range": "Check: range",
-      "merged": "Check: several ingredients?"
+      "merged": "Check: several ingredients?",
+      "unclear": "Check: amount"
     }
   }
 }

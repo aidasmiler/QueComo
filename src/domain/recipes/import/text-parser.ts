@@ -10,6 +10,7 @@ import { splitSteps } from '../paste';
 import { normaliseSourceUrl } from '../source-url';
 import { findDurations, normaliseSpokenAmount, wordsToDigits } from '../spoken';
 import { parseIngredientLine } from '../quantity';
+import { looksNarrated, parseNarrative } from './narrative';
 import {
   emptyImportDraft,
   type DraftDifficulty,
@@ -339,6 +340,7 @@ export function parseRecipeText(input: string, method: ImportMethod): RecipeImpo
   const draft = emptyImportDraft(method, original);
   const review: ReviewItem[] = [];
   const dictated = method === 'dictation';
+  let narrative: ReturnType<typeof parseNarrative> | null = null;
 
   let text = original.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
   text = text.replace(DICTATION_BREAK, '\n');
@@ -451,6 +453,7 @@ export function parseRecipeText(input: string, method: ImportMethod): RecipeImpo
 
   // 3. No headings at all: find the run of ingredient-looking lines between title and steps.
   const hasSections = blocks.length > 1;
+  let narrated = false;
   if (!hasSections && headLines.length > 0) {
     const lines = headLines;
     let start = -1;
@@ -465,15 +468,42 @@ export function parseRecipeText(input: string, method: ImportMethod): RecipeImpo
         break;
       }
     }
+    const paragraph = (blocks[0]?.lines ?? []).join(' ');
     if (start >= 0) {
       description.push(...lines.slice(0, start));
       ingredientLines = lines.slice(start, end + 1);
       stepLines = lines.slice(end + 1);
+    } else if (looksNarrated(paragraph)) {
+      narrated = true;
     } else {
       description.push(...lines);
     }
+  } else if (!hasSections && head.length === 1 && looksNarrated(head[0] ?? '')) {
+    narrated = true;
   } else {
     description.push(...headLines);
+  }
+
+  // 3b. A narrated paragraph (dictation without pauses or punctuation): its own rules.
+  if (narrated) {
+    const paragraph = (blocks[0]?.lines ?? []).join(' ').replace(/\s+/g, ' ').trim();
+    let story = parseNarrative(paragraph);
+    // No amounts and a single "step": it is not a recipe we can read. Keep it as description.
+    if (!story.ingredients.length && story.steps.length <= 1) {
+      description.push(paragraph);
+      story = { ...story, steps: [] };
+    }
+    const kept = review.filter((item) => item.field !== 'title');
+    review.length = 0;
+    review.push(...kept);
+    draft.title = story.title ? story.title.slice(0, 120) : null;
+    if (!story.title) review.push({ field: 'title', reason: 'missing' });
+    for (const [index, item] of story.ingredients.slice(0, MAX_ITEMS).entries()) {
+      if (item.unclear) review.push({ field: 'ingredients', reason: 'unclear', index });
+    }
+    if (story.steps.length) review.push({ field: 'steps', reason: 'guessed' });
+    // Required parts still missing are reported below with the usual notes.
+    narrative = story;
   }
 
   // 4. Storage sentences found in the description or notes go to their own fields.
@@ -494,7 +524,10 @@ export function parseRecipeText(input: string, method: ImportMethod): RecipeImpo
 
   // 5. Ingredients.
   const ingredients: DraftIngredient[] = [];
-  for (const [index, item] of splitIngredientText(ingredientLines, dictated).entries()) {
+  const ingredientItems = narrative
+    ? narrative.ingredients.map((item) => ({ text: item.text, merged: false }))
+    : splitIngredientText(ingredientLines, dictated);
+  for (const [index, item] of ingredientItems.slice(0, MAX_ITEMS).entries()) {
     const text = item.text.slice(0, 300);
     ingredients.push({ text });
     const spoken = normaliseSpokenAmount(text);
@@ -507,7 +540,8 @@ export function parseRecipeText(input: string, method: ImportMethod): RecipeImpo
 
   // 6. Steps, with a timer when the step names exactly one explicit time.
   const steps: DraftStep[] = [];
-  for (const [index, body] of splitStepText(stepLines).slice(0, MAX_ITEMS).entries()) {
+  const stepTexts = narrative ? narrative.steps : splitStepText(stepLines);
+  for (const [index, body] of stepTexts.slice(0, MAX_ITEMS).entries()) {
     const spoken = dictated ? body.replace(LEADING_CONNECTOR, '') : body;
     const clean = capitalise(spoken || body).slice(0, 4000);
     const durations = findDurations(clean);

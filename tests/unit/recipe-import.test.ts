@@ -208,12 +208,15 @@ describe('parseRecipeText', () => {
       'Algo rico que hacía mi madre los domingos con lo que sobraba de la semana',
       'dictation',
     );
-    expect(draft.title).toBe(
+    // An unsure title is left for the person instead of copying the paragraph.
+    expect(draft.title).toBeNull();
+    expect(draft.description).toBe(
       'Algo rico que hacía mi madre los domingos con lo que sobraba de la semana',
     );
     expect(draft.ingredients).toEqual([]);
     expect(draft.steps).toEqual([]);
     expect(draft.review).toEqual([
+      { field: 'title', reason: 'missing' },
       { field: 'ingredients', reason: 'missing' },
       { field: 'steps', reason: 'missing' },
     ]);
@@ -355,5 +358,94 @@ describe('webSpeechProvider', () => {
     expect(onEnd).not.toHaveBeenCalled();
     session.stop();
     expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('narrated recipes (real iPhone dictation, 2026-12-02)', () => {
+  // Transcription exactly as it arrived: one paragraph, no punctuation, recognition errors included.
+  const NARRATED =
+    'A esta receta la llamo garbanzos salteados con espinacas y da para dos personas primero pico media cebolla y dos dientes de ajo y lo sofrían no sartén con una cucharada de aceite de oliva durante cinco minutos luego echo un bote de garbanzos cocidos que son unos 400 g escurridos y un puñado de espinacas lo salte todo tres minutos más y al final le pongo un reto de sal y un poco y un chorrito de limón';
+
+  it.each(['dictation', 'text'] as const)('reads it the same from %s', (method) => {
+    const draft = parseRecipeText(NARRATED, method);
+    expect(draft.title).toBe('Garbanzos salteados con espinacas');
+    expect(draft.servings).toBe(2);
+    expect(draft.description).toBeNull();
+    expect(draft.ingredients.map((i) => i.text)).toEqual([
+      'media cebolla',
+      'dos dientes de ajo',
+      'una cucharada de aceite de oliva',
+      // "un bote" and "unos 400 g escurridos" are the same ingredient; the approximation stays.
+      'un bote de garbanzos cocidos (unos 400 g escurridos)',
+      'un puñado de espinacas',
+      'un reto de sal y un poco',
+      'un chorrito de limón',
+    ]);
+    expect(draft.steps).toEqual([
+      { body: 'Pico media cebolla y dos dientes de ajo', timerMinutes: null },
+      {
+        body: 'Lo sofrían no sartén con una cucharada de aceite de oliva durante cinco minutos',
+        timerMinutes: 5,
+      },
+      {
+        body: 'Echo un bote de garbanzos cocidos que son unos 400 g escurridos y un puñado de espinacas',
+        timerMinutes: null,
+      },
+      { body: 'Lo salte todo tres minutos más', timerMinutes: 3 },
+      { body: 'Le pongo un reto de sal y un poco y un chorrito de limón', timerMinutes: null },
+    ]);
+    // The salt amount is flagged; steps split from a narration are flagged for a check.
+    expect(draft.review).toEqual([
+      { field: 'ingredients', reason: 'unclear', index: 5 },
+      { field: 'steps', reason: 'guessed' },
+    ]);
+  });
+
+  it('reads other narrations with the same rules', () => {
+    const soup = parseRecipeText(
+      'hoy voy a hacer crema de calabacín para cuatro personas primero corto dos calabacines y una cebolla luego los pongo a cocer en un litro de agua durante veinte minutos después lo trituro con un poco de queso y sal al gusto',
+      'dictation',
+    );
+    expect(soup.title).toBe('Crema de calabacín');
+    expect(soup.servings).toBe(4);
+    expect(soup.ingredients.map((i) => i.text)).toEqual([
+      'dos calabacines',
+      'una cebolla',
+      'un litro de agua',
+      'un poco de queso',
+      'sal al gusto',
+    ]);
+    expect(soup.steps.map((s) => s.timerMinutes)).toEqual([null, 20, null]);
+
+    const pasta = parseRecipeText(
+      'I call it quick tomato pasta and it serves two first boil two hundred grams of pasta for ten minutes then add a can of tomatoes and a pinch of salt',
+      'dictation',
+    );
+    expect(pasta.title).toBe('Quick tomato pasta');
+    expect(pasta.servings).toBe(2);
+    expect(pasta.ingredients.map((i) => i.text)).toEqual([
+      'two hundred grams of pasta',
+      'a can of tomatoes',
+      'a pinch of salt',
+    ]);
+  });
+
+  it('leaves an unsure title pending instead of copying the paragraph', () => {
+    const draft = parseRecipeText(
+      'pon dos huevos en una sartén con un chorrito de aceite y cuando estén hechos añade sal y sirve con un poco de pan',
+      'dictation',
+    );
+    expect(draft.title).toBeNull();
+    expect(draft.review).toContainEqual({ field: 'title', reason: 'missing' });
+    expect(draft.ingredients.map((i) => i.text)).toEqual([
+      'dos huevos',
+      'un chorrito de aceite',
+      'un poco de pan',
+      'sal',
+    ]);
+    expect(draft.steps.map((s) => s.body)).toEqual([
+      'Pon dos huevos en una sartén con un chorrito de aceite',
+      'Cuando estén hechos añade sal y sirve con un poco de pan',
+    ]);
   });
 });

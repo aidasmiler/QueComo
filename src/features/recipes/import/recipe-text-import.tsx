@@ -281,19 +281,19 @@ function reviewText(item: ReviewItem, t: T): string {
   const number = (item.index ?? 0) + 1;
   switch (item.field) {
     case 'ingredients':
-      return item.reason === 'missing'
-        ? t('import.review.noIngredients')
-        : item.reason === 'merged'
-          ? t('import.review.ingredientMerged', { number })
-          : t('import.review.ingredientApproximate', { number });
+      if (item.reason === 'missing') return t('import.review.noIngredients');
+      if (item.reason === 'merged') return t('import.review.ingredientMerged', { number });
+      if (item.reason === 'unclear') return t('import.review.ingredientUnclear', { number });
+      return t('import.review.ingredientApproximate', { number });
     case 'steps':
-      return item.reason === 'missing'
-        ? t('import.review.noSteps')
-        : item.reason === 'range'
-          ? t('import.review.stepRange', { number })
-          : t('import.review.stepApproximate', { number });
+      if (item.reason === 'missing') return t('import.review.noSteps');
+      if (item.reason === 'guessed') return t('import.review.stepsNarrated');
+      if (item.reason === 'range') return t('import.review.stepRange', { number });
+      return t('import.review.stepApproximate', { number });
     case 'title':
-      return t('import.review.titleGuessed');
+      return item.reason === 'missing'
+        ? t('import.review.titleMissing')
+        : t('import.review.titleGuessed');
     case 'servings':
       return t('import.review.servingsRange');
     default:

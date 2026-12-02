@@ -38,6 +38,25 @@ async function fakeSpeech(page: Page, options: { words?: string; error?: string 
   }, options);
 }
 
+/** Real iPhone transcription (2026-12-02): one paragraph, no punctuation. */
+const NARRATED =
+  'A esta receta la llamo garbanzos salteados con espinacas y da para dos personas primero pico media cebolla y dos dientes de ajo y lo sofrían no sartén con una cucharada de aceite de oliva durante cinco minutos luego echo un bote de garbanzos cocidos que son unos 400 g escurridos y un puñado de espinacas lo salte todo tres minutos más y al final le pongo un reto de sal y un poco y un chorrito de limón';
+
+async function expectNarratedRecipe(page: Page) {
+  await expect(page.getByLabel('Título')).toHaveValue('Garbanzos salteados con espinacas');
+  await expect(page.getByLabel('Raciones', { exact: true })).toHaveValue('2');
+  await expect(page.getByLabel('Ingrediente 1')).toHaveValue('media cebolla');
+  await expect(page.getByLabel('Ingrediente 4')).toHaveValue(
+    'un bote de garbanzos cocidos (unos 400 g escurridos)',
+  );
+  await expect(page.getByLabel('Ingrediente 7')).toHaveValue('un chorrito de limón');
+  await expect(page.getByText('Revisa: cantidad')).toBeVisible();
+  await expect(page.getByLabel('Paso 2')).toHaveValue(/durante cinco minutos$/);
+  await expect(page.getByLabel('Paso 4')).toHaveValue('Lo salte todo tres minutos más');
+  await expect(page.getByLabel('Temporizador 2 (min)')).toHaveValue('5');
+  await expect(page.getByLabel('Temporizador 4 (min)')).toHaveValue('3');
+}
+
 test.describe('full text and dictation (real backend)', () => {
   test.skip(!backendEnabled, 'Set E2E_BACKEND=1 to run against the test Supabase project');
 
@@ -140,5 +159,31 @@ test.describe('full text and dictation (real backend)', () => {
     await expect(page.getByRole('button', { name: 'Empezar a dictar' })).toBeHidden();
     await page.getByRole('button', { name: 'Ir al cuadro de texto' }).click();
     await expect(page.getByLabel('Texto de la receta')).toBeFocused();
+  });
+
+  test('a narrated recipe without punctuation, pasted and dictated', async ({ page }) => {
+    await fakeSpeech(page, { words: NARRATED });
+    await signUp(page, 'Narrada', uniqueEmail('narrated'));
+    await page.getByLabel('Nombre del hogar').fill('Casa narrada');
+    await page.getByRole('button', { name: 'Crear hogar' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.goto('/recipes/new');
+    await page.getByRole('button', { name: 'Pegar receta completa' }).click();
+    await page.getByLabel('Texto de la receta').fill(NARRATED);
+    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
+    await expectNarratedRecipe(page);
+
+    await page.getByRole('button', { name: 'Deshacer' }).click();
+    await page.getByRole('button', { name: 'Dictar receta' }).click();
+    await expect(page.getByLabel('Texto de la receta')).toHaveValue(NARRATED);
+    await page.getByRole('button', { name: 'Parar' }).click();
+    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
+    await expectNarratedRecipe(page);
+
+    await page.getByRole('button', { name: 'Guardar receta' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Garbanzos salteados con espinacas' }),
+    ).toBeVisible();
   });
 });

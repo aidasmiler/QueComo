@@ -20,6 +20,8 @@ export type ReviewReason =
   | 'range'
   /** Several ingredients may have been joined into one line (dictation without pauses). */
   | 'merged'
+  /** The amount is not a measure we recognise ("un reto de sal y un poco"). */
+  | 'unclear'
   /** Nothing was found for a required part. */
   | 'missing';
 

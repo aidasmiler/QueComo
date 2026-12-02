@@ -28,6 +28,13 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Pruebas ejecutadas
 
+### 2026-12-02 · recetas narradas (corrección tras la prueba de Aída en iPhone)
+
+- Fallo real: Safari iOS devolvió un único párrafo sin puntuación; el importador cortó el título y dejó ingredientes y pasos vacíos. Reproducido con el texto exacto en `tests/unit/recipe-import.test.ts` (falla antes, pasa después).
+- `npm run check` ✔ (unit 159/159). App compilada con backend y voz simulados en iPhone 13: el mismo texto desde «Pegar receta completa» y desde «Dictar receta» da título «Garbanzos salteados con espinacas», 2 raciones, 7 ingredientes, 5 pasos con temporizadores de 5 y 3 min y «Revisa: cantidad» en la sal.
+- E2E nuevo con backend «a narrated recipe without punctuation, pasted and dictated»: en CI.
+- Cómo comprobarlo en la preview: Recetas → Nueva receta → «Pegar receta completa», pegar el texto de la prueba y «Rellenar el formulario»; o dictarlo seguido desde el iPhone.
+
 ### 2026-12-01 · texto completo y dictado (nube Linux, Chromium de Playwright)
 
 - `npm run check` ✔ (lint, formato, tipos, i18n, guía, unit 150/150).
