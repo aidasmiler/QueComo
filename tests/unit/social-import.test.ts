@@ -84,6 +84,9 @@ describe('social links', () => {
     const res = await handle(
       new Request('https://fn.example', {
         method: 'POST',
+        headers: {
+          authorization: `Bearer x.${btoa(JSON.stringify({ sub: 'u1', role: 'authenticated' }))}.sig`,
+        },
         body: JSON.stringify({ url: TIKTOK, kind: 'oembed' }),
       }),
       fetcher,
