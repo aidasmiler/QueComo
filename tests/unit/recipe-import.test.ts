@@ -362,6 +362,63 @@ describe('webSpeechProvider', () => {
 });
 
 describe('narrated recipes (real iPhone dictation, 2026-12-02)', () => {
+  // Second iPhone test: capitalised sentences without full stops, "Los salte" (plural pronoun).
+  const SECOND =
+    'A esta receta la llamo garbanzos salteados con espinacas y da para dos personas Primero pico media cebolla y dos dientes de ajo y lo sofrío en la sartén con una cucharada de aceite de oliva durante cinco minutos Luego echo un bote de garbanzos cocidos que son unos 400 g escurridos y un puñado de espinacas Los salte todo tres minutos más Al final le pongo sal y un chorrito de limón';
+  const SECOND_STEPS = [
+    { body: 'Pico media cebolla y dos dientes de ajo', timerMinutes: null },
+    {
+      body: 'Lo sofrío en la sartén con una cucharada de aceite de oliva durante cinco minutos',
+      timerMinutes: 5,
+    },
+    {
+      body: 'Echo un bote de garbanzos cocidos que son unos 400 g escurridos y un puñado de espinacas',
+      timerMinutes: null,
+    },
+    { body: 'Los salte todo tres minutos más', timerMinutes: 3 },
+    { body: 'Le pongo sal y un chorrito de limón', timerMinutes: null },
+  ];
+  const SECOND_INGREDIENTS = [
+    'media cebolla',
+    'dos dientes de ajo',
+    'una cucharada de aceite de oliva',
+    'un bote de garbanzos cocidos (unos 400 g escurridos)',
+    'un puñado de espinacas',
+    'sal',
+    'un chorrito de limón',
+  ];
+
+  it.each(['dictation', 'text'] as const)('reads the second iPhone test from %s', (method) => {
+    const draft = parseRecipeText(SECOND, method);
+    expect(draft.title).toBe('Garbanzos salteados con espinacas');
+    expect(draft.servings).toBe(2);
+    expect(draft.ingredients.map((i) => i.text)).toEqual(SECOND_INGREDIENTS);
+    expect(draft.steps).toEqual(SECOND_STEPS);
+  });
+
+  it('reads it the same all in lowercase ("los salteo")', () => {
+    const draft = parseRecipeText(
+      SECOND.toLowerCase().replace('los salte ', 'los salteo '),
+      'dictation',
+    );
+    expect(draft.title).toBe('Garbanzos salteados con espinacas');
+    expect(draft.ingredients.map((i) => i.text)).toEqual(SECOND_INGREDIENTS);
+    expect(draft.steps.map((s) => s.timerMinutes)).toEqual([null, 5, null, 3, null]);
+    expect(draft.steps[3]?.body).toBe('Los salteo todo tres minutos más');
+  });
+
+  it('keeps plural nouns after "los/las" inside the step', () => {
+    const draft = parseRecipeText(
+      'a esta receta la llamo pisto rápido primero pico un calabacín luego añado los tomates y las cebollas y lo cocino veinte minutos',
+      'dictation',
+    );
+    expect(draft.steps.map((s) => s.body)).toEqual([
+      'Pico un calabacín',
+      'Añado los tomates y las cebollas',
+      'Lo cocino veinte minutos',
+    ]);
+  });
+
   // Transcription exactly as it arrived: one paragraph, no punctuation, recognition errors included.
   const NARRATED =
     'A esta receta la llamo garbanzos salteados con espinacas y da para dos personas primero pico media cebolla y dos dientes de ajo y lo sofrían no sartén con una cucharada de aceite de oliva durante cinco minutos luego echo un bote de garbanzos cocidos que son unos 400 g escurridos y un puñado de espinacas lo salte todo tres minutos más y al final le pongo un reto de sal y un poco y un chorrito de limón';
@@ -440,8 +497,8 @@ describe('narrated recipes (real iPhone dictation, 2026-12-02)', () => {
     expect(draft.ingredients.map((i) => i.text)).toEqual([
       'dos huevos',
       'un chorrito de aceite',
-      'un poco de pan',
       'sal',
+      'un poco de pan',
     ]);
     expect(draft.steps.map((s) => s.body)).toEqual([
       'Pon dos huevos en una sartén con un chorrito de aceite',
