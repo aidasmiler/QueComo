@@ -81,7 +81,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Bloqueos / acciones de Aída
 
-- **Desplegar la Edge Function `import-recipe-url`** (pasos en `docs/deployment/EDGE_FUNCTIONS.md`) en el proyecto de pruebas (PR de importación web). La migración `20261202180000_recipe_photo_source.sql` ya está aplicada (02/12).
+- ~~Desplegar la Edge Function `import-recipe-url` y aplicar `20261202180000_recipe_photo_source.sql` en pruebas~~ (hecho por Aída el 02/12; la función desplegada coincide con la de la rama de la PR de enlaces sociales).
 
 - ~~Aplicar la migración de borradores de importación en pruebas~~ (hecho por Aída el 02/12).
 
