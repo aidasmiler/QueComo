@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/toast';
 import { errorMessage } from '@/lib/supabase/errors';
 import type { RecipeDetail } from './api';
 import { useRemovePhoto, useUploadPhoto } from './hooks';
+import type { PhotoOrigin } from '@/domain/recipes/import/schema-org';
 import { preparePhoto } from './image';
 import { RecipePhoto } from './recipe-photo';
 
@@ -16,7 +17,7 @@ export interface PendingPhoto {
   /** Object URL for the preview; the owner revokes it when the photo is replaced or dropped. */
   url: string;
   /** Photo suggested by an imported page: where it came from and whether the person accepted it. */
-  suggestion?: { sourceUrl: string; origin: 'recipe' | 'page'; accepted: boolean };
+  suggestion?: { sourceUrl: string; origin: PhotoOrigin; accepted: boolean };
 }
 
 function hostOf(url: string): string {

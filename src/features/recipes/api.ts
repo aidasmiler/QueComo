@@ -1,4 +1,5 @@
 import type { PageData } from '@/domain/recipes/import/schema-org';
+import type { OEmbedData } from '@/domain/recipes/import/social';
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase/client';
 import { AppError, unwrap } from '@/lib/supabase/errors';
@@ -315,7 +316,7 @@ const IMPORT_FUNCTION = 'import-recipe-url';
 /** Why reading a link failed: shown as "no hemos podido leer la página". */
 export class WebImportError extends Error {}
 
-async function callImport(body: { url: string; kind?: 'image' }): Promise<Response> {
+async function callImport(body: { url: string; kind?: 'image' | 'oembed' }): Promise<Response> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new AppError('auth', 'QC_NOT_AUTHENTICATED', 'no session');
@@ -361,4 +362,14 @@ export async function fetchRemoteImage(url: string): Promise<Blob> {
     throw new WebImportError('not_image');
   }
   return response.blob();
+}
+
+/** Caption, author and thumbnail of a TikTok or YouTube post (official oEmbed, no key). */
+export async function fetchOEmbed(url: string): Promise<OEmbedData> {
+  const result = (await (await callImport({ url, kind: 'oembed' })).json()) as {
+    oembed?: OEmbedData;
+    error?: string;
+  };
+  if (result.error || !result.oembed) throw new WebImportError(result.error ?? 'unreachable');
+  return result.oembed;
 }

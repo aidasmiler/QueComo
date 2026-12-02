@@ -73,8 +73,11 @@ export function ImportDraftPanel({
   importing = false,
   attempts = 0,
   onImport,
+  manualOnly = false,
   onDiscarded,
 }: {
+  /** Links QuéComo cannot read (Instagram): explain how to complete them. */
+  manualOnly?: boolean;
   importing?: boolean;
   attempts?: number;
   /** Reads the saved link again (web pages with Schema.org/Recipe). */
@@ -147,6 +150,7 @@ export function ImportDraftPanel({
           {t('drafts.importing')}
         </p>
       )}
+      {manualOnly && <Alert tone="info">{t('drafts.instagram')}</Alert>}
       {error && !importing && <Alert tone="warning">{t(`drafts.errors.${error}`)}</Alert>}
 
       {url && (

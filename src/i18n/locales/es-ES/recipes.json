@@ -662,7 +662,9 @@
       "unreachable": "No hemos podido leer la página. Conservamos el enlace: pega el texto de la receta o vuelve a intentarlo más tarde.",
       "notRecipe": "La página no trae una receta que sepamos leer. Conservamos el enlace: pega la receta completa.",
       "partial": "La página solo traía parte de la receta: hemos rellenado lo que había y el resto queda pendiente.",
-      "unavailable": "La lectura de webs aún no está activada en este entorno. Conservamos el enlace: pega el texto de la receta."
+      "unavailable": "La lectura de webs aún no está activada en este entorno. Conservamos el enlace: pega el texto de la receta.",
+      "socialNoRecipe": "El post no incluye la receta en su texto (puede que solo se explique en el vídeo). Conservamos el enlace: completa la receta a mano o pega el texto si lo tienes.",
+      "instagram": "Instagram no permite leer el pie de foto sin una app oficial de pago o de empresa. Copia el pie de foto del post y pégalo con «Pegar receta completa»; el enlace se conserva."
     },
     "openLink": "Abrir el enlace original ({{host}})",
     "discard": "Descartar borrador",
@@ -693,9 +695,11 @@
       "accepted": "Foto {{origin}} ({{host}}). Se subirá al guardar la receta.",
       "origin": {
         "recipe": "de la receta",
-        "page": "de la página"
+        "page": "de la página",
+        "post": "de la publicación"
       },
       "gone": "La foto sugerida ya no está disponible. Puedes guardar la receta sin foto o elegir otra."
-    }
+    },
+    "instagram": "Instagram no permite leer el pie de foto sin una app oficial de pago o de empresa. Copia el pie de foto del post y pégalo con «Pegar receta completa»; el enlace se conserva."
   }
 }

@@ -3,7 +3,8 @@
  *
  * Reads a public web page for "Pegar enlace" and returns only what the app needs to build a
  * recipe draft: the JSON-LD blocks (Schema.org/Recipe), a few <meta> tags and the final URL.
- * With `kind: "image"` it returns the bytes of a suggested photo (the app's CSP does not allow
+ * With `kind: "oembed"` it asks TikTok or YouTube's public oEmbed endpoint for the post's
+ * caption/title, author and thumbnail. With `kind: "image"` it returns the bytes of a suggested photo (the app's CSP does not allow
  * loading images from other sites). Parsing into a recipe happens in the app
  * (src/domain/recipes/import/schema-org.ts), so this function stays small and dependency-free.
  *
@@ -253,6 +254,46 @@ export function extractPage(html: string, finalUrl: string): PageData {
   return { finalUrl, jsonLd, meta };
 }
 
+// --- Social posts (official public oEmbed endpoints, no key, free) ----------------------------
+
+const OEMBED: { host: RegExp; endpoint: (url: string) => string }[] = [
+  {
+    host: /(^|\.)tiktok\.com$/,
+    endpoint: (url) => `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`,
+  },
+  {
+    host: /(^|\.)(youtube\.com|youtu\.be)$/,
+    endpoint: (url) => `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`,
+  },
+];
+
+/** The oEmbed endpoint for a TikTok or YouTube link; null for anything else. */
+export function oembedEndpoint(raw: string): string | null {
+  const url = checkUrl(raw);
+  const provider = OEMBED.find((p) => p.host.test(url.hostname.toLowerCase()));
+  return provider ? provider.endpoint(url.toString()) : null;
+}
+
+export interface OEmbedData {
+  title: string | null;
+  authorName: string | null;
+  thumbnailUrl: string | null;
+  provider: string | null;
+}
+
+const text = (value: unknown, max: number) =>
+  typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null;
+
+export function pickOEmbed(raw: unknown): OEmbedData {
+  const data = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+  return {
+    title: text(data.title, 5000),
+    authorName: text(data.author_name, 120),
+    thumbnailUrl: text(data.thumbnail_url, 2000),
+    provider: text(data.provider_name, 60),
+  };
+}
+
 // --- HTTP handler ----------------------------------------------------------------------------
 
 const CORS = {
@@ -279,6 +320,19 @@ export async function handle(request: Request, fetcher: typeof fetch = fetch): P
   if (typeof body.url !== 'string' || body.url.length > 2000)
     return json({ error: 'invalid_url' }, 400);
   try {
+    if (body.kind === 'oembed') {
+      const endpoint = oembedEndpoint(body.url);
+      if (!endpoint) throw new ImportError('invalid_url');
+      const { response } = await safeFetch(endpoint, 'application/json', fetcher);
+      const bytes = await readLimited(response, 256 * 1024);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        throw new ImportError('unreachable');
+      }
+      return json({ oembed: pickOEmbed(parsed) });
+    }
     if (body.kind === 'image') {
       const { response } = await safeFetch(body.url, IMAGE_TYPES.join(', '), fetcher);
       const type = (response.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
