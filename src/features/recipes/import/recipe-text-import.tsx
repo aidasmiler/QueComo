@@ -1,4 +1,4 @@
-import { ClipboardPaste, FileText, Mic, Square, Undo2 } from 'lucide-react';
+import { BookmarkPlus, ClipboardPaste, FileText, Link2, Mic, Square, Undo2 } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -6,26 +6,41 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { Disclosure } from '@/components/ui/disclosure';
-import { Textarea } from '@/components/ui/input';
+import { Field } from '@/components/ui/field';
+import { Input, Textarea } from '@/components/ui/input';
 import type { ImportMethod, RecipeImportDraft, ReviewItem } from '@/domain/recipes/import/draft';
 import {
   MAX_IMPORT_TEXT,
   rulesTextParser,
   type RecipeTextParser,
 } from '@/domain/recipes/import/text-parser';
+import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 import type { ImportTarget } from './apply-draft';
+import { findUrl } from './import-drafts';
 import { useDictation } from './use-dictation';
 
 /**
  * Entry point of §107: paste the whole recipe or dictate it. Both produce the common draft with
  * the same parser, and the parent fills the simplified form with it (nothing is saved here).
+ * With `onSaveForLater` the text can also be kept as a saved draft to review another day, and
+ * with `onSaveLink` a link (web page or social post) can be saved before extracting anything.
  */
 export function TextImportEntry({
   onDraft,
+  onSaveForLater,
+  onSaveLink,
+  saving = false,
   parser = rulesTextParser,
+  title,
+  body,
 }: {
   onDraft: (draft: RecipeImportDraft) => void;
+  onSaveForLater?: (draft: RecipeImportDraft) => void;
+  onSaveLink?: (url: string, caption: RecipeImportDraft | null) => void;
+  saving?: boolean;
   parser?: RecipeTextParser;
+  title?: string;
+  body?: string;
 }) {
   const { t, i18n } = useTranslation('recipes');
   const [open, setOpen] = useState(false);
@@ -60,15 +75,20 @@ export function TextImportEntry({
     setOpen(false);
   };
 
+  const saveForLater = () => {
+    dictation.stop();
+    onSaveForLater?.(parser.parse(text, method));
+  };
+
   return (
     <Card className="flex flex-col gap-3" role="region" aria-labelledby="recipe-import-title">
       <div className="flex items-start gap-3">
         <FileText aria-hidden="true" className="text-primary mt-0.5 size-5 shrink-0" />
         <div className="min-w-0">
           <h2 id="recipe-import-title" className="font-sans text-base font-semibold">
-            {t('import.entryTitle')}
+            {title ?? t('import.entryTitle')}
           </h2>
-          <p className="text-fg-muted text-sm">{t('import.entryBody')}</p>
+          <p className="text-fg-muted text-sm">{body ?? t('import.entryBody')}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -80,6 +100,7 @@ export function TextImportEntry({
           <Mic aria-hidden="true" />
           {t('import.dictate')}
         </Button>
+        {onSaveLink && <LinkEntry parser={parser} saving={saving} onSave={onSaveLink} />}
       </div>
 
       <Dialog
@@ -90,9 +111,23 @@ export function TextImportEntry({
           method === 'dictation' ? t('import.dictateDescription') : t('import.pasteDescription')
         }
         footer={
-          <Button type="button" disabled={text.trim() === ''} onClick={apply}>
-            {t('import.fill')}
-          </Button>
+          <>
+            {onSaveForLater && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={text.trim() === ''}
+                loading={saving}
+                onClick={saveForLater}
+              >
+                <BookmarkPlus aria-hidden="true" />
+                {t('drafts.saveForLater')}
+              </Button>
+            )}
+            <Button type="button" disabled={text.trim() === '' || saving} onClick={apply}>
+              {t('import.fill')}
+            </Button>
+          </>
         }
       >
         <div className="flex flex-col gap-3">
@@ -124,6 +159,96 @@ export function TextImportEntry({
         </div>
       </Dialog>
     </Card>
+  );
+}
+
+/**
+ * "Pegar enlace": saves the link as a pending draft right away (nothing is downloaded here).
+ * A caption or description pasted with it (social posts) goes through the same text parser.
+ */
+function LinkEntry({
+  parser,
+  saving,
+  onSave,
+}: {
+  parser: RecipeTextParser;
+  saving: boolean;
+  onSave: (url: string, caption: RecipeImportDraft | null) => void;
+}) {
+  const { t } = useTranslation('recipes');
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState('');
+  const [caption, setCaption] = useState('');
+  const [invalid, setInvalid] = useState(false);
+
+  const openDialog = () => {
+    setUrl('');
+    setCaption('');
+    setInvalid(false);
+    setOpen(true);
+  };
+
+  const save = () => {
+    // A whole shared text ("Mira esta receta https://…") is accepted: the link is taken from it.
+    const link = normaliseSourceUrl(findUrl(url) ?? url);
+    if (!link) {
+      setInvalid(true);
+      return;
+    }
+    const extra = caption.trim();
+    const draft = extra ? parser.parse(extra, 'url') : null;
+    if (draft) draft.source.url = link;
+    onSave(link, draft);
+  };
+
+  return (
+    <>
+      <Button type="button" variant="secondary" onClick={openDialog}>
+        <Link2 aria-hidden="true" />
+        {t('drafts.pasteLink')}
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title={t('drafts.linkTitle')}
+        description={t('drafts.linkDescription')}
+        footer={
+          <Button type="button" disabled={url.trim() === ''} loading={saving} onClick={save}>
+            <BookmarkPlus aria-hidden="true" />
+            {t('drafts.saveLink')}
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <Field
+            label={t('drafts.linkLabel')}
+            error={invalid ? t('form.validation.url') : undefined}
+          >
+            <Input
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              placeholder="https://"
+              maxLength={2000}
+              value={url}
+              onChange={(event) => {
+                setUrl(event.target.value);
+                setInvalid(false);
+              }}
+            />
+          </Field>
+          <Field label={t('drafts.captionLabel')} hint={t('drafts.captionHint')}>
+            <Textarea
+              rows={5}
+              maxLength={MAX_IMPORT_TEXT}
+              value={caption}
+              onChange={(event) => setCaption(event.target.value)}
+            />
+          </Field>
+          <p className="text-fg-muted text-sm">{t('drafts.linkHint')}</p>
+        </div>
+      </Dialog>
+    </>
   );
 }
 
@@ -206,12 +331,18 @@ export function ImportReview({
   kept,
   onUndo,
   onClose,
+  onSaveForLater,
+  saving = false,
+  hint,
 }: {
+  hint?: string;
   draft: RecipeImportDraft;
   filled: ImportTarget[];
   kept: ImportTarget[];
-  onUndo: () => void;
+  onUndo?: () => void;
   onClose: () => void;
+  onSaveForLater?: () => void;
+  saving?: boolean;
 }) {
   const { t } = useTranslation('recipes');
   const [showOriginal, setShowOriginal] = useState(false);
@@ -230,7 +361,9 @@ export function ImportReview({
         <h2 id="recipe-import-review" className="font-sans text-base font-semibold">
           {draft.source.method === 'dictation'
             ? t('import.reviewTitleDictation')
-            : t('import.reviewTitleText')}
+            : draft.source.method === 'url'
+              ? t('drafts.reviewTitleLink')
+              : t('import.reviewTitleText')}
         </h2>
         <p className="text-fg-muted text-sm">
           {filled.length ? t('import.filled', { fields: list(filled) }) : t('import.nothingFilled')}
@@ -249,7 +382,9 @@ export function ImportReview({
           </ul>
         </div>
       )}
-      <p className="text-fg-muted text-sm">{t('import.reviewHint')}</p>
+      <p className="text-fg-muted text-sm">
+        {hint ?? (onSaveForLater ? t('drafts.reviewHint') : t('import.reviewHint'))}
+      </p>
       {draft.source.originalText && (
         <Disclosure
           title={t('import.original')}
@@ -266,10 +401,18 @@ export function ImportReview({
         <Button type="button" variant="secondary" onClick={onClose}>
           {t('import.done')}
         </Button>
-        <Button type="button" variant="ghost" onClick={onUndo}>
-          <Undo2 aria-hidden="true" />
-          {t('import.undo')}
-        </Button>
+        {onSaveForLater && (
+          <Button type="button" variant="outline" loading={saving} onClick={onSaveForLater}>
+            <BookmarkPlus aria-hidden="true" />
+            {t('drafts.saveForLater')}
+          </Button>
+        )}
+        {onUndo && (
+          <Button type="button" variant="ghost" onClick={onUndo}>
+            <Undo2 aria-hidden="true" />
+            {t('import.undo')}
+          </Button>
+        )}
       </div>
     </Card>
   );

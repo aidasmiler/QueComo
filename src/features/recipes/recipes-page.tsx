@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils/cn';
 import type { RecipeSummary, RecipeUserState } from './api';
 import { formatMinutes } from './format';
 import { useBulkRecipeActions, useRecipeUserState, useRecipes } from './hooks';
+import { ImportDraftsSection } from './import/import-drafts-list';
 import { useRecipeInsights, type RecipeInsight } from './insights';
 import {
   countActive,
@@ -221,6 +222,8 @@ export function RecipesPage() {
           </Button>
         </div>
       )}
+
+      <ImportDraftsSection />
 
       {(hasAny || filtered) && (
         <div className="mb-6 flex flex-col gap-3">

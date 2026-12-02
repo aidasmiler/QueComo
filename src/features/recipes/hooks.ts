@@ -153,3 +153,74 @@ export function useBulkRecipeActions() {
   });
   return { setArchived, remove, pending: setArchived.isPending || remove.isPending };
 }
+
+// --- Import drafts ---------------------------------------------------------------------------
+
+export function useImportDrafts() {
+  const householdId = useHouseholdId();
+  return useQuery({
+    queryKey: queryKeys.importDrafts(householdId),
+    queryFn: () => api.fetchImportDrafts(householdId),
+  });
+}
+
+export function useImportDraft(draftId: string) {
+  return useQuery({
+    queryKey: queryKeys.importDraft(draftId),
+    queryFn: () => api.fetchImportDraft(draftId),
+    // The form owns the content once open: refetching would reset what the person is typing.
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+}
+
+function useInvalidateImportDrafts() {
+  const qc = useQueryClient();
+  const householdId = useHouseholdId();
+  return () => qc.invalidateQueries({ queryKey: queryKeys.importDrafts(householdId) });
+}
+
+export function useCreateImportDraft() {
+  const invalidate = useInvalidateImportDrafts();
+  return useMutation({ mutationFn: api.createImportDraft, onSuccess: () => invalidate() });
+}
+
+export function useUpdateImportDraft() {
+  const invalidate = useInvalidateImportDrafts();
+  return useMutation({
+    mutationFn: ({
+      id,
+      patch,
+    }: {
+      id: string;
+      patch: Parameters<typeof api.updateImportDraft>[1];
+    }) => api.updateImportDraft(id, patch),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function useDeleteImportDraft() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidateImportDrafts();
+  return useMutation({
+    mutationFn: api.deleteImportDraft,
+    onSuccess: async (_, id) => {
+      qc.removeQueries({ queryKey: queryKeys.importDraft(id) });
+      await invalidate();
+    },
+  });
+}
+
+export function useSaveImportedRecipe() {
+  const qc = useQueryClient();
+  const invalidateDrafts = useInvalidateImportDrafts();
+  const invalidate = useInvalidateRecipes();
+  return useMutation({
+    mutationFn: ({ draftId, input }: { draftId: string; input: api.RecipeInput }) =>
+      api.saveImportedRecipe(draftId, input),
+    onSuccess: async (id, { draftId }) => {
+      qc.removeQueries({ queryKey: queryKeys.importDraft(draftId) });
+      await Promise.all([invalidate(id), invalidateDrafts()]);
+    },
+  });
+}

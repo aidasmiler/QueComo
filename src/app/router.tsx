@@ -19,7 +19,7 @@ import { EditProfilePage } from '@/features/profile/edit-profile-page';
 import { InstallPage } from '@/features/profile/install-page';
 import { PreferencesPage } from '@/features/profile/preferences-page';
 import { RecipeDetailPage } from '@/features/recipes/recipe-detail-page';
-import { RecipeFormPage } from '@/features/recipes/recipe-form-page';
+import { ImportDraftPage, RecipeFormPage } from '@/features/recipes/recipe-form-page';
 import { RecipesPage } from '@/features/recipes/recipes-page';
 import { PrivacyPage } from '@/features/profile/privacy-page';
 import { ProfilePage } from '@/features/profile/profile-page';
@@ -56,6 +56,7 @@ export const router = createBrowserRouter([
                   { index: true, path: '/', element: <HomePage /> },
                   { path: '/recipes', element: <RecipesPage /> },
                   { path: '/recipes/new', element: <RecipeFormPage /> },
+                  { path: '/recipes/drafts/:draftId', element: <ImportDraftPage /> },
                   { path: '/recipes/catalogs', element: <CatalogsPage /> },
                   { path: '/kitchen', element: <KitchenPage /> },
                   { path: '/recipes/:recipeId', element: <RecipeDetailPage /> },

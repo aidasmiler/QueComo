@@ -7,8 +7,8 @@
  * them into text) plus the original text, kept only while the person reviews it.
  */
 
-/** How the draft was created. Only the methods that exist today are listed. */
-export type ImportMethod = 'text' | 'dictation';
+/** How the draft was created: pasted text, dictation, or a link (web page or social post). */
+export type ImportMethod = 'text' | 'dictation' | 'url';
 
 /** Why a piece of the draft deserves a second look before saving. */
 export type ReviewReason =
