@@ -128,11 +128,23 @@ function RecipeView({ recipe }: { recipe: RecipeDetail }) {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-        <RecipePhoto
-          path={recipe.photo_path}
-          alt={recipe.title}
-          className="aspect-[4/3] w-full rounded-xl lg:sticky lg:top-8"
-        />
+        <div className="flex flex-col gap-1 lg:sticky lg:top-8">
+          <RecipePhoto
+            path={recipe.photo_path}
+            alt={recipe.title}
+            className="aspect-[4/3] w-full rounded-xl"
+          />
+          {recipe.photo_path && recipe.photo_source_url && (
+            <a
+              href={recipe.photo_source_url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="text-fg-muted self-start text-xs underline-offset-4 hover:underline"
+            >
+              {t('detail.photoSource', { host: new URL(recipe.photo_source_url).hostname })}
+            </a>
+          )}
+        </div>
 
         <div className="flex flex-col gap-5">
           {recipe.description && <p className="text-lg">{recipe.description}</p>}

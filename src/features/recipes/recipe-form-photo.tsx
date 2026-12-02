@@ -15,6 +15,16 @@ export interface PendingPhoto {
   blob: Blob;
   /** Object URL for the preview; the owner revokes it when the photo is replaced or dropped. */
   url: string;
+  /** Photo suggested by an imported page: where it came from and whether the person accepted it. */
+  suggestion?: { sourceUrl: string; origin: 'recipe' | 'page'; accepted: boolean };
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
 }
 
 function usePhotoError() {
@@ -50,9 +60,12 @@ function HiddenFileInput({
 export function PendingPhotoField({
   value,
   onChange,
+  notice,
 }: {
   value: PendingPhoto | null;
   onChange: (photo: PendingPhoto | null) => void;
+  /** E.g. "the suggested photo is no longer available". */
+  notice?: string | null;
 }) {
   const { t } = useTranslation('recipes');
   const input = useRef<HTMLInputElement>(null);
@@ -78,6 +91,7 @@ export function PendingPhotoField({
     <div className="flex flex-col gap-3">
       <span className="text-sm font-semibold">{t('form.photo')}</span>
       {error && <Alert tone="error">{error}</Alert>}
+      {notice && !value && <Alert tone="info">{notice}</Alert>}
       <div className="flex flex-wrap items-center gap-4">
         {value && (
           <img
@@ -88,6 +102,16 @@ export function PendingPhotoField({
         )}
         <div className="flex flex-col gap-2">
           <HiddenFileInput inputRef={input} onFile={(file) => void onFile(file)} />
+          {value?.suggestion && !value.suggestion.accepted && (
+            <Button
+              type="button"
+              onClick={() =>
+                onChange({ ...value, suggestion: { ...value.suggestion!, accepted: true } })
+              }
+            >
+              {t('drafts.photo.accept')}
+            </Button>
+          )}
           <Button
             type="button"
             variant="secondary"
@@ -103,7 +127,14 @@ export function PendingPhotoField({
             </Button>
           )}
           <p className="text-fg-muted text-xs">
-            {value ? t('form.photoPending') : t('form.photoHint')}
+            {value?.suggestion
+              ? t(value.suggestion.accepted ? 'drafts.photo.accepted' : 'drafts.photo.suggested', {
+                  host: hostOf(value.suggestion.sourceUrl),
+                  origin: t(`drafts.photo.origin.${value.suggestion.origin}`),
+                })
+              : value
+                ? t('form.photoPending')
+                : t('form.photoHint')}
           </p>
         </div>
       </div>

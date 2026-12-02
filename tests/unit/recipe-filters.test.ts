@@ -28,6 +28,7 @@ function recipe(id: string, patch: Partial<RecipeSummary> = {}): RecipeSummary {
     freezing_notes: null,
     reheating_notes: null,
     photo_path: null,
+    photo_source_url: null,
     archived_at: null,
     created_at: '',
     created_by: null,

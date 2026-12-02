@@ -12,7 +12,7 @@ import type { ImportTarget } from './apply-draft';
 export type ImportDraftStatus = 'pending' | 'ready' | 'attention';
 
 /** Why the last extraction needs the person. Translated in `recipes.drafts.errors.*`. */
-export type ImportDraftError = 'unreachable' | 'notRecipe' | 'partial';
+export type ImportDraftError = 'unreachable' | 'notRecipe' | 'partial' | 'unavailable';
 
 const text = (max: number) => z.string().max(max);
 const reviewItemSchema = z.object({
@@ -80,11 +80,20 @@ const lastImportSchema = z.object({
 });
 export type LastImport = z.infer<typeof lastImportSchema>;
 
+/** Photo suggested by an imported page: its address, where it came from and the decision. */
+const photoSchema = z.object({
+  url: z.string().max(2000),
+  origin: z.enum(['recipe', 'page']),
+  state: z.enum(['suggested', 'accepted', 'removed']),
+});
+export type DraftPhoto = z.infer<typeof photoSchema>;
+
 export const storedFormSchema = z.object({
   v: z.literal(1),
   values: recipeDraftValuesSchema,
   dismissed: z.array(z.string().max(200)).max(200),
   lastImport: lastImportSchema.nullable(),
+  photo: photoSchema.nullable().optional(),
 });
 export type StoredForm = z.infer<typeof storedFormSchema>;
 
@@ -136,4 +145,11 @@ export function linkHost(url: string): string {
   } catch {
     return url;
   }
+}
+
+/** Maps the reason a page could not be read to what the draft shows. */
+export function webImportError(code: string): ImportDraftError {
+  if (code === 'missing') return 'unavailable';
+  if (code === 'not_html') return 'notRecipe';
+  return 'unreachable';
 }

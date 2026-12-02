@@ -36,7 +36,7 @@ export function TextImportEntry({
 }: {
   onDraft: (draft: RecipeImportDraft) => void;
   onSaveForLater?: (draft: RecipeImportDraft) => void;
-  onSaveLink?: (url: string, caption: RecipeImportDraft | null) => void;
+  onSaveLink?: (url: string, caption: RecipeImportDraft | null, importNow: boolean) => void;
   saving?: boolean;
   parser?: RecipeTextParser;
   title?: string;
@@ -173,7 +173,7 @@ function LinkEntry({
 }: {
   parser: RecipeTextParser;
   saving: boolean;
-  onSave: (url: string, caption: RecipeImportDraft | null) => void;
+  onSave: (url: string, caption: RecipeImportDraft | null, importNow: boolean) => void;
 }) {
   const { t } = useTranslation('recipes');
   const [open, setOpen] = useState(false);
@@ -188,7 +188,7 @@ function LinkEntry({
     setOpen(true);
   };
 
-  const save = () => {
+  const save = (importNow: boolean) => {
     // A whole shared text ("Mira esta receta https://…") is accepted: the link is taken from it.
     const link = normaliseSourceUrl(findUrl(url) ?? url);
     if (!link) {
@@ -198,7 +198,7 @@ function LinkEntry({
     const extra = caption.trim();
     const draft = extra ? parser.parse(extra, 'url') : null;
     if (draft) draft.source.url = link;
-    onSave(link, draft);
+    onSave(link, draft, importNow);
   };
 
   return (
@@ -213,10 +213,21 @@ function LinkEntry({
         title={t('drafts.linkTitle')}
         description={t('drafts.linkDescription')}
         footer={
-          <Button type="button" disabled={url.trim() === ''} loading={saving} onClick={save}>
-            <BookmarkPlus aria-hidden="true" />
-            {t('drafts.saveLink')}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={url.trim() === ''}
+              loading={saving}
+              onClick={() => save(false)}
+            >
+              <BookmarkPlus aria-hidden="true" />
+              {t('drafts.saveLink')}
+            </Button>
+            <Button type="button" disabled={url.trim() === '' || saving} onClick={() => save(true)}>
+              {t('drafts.saveAndImport')}
+            </Button>
+          </>
         }
       >
         <div className="flex flex-col gap-4">

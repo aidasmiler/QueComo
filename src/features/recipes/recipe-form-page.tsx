@@ -12,7 +12,7 @@ import {
   type Path,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,16 @@ import { formatQuantity, parseIngredientLine, parseNumber } from '@/domain/recip
 import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { errorMessage, toAppError } from '@/lib/supabase/errors';
-import type { ImportDraftRow, RecipeDetail, RecipeInput } from './api';
+import { draftFromPage } from '@/domain/recipes/import/schema-org';
+import {
+  fetchRecipePage,
+  fetchRemoteImage,
+  WebImportError,
+  type ImportDraftRow,
+  type RecipeDetail,
+  type RecipeInput,
+} from './api';
+import { preparePhoto } from './image';
 import {
   useCreateImportDraft,
   useImportDraft,
@@ -47,6 +56,8 @@ import { ImportDraftPanel } from './import/import-draft-panel';
 import {
   draftStatus,
   readStoredForm,
+  webImportError,
+  type DraftPhoto,
   type ImportDraftError,
   type LastImport,
   type StoredForm,
@@ -264,6 +275,13 @@ function RecipeForm({
   const [importError, setImportError] = useState<ImportDraftError | null>(
     () => (saved?.row.error as ImportDraftError | null) ?? null,
   );
+  const [photoSuggestion, setPhotoSuggestion] = useState<DraftPhoto | null>(
+    () => saved?.stored?.photo ?? null,
+  );
+  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [attempts, setAttempts] = useState(saved?.row.attempts ?? 0);
+  const [searchParams, setSearchParams] = useSearchParams();
   const createDraft = useCreateImportDraft();
   const saveImported = useSaveImportedRecipe();
   const backTo = recipe ? `/recipes/${recipe.id}` : '/recipes';
@@ -292,6 +310,7 @@ function RecipeForm({
       values,
       dismissed: classification.dismissed(),
       lastImport: imported,
+      photo: photoSuggestion,
     };
     return {
       form: stored,
@@ -299,6 +318,7 @@ function RecipeForm({
       status: draftStatus(savedMethod, values, importError),
       original_text: originalText,
       error: importError,
+      attempts,
     };
   });
 
@@ -357,11 +377,52 @@ function RecipeForm({
 
   // --- Photo picked before the recipe exists ------------------------------------------------
   const photoUrl = useRef<string | null>(null);
-  const changePhoto = (next: PendingPhoto | null) => {
+  const showPhoto = (next: PendingPhoto | null) => {
     if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
     photoUrl.current = next?.url ?? null;
     setPhoto(next);
   };
+  /** The person accepted, removed or replaced the photo: remember the decision in the draft. */
+  const changePhoto = (next: PendingPhoto | null) => {
+    showPhoto(next);
+    setPhotoNotice(null);
+    if (photoSuggestion) {
+      setPhotoSuggestion({
+        ...photoSuggestion,
+        state: next?.suggestion ? (next.suggestion.accepted ? 'accepted' : 'suggested') : 'removed',
+      });
+      autosave.schedule();
+    }
+  };
+
+  // --- Photo suggested by an imported page (read through the Edge Function) -----------------
+  const loadSuggestedPhoto = async (suggestion: DraftPhoto) => {
+    try {
+      const blob = await fetchRemoteImage(suggestion.url);
+      const resized = await preparePhoto(new File([blob], 'photo', { type: blob.type }));
+      showPhoto({
+        blob: resized,
+        url: URL.createObjectURL(resized),
+        suggestion: {
+          sourceUrl: suggestion.url,
+          origin: suggestion.origin,
+          accepted: suggestion.state === 'accepted',
+        },
+      });
+      setPhotoNotice(null);
+    } catch {
+      // The recipe can be saved without it; the link and everything else are kept.
+      setPhotoNotice(t('drafts.photo.gone'));
+    }
+  };
+  const loadPhotoRef = useRef(loadSuggestedPhoto);
+  const initialPhoto = useRef(saved?.stored?.photo ?? null);
+  useEffect(() => {
+    // Only once, when the saved draft opens.
+    const suggestion = initialPhoto.current;
+    initialPhoto.current = null;
+    if (suggestion && suggestion.state !== 'removed') void loadPhotoRef.current(suggestion);
+  }, []);
   useEffect(
     () => () => {
       if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
@@ -407,6 +468,7 @@ function RecipeForm({
     lastImport: LastImport | null,
     method: ImportMethod,
     text: string | null,
+    importNow = false,
   ) => {
     if (!active) return;
     const sourceUrl = values.sourceUrl.trim() ? normaliseSourceUrl(values.sourceUrl) : null;
@@ -422,6 +484,10 @@ function RecipeForm({
       });
       finished.current = true;
       if (draft) clearDraft(draft.userId, draft.householdId);
+      if (importNow) {
+        void navigate(`/recipes/drafts/${id}?import=1`, { replace: true });
+        return;
+      }
       toast.show(t('drafts.savedForLater'), 'success', {
         action: { label: t('drafts.open'), onClick: () => void navigate(`/recipes/drafts/${id}`) },
       });
@@ -434,15 +500,15 @@ function RecipeForm({
     const state = importInto(form.getValues(), next);
     void saveForLater(state.after, state, next.source.method, next.source.originalText);
   };
-  const saveLinkForLater = (url: string, caption: RecipeImportDraft | null) => {
+  const saveLinkForLater = (url: string, caption: RecipeImportDraft | null, importNow: boolean) => {
     const current = form.getValues();
     const base = current.sourceUrl.trim() ? current : { ...current, sourceUrl: url };
     if (!caption) {
-      void saveForLater(base, null, 'url', null);
+      void saveForLater(base, null, 'url', null, importNow);
       return;
     }
     const state = importInto(base, caption);
-    void saveForLater(state.after, state, 'url', caption.source.originalText);
+    void saveForLater(state.after, state, 'url', caption.source.originalText, importNow);
   };
   const saveReviewedForLater = () => {
     if (!imported) return;
@@ -486,6 +552,52 @@ function RecipeForm({
       .filter((s): s is DetailSection => s !== null),
   );
   if (listError === 'equipmentRequired') errorSections.add('equipment');
+
+  // --- "Importar" / "Reintentar" a saved link (P1: Schema.org/Recipe) ---------------------------
+  const runWebImport = async () => {
+    const url = saved?.row.source_url;
+    if (!url || importing) return;
+    setImporting(true);
+    setAttempts((n) => n + 1);
+    try {
+      const page = await fetchRecipePage(url);
+      const result = draftFromPage(page, url);
+      if (!result.found) {
+        setImportError('notRecipe');
+      } else {
+        applyImport(result.draft);
+        setImportError(result.partial ? 'partial' : null);
+        const own = photo && !photo.suggestion;
+        const rejected =
+          photoSuggestion?.state === 'removed' && photoSuggestion.url === result.photo?.url;
+        if (result.photo && !own && !rejected) {
+          const accepted =
+            photoSuggestion?.url === result.photo.url && photoSuggestion.state === 'accepted';
+          const next: DraftPhoto = { ...result.photo, state: accepted ? 'accepted' : 'suggested' };
+          setPhotoSuggestion(next);
+          void loadSuggestedPhoto(next);
+        }
+      }
+    } catch (e) {
+      setImportError(e instanceof WebImportError ? webImportError(e.message) : 'unreachable');
+    } finally {
+      setImporting(false);
+      autosave.schedule();
+    }
+  };
+  const runWebImportRef = useRef(runWebImport);
+  useEffect(() => {
+    runWebImportRef.current = runWebImport;
+  });
+  const autoImport = saved && searchParams.get('import') === '1';
+  const autoImported = useRef(false);
+  useEffect(() => {
+    if (!autoImport || autoImported.current) return;
+    // "Guardar e importar": the link is already saved; read the page now, once.
+    autoImported.current = true;
+    setSearchParams({}, { replace: true });
+    void runWebImportRef.current();
+  }, [autoImport, setSearchParams]);
 
   const v = (key?: string) => (key ? t(`form.validation.${key as ValidationKey}`) : undefined);
 
@@ -582,13 +694,15 @@ function RecipeForm({
     }
     finished.current = true;
     if (draft) clearDraft(draft.userId, draft.householdId);
-    if (!recipe && photo) {
+    // A suggested photo is only kept if the person accepted it.
+    if (!recipe && photo && (!photo.suggestion || photo.suggestion.accepted)) {
       // The recipe exists now, so the photo gets its final private path. If the upload fails the
       // recipe stays saved without a photo (no orphan file) and the person can add it later.
       try {
         await upload.mutateAsync({
           recipe: { id, household_id: input.household_id, photo_path: null },
           file: photo.blob,
+          sourceUrl: photo.suggestion?.sourceUrl ?? null,
         });
       } catch (e) {
         toast.show(t('form.photoUploadFailed', { error: errorMessage(e) }), 'error');
@@ -617,6 +731,9 @@ function RecipeForm({
             error={importError}
             originalText={showReview ? null : originalText}
             autosave={autosave}
+            importing={importing}
+            attempts={attempts}
+            onImport={saved.row.source_url ? () => void runWebImport() : undefined}
             onDiscarded={() => {
               autosave.stop();
               finished.current = true;
@@ -680,7 +797,7 @@ function RecipeForm({
           {recipe ? (
             <PhotoField recipe={recipe} />
           ) : (
-            <PendingPhotoField value={photo} onChange={changePhoto} />
+            <PendingPhotoField value={photo} onChange={changePhoto} notice={photoNotice} />
           )}
         </Card>
 

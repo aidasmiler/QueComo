@@ -85,10 +85,12 @@ export function useUploadPhoto() {
     mutationFn: ({
       recipe,
       file,
+      sourceUrl,
     }: {
       recipe: Pick<api.Recipe, 'id' | 'household_id' | 'photo_path'>;
       file: Blob;
-    }) => api.uploadPhoto(recipe, file),
+      sourceUrl?: string | null;
+    }) => api.uploadPhoto(recipe, file, sourceUrl ?? null),
     onSuccess: (_, { recipe }) => invalidate(recipe.id),
   });
 }

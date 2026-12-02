@@ -1,3 +1,5 @@
+import type { PageData } from '@/domain/recipes/import/schema-org';
+import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase/client';
 import { AppError, unwrap } from '@/lib/supabase/errors';
 import type { Database } from '@/lib/supabase/database.types';
@@ -202,10 +204,14 @@ export async function upsertUserState(
   unwrap({ data: null, error });
 }
 
-/** Uploads a (pre-resized) photo and stores its path on the recipe. Returns the new path. */
+/**
+ * Uploads a (pre-resized) photo and stores its path on the recipe. Returns the new path.
+ * `sourceUrl`: where a suggested photo came from (imported page); null for the person's own.
+ */
 export async function uploadPhoto(
   recipe: Pick<Recipe, 'id' | 'household_id' | 'photo_path'>,
   file: Blob,
+  sourceUrl: string | null = null,
 ) {
   const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const path = `${recipe.household_id}/${recipe.id}/${crypto.randomUUID()}.${extension}`;
@@ -214,7 +220,10 @@ export async function uploadPhoto(
       .from(PHOTO_BUCKET)
       .upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false }),
   );
-  const linked = await supabase.from('recipes').update({ photo_path: path }).eq('id', recipe.id);
+  const linked = await supabase
+    .from('recipes')
+    .update({ photo_path: path, photo_source_url: sourceUrl })
+    .eq('id', recipe.id);
   if (linked.error) {
     // Never leave an uploaded file that no recipe points to.
     await supabase.storage.from(PHOTO_BUCKET).remove([path]);
@@ -225,7 +234,12 @@ export async function uploadPhoto(
 }
 
 export async function removePhoto(recipe: Pick<Recipe, 'id' | 'photo_path'>) {
-  unwrap(await supabase.from('recipes').update({ photo_path: null }).eq('id', recipe.id));
+  unwrap(
+    await supabase
+      .from('recipes')
+      .update({ photo_path: null, photo_source_url: null })
+      .eq('id', recipe.id),
+  );
   if (recipe.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([recipe.photo_path]);
 }
 
@@ -290,4 +304,61 @@ export async function saveImportedRecipe(draftId: string, input: RecipeInput): P
   return unwrap(
     await supabase.rpc('save_imported_recipe', { p_draft_id: draftId, p_recipe: input as never }),
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Web import (Edge Function supabase/functions/import-recipe-url, ADR 0012)
+// ---------------------------------------------------------------------------------------------
+
+const IMPORT_FUNCTION = 'import-recipe-url';
+
+/** Why reading a link failed: shown as "no hemos podido leer la página". */
+export class WebImportError extends Error {}
+
+async function callImport(body: { url: string; kind?: 'image' }): Promise<Response> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new AppError('auth', 'QC_NOT_AUTHENTICATED', 'no session');
+  let response: Response;
+  try {
+    response = await fetch(`${env.supabaseUrl}/functions/v1/${IMPORT_FUNCTION}`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        apikey: env.supabaseKey,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    throw new WebImportError('unreachable');
+  }
+  // 404: the function is not deployed yet; anything else: unavailable right now.
+  if (!response.ok) throw new WebImportError(response.status === 404 ? 'missing' : 'unreachable');
+  return response;
+}
+
+/** JSON-LD blocks and meta tags of a public page, or the reason it could not be read. */
+export async function fetchRecipePage(url: string): Promise<PageData> {
+  const result = (await (await callImport({ url })).json()) as Partial<PageData> & {
+    error?: string;
+  };
+  if (result.error || !Array.isArray(result.jsonLd) || typeof result.meta !== 'object') {
+    throw new WebImportError(result.error ?? 'unreachable');
+  }
+  return {
+    finalUrl: typeof result.finalUrl === 'string' ? result.finalUrl : url,
+    jsonLd: result.jsonLd.filter((b): b is string => typeof b === 'string'),
+    meta: (result.meta ?? {}) as Record<string, string>,
+  };
+}
+
+/** The bytes of a suggested photo, read through the same function (the CSP blocks other sites). */
+export async function fetchRemoteImage(url: string): Promise<Blob> {
+  const response = await callImport({ url, kind: 'image' });
+  if (!(response.headers.get('content-type') ?? '').startsWith('image/')) {
+    throw new WebImportError('not_image');
+  }
+  return response.blob();
 }
