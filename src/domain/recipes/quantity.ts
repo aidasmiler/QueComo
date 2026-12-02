@@ -6,6 +6,8 @@
  * - Parsing keeps the user's text and only extracts quantity/unit when it is unambiguous.
  */
 
+import { normaliseSpokenAmount } from './spoken';
+
 export interface IngredientAmount {
   quantity: number | null;
   unit: string | null;
@@ -77,9 +79,58 @@ const UNITS = [
   'cans',
   'slice',
   'slices',
+  'chorro',
+  'chorros',
+  'chorrito',
+  'chorritos',
+  'ramita',
+  'ramitas',
 ] as const;
 
-const QUALITATIVE = /\b(al gusto|c\.?\s?s\.?|cantidad suficiente|to taste|a pinch of)\b/i;
+/** Spelled-out units (typed or dictated) stored with their short form. */
+const UNIT_ALIASES: Record<string, string> = {
+  gramo: 'g',
+  gramos: 'g',
+  gr: 'g',
+  grs: 'g',
+  gram: 'g',
+  grams: 'g',
+  kilo: 'kg',
+  kilos: 'kg',
+  kilogramo: 'kg',
+  kilogramos: 'kg',
+  kilogram: 'kg',
+  kilograms: 'kg',
+  litro: 'l',
+  litros: 'l',
+  litre: 'l',
+  litres: 'l',
+  liter: 'l',
+  liters: 'l',
+  mililitro: 'ml',
+  mililitros: 'ml',
+  millilitre: 'ml',
+  millilitres: 'ml',
+  centilitro: 'cl',
+  centilitros: 'cl',
+  tablespoon: 'tbsp',
+  tablespoons: 'tbsp',
+  teaspoon: 'tsp',
+  teaspoons: 'tsp',
+  ounce: 'oz',
+  ounces: 'oz',
+  pound: 'lb',
+  pounds: 'lb',
+};
+
+function unitOf(word: string): string | null {
+  const lower = word.toLowerCase();
+  if ((UNITS as readonly string[]).includes(lower)) return lower;
+  return UNIT_ALIASES[lower] ?? null;
+}
+
+const QUALITATIVE =
+  /(?:^|\s)(al gusto|a gusto|c\.?\s?s\.?|cantidad suficiente|un poco de|to taste|a pinch of|a little)(?=\s|$|[.,;])/i;
 
 /** Parses "1", "1,5", "1.5", "1/2", "1 1/2", "½", "1½". Returns null if it isn't a number. */
 export function parseNumber(input: string): number | null {
@@ -128,21 +179,24 @@ export function parseIngredientLine(line: string): ParsedIngredient {
   if (!originalText) return fallback;
   if (QUALITATIVE.test(originalText)) return { ...fallback, scalable: false };
 
-  const match = LINE.exec(originalText);
+  // Written-out or dictated amounts ("media cebolla", "dos cucharadas y media") become digits
+  // only for reading the line; the original text is what gets stored and shown.
+  const match = LINE.exec(normaliseSpokenAmount(originalText).text);
   if (!match) return { ...fallback, scalable: false };
   const quantity = parseNumber(match[1] ?? '');
   if (quantity === null || quantity <= 0) return { ...fallback, scalable: false };
 
   const maybeUnit = (match[2] ?? '').replace(/\.$/, '');
   const rest = (match[3] ?? '').trim();
-  const isUnit = (UNITS as readonly string[]).includes(maybeUnit.toLowerCase());
+  const unit = unitOf(maybeUnit);
+  const isUnit = unit !== null;
   const name = isUnit ? rest : [match[2], match[3]].filter(Boolean).join(' ').trim();
   if (!name) return { ...fallback, scalable: false };
   return {
     originalText,
     name: name.replace(/^(de|of)\s+/i, ''),
     quantity,
-    unit: isUnit ? maybeUnit.toLowerCase() : null,
+    unit,
     scalable: true,
   };
 }

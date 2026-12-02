@@ -4,7 +4,7 @@ _Última actualización: 2026-12-02 (Claude Code en la nube)._
 
 ## Resumen
 
-Integradas en `main` con aprobación de Aída: PR #1 (base, cuentas, hogares y perfil), #2 (recetario), #3 (catálogos, equipamiento e historial), #4 (clasificación inteligente), #5 (restricciones alimentarias), #6 (formulario simplificado, §106) y #7 (selección múltiple). Abiertas y apiladas **#8 → #9 → #10 → #11** (texto completo y dictado; guardar para revisar después; importar desde una web; enlaces de TikTok y YouTube). Aún no hay productos, menú ni compra, ni entorno de producción.
+Integradas en `main` con aprobación de Aída: PR #1 (base, cuentas, hogares y perfil), #2 (recetario), #3 (catálogos, equipamiento e historial), #4 (clasificación inteligente), #5 (restricciones alimentarias), #6 (formulario simplificado, §106), #7 (selección múltiple) y #8 (texto completo y dictado, §107, integrada el 02/12). Abiertas y apiladas **#9 → #10 → #11** (guardar para revisar después; importar desde una web; enlaces de TikTok y YouTube). Aún no hay productos, menú ni compra, ni entorno de producción.
 
 **Plan revisado el 02/12/2026** (ver `ROADMAP.md` y §110–§112 de `PRODUCT_SPEC.md`): cerrar el recetario en curso → productos mínimos → menú semanal → compra (P0), preparando el piloto en paralelo; después despensa y «Qué cocino hoy», nutrición y lector de códigos, y modo cocina / foto del ticket según el uso de la beta.
 
@@ -27,7 +27,7 @@ La primera columna usa el **ID de roadmap** (`ROADMAP.md`) y el número de la fi
 | 4j · Restricciones alimentarias (§30)                | #5     | Sí (`main`)                                        | Unit ✔; E2E con backend en CI                                                                                        | Preview PR #5                         | No       |
 | 4d · Formulario simplificado (§106)                  | #6     | Sí (`main`)                                        | Unit, app con backend simulado y E2E con backend en CI ✔ (26/26)                                                     | Preview PR #6                         | No       |
 | 4f · Selección múltiple en el listado                | #7     | Sí (`main`)                                        | E2E con backend en CI ✔                                                                                              | Preview PR #7                         | No       |
-| 4e · Texto completo y dictado (§107)                 | #8     | Sí (rama de la PR)                                 | Ver la rama de la PR (CI en verde)                                                                                   | Preview PR #8                         | No       |
+| 4e · Texto completo y dictado (§107)                 | #8     | Sí (`main`)                                        | Unit y E2E con backend en CI ✔ (ver «Pruebas ejecutadas»)                                                            | Preview PR #8                         | No       |
 | 4g · Guardar para revisar después                    | #9     | Sí (rama apilada sobre #8)                         | Ver la rama de la PR                                                                                                 | Sin preview propia (apilada)          | No       |
 | 4h · Importar desde una web                          | #10    | Sí (rama apilada sobre #9)                         | Ver la rama de la PR; función sin verificar en Supabase                                                              | Función pendiente de desplegar        | No       |
 | 4i · Enlaces de TikTok y YouTube                     | #11    | Sí (rama apilada sobre #10)                        | Ver la rama de la PR                                                                                                 | Función pendiente de desplegar        | No       |
@@ -56,6 +56,22 @@ Estado real de cada condición para abrir el piloto (B1):
 | iPhone/Safari y Android/Chrome desde España (P6)    | Solo pruebas puntuales de Aída en iPhone con previews (dictado); sin campaña de pruebas              |
 
 ## Pruebas ejecutadas
+
+### 2026-12-02 · recetas narradas (corrección tras la prueba de Aída en iPhone)
+
+- Fallo real: Safari iOS devolvió un único párrafo sin puntuación; el importador cortó el título y dejó ingredientes y pasos vacíos. Reproducido con el texto exacto en `tests/unit/recipe-import.test.ts` (falla antes, pasa después).
+- `npm run check` ✔ (unit 159/159). App compilada con backend y voz simulados en iPhone 13: el mismo texto desde «Pegar receta completa» y desde «Dictar receta» da título «Garbanzos salteados con espinacas», 2 raciones, 7 ingredientes, 5 pasos con temporizadores de 5 y 3 min y «Revisa: cantidad» en la sal.
+- E2E nuevo con backend «a narrated recipe without punctuation, pasted and dictated»: CI de la PR #8 (169627a) en verde: calidad, E2E público y backend.
+- Segunda prueba en iPhone (misma tarde): el dictado llegó con cada frase en mayúscula pero sin puntos («… dos personas Primero pico … Luego echo …») y con «Los salte todo». Antes salía «un puñado de espinacas Los salte» como ingrediente y el salteado unido al paso anterior. Ahora una mayúscula tras minúscula separa frases, «los/las + palabra que no acaba en -s» abre paso («los salteo», pero no «los tomates») y los ingredientes salen en el orden en que se dicen. Pruebas nuevas con ese texto exacto (pegar y dictado), en minúsculas y con plurales: `npm run check` ✔ (unit 163/163).
+- Cómo comprobarlo en la preview: Recetas → Nueva receta → «Pegar receta completa», pegar el texto de la prueba y «Rellenar el formulario»; o dictarlo seguido desde el iPhone.
+
+### 2026-12-01 · texto completo y dictado (nube Linux, Chromium de Playwright)
+
+- `npm run check` ✔ (lint, formato, tipos, i18n, guía, unit 150/150).
+- `npm run test:e2e` sin backend: 4 pasan, 20 omitidas (requieren backend).
+- App compilada con Supabase simulado (rutas interceptadas) y reconocimiento de voz simulado: pegar receta, revisar, deshacer, dictar y navegador sin dictado, en Pixel 7 y escritorio; capturas en `docs/screenshots/recipe-import/`.
+- E2E nuevos `tests/e2e/recipe-import.spec.ts` (pegar y guardar, dictado, permiso denegado, sin reconocimiento): requieren backend; CI de la PR #8 (79c829b) en verde: calidad, E2E público y backend.
+- No probado: dictado real con micrófono (Chrome Android, Safari iOS, PWA instalada) — necesita dispositivo físico; queda para la validación de Aída.
 
 ### 2026-12-01 · formulario simplificado (nube Linux, Chromium de Playwright)
 
@@ -113,7 +129,7 @@ Actualizado el 02/12/2026 con el plan revisado: fichas de funcionalidad de produ
 
 ## Siguiente acción concreta
 
-1. Aída valida #8 y luego #9; integrarlas en ese orden con su aprobación.
+1. ~~#8 integrada (02/12).~~ Aída valida #9 y aprueba su integración; la #9 pasa a apuntar a `main`.
 2. Aída despliega `import-recipe-url` con su nombre; se verifican #10 y #11 con webs y enlaces reales y se integran.
 3. **Siguiente PR: 6a · Productos del hogar mínimos**, desde `origin/main`. Puede empezar ya, en paralelo al cierre del recetario, porque no depende de #9–#11. Después 6 (menú) y 7 (compra).
 4. En paralelo, preparar el piloto: P1 (producción) y P2 (SMTP) primero, porque condicionan el resto.
