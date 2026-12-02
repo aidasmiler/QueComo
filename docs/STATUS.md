@@ -1,30 +1,59 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-01 (Claude Code en la nube)._
+_Última actualización: 2026-12-02 (Claude Code en la nube)._
 
 ## Resumen
 
-PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catálogos, equipamiento e historial**), PR #4 (**clasificación inteligente**) y PR #5 (**restricciones alimentarias en el recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. En revisión: **formulario de recetas simplificado** (§106, PR #6, rama `claude/project-thread-gcgzsl`, ADR 0009): sin migración; CI completo en verde. §107 (texto completo y dictado) es lo siguiente. Aún no hay menú ni compra.
+Integradas en `main` con aprobación de Aída: PR #1 (base, cuentas, hogares y perfil), #2 (recetario), #3 (catálogos, equipamiento e historial), #4 (clasificación inteligente), #5 (restricciones alimentarias), #6 (formulario simplificado, §106) y #7 (selección múltiple). Abiertas y apiladas **#8 → #9 → #10 → #11** (texto completo y dictado; guardar para revisar después; importar desde una web; enlaces de TikTok y YouTube). Aún no hay productos, menú ni compra, ni entorno de producción.
+
+**Plan revisado el 02/12/2026** (ver `ROADMAP.md` y §110–§112 de `PRODUCT_SPEC.md`): cerrar el recetario en curso → productos mínimos → menú semanal → compra (P0), preparando el piloto en paralelo; después despensa y «Qué cocino hoy», nutrición y lector de códigos, y modo cocina / foto del ticket según el uso de la beta.
 
 ## Leyenda
 
 **Implementado** = código en una rama · **Probado** = pruebas ejecutadas con resultado real · **Desplegado** = accesible en una URL de Netlify · **Validado** = aprobado por Aída.
 
-| Funcionalidad (Notion ID)                             | Implementado                                       | Probado                                                                                                              | Desplegado                            | Validado |
-| ----------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
-| 1 · Base técnica y primera preview                    | Sí (`main`)                                        | Unit + E2E públicos y con backend (CI)                                                                               | Preview PR #1; producción sin backend | No       |
-| 2 · Autenticación y perfil                            | Sí (`main`)                                        | E2E con backend en CI (registro, idioma persistente)                                                                 | Preview PR #1                         | No       |
-| 3 · Hogares compartidos                               | Sí (`main`)                                        | Integración RLS 8/8 y E2E con backend en CI                                                                          | Preview PR #1                         | No       |
-| 9 · Internacionalización y ajustes                    | Sí (es-ES, en-GB, perfil)                          | Unit + E2E                                                                                                           | No                                    | No       |
-| 10 · Inicio y preferencias                            | Parcial (inicio básico, preferencias alimentarias) | Manual pendiente                                                                                                     | No                                    | No       |
-| 4 · Recetario                                         | Sí (`feature/recipes`)                             | Unit, `db:verify` (RLS en PGlite) y E2E con backend en CI ✔ (migración aplicada el 27/11)                            | Preview PR #2                         | No       |
-| 5 · Escalado de raciones                              | Sí                                                 | Unit (ejemplos §7.1)                                                                                                 | Con el recetario                      | No       |
-| 4b · Catálogos, equipamiento e historial              | Sí (`main`, PR #3)                                 | Unit, `db:verify` catálogos en PGlite, integración RLS 8/8 y E2E con backend en CI ✔ (migración aplicada el 27/11)   | Preview PR #3                         | No       |
-| 4c · Clasificación inteligente (§105)                 | Sí (`main`, PR #4)                                 | Unit, `db:verify` clasificación en PGlite, integración 19/19 y E2E con backend en CI ✔ (migración aplicada el 27/11) | Preview PR #4                         | No       |
-| 4d · Restricciones alimentarias en el recetario (§30) | Sí (`main`, PR #5)                                 | Unit ✔; E2E con backend en CI                                                                                        | Preview de su PR                      | No       |
-| 4e · Formulario simplificado (§106)                   | Sí (`claude/project-thread-gcgzsl`, PR #6)         | Unit (secciones, esquema, borradores), app con backend simulado y E2E con backend en CI ✔ (26/26)                    | Preview PR #6                         | No       |
-| 4f · Texto completo y dictado (§107)                  | No                                                 | —                                                                                                                    | —                                     | —        |
-| 6–8, 11                                               | No                                                 | —                                                                                                                    | —                                     | —        |
+La primera columna usa el **ID de roadmap** (`ROADMAP.md`) y el número de la ficha de Notion entre paréntesis cuando existe; el número de PR va aparte y solo cuando la PR existe.
+
+| ID roadmap (Notion)                                  | PR     | Implementado                                       | Probado                                                                                                              | Desplegado                            | Validado |
+| ---------------------------------------------------- | ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
+| 1 · Base técnica y primera preview (1)               | #1     | Sí (`main`)                                        | Unit + E2E públicos y con backend (CI)                                                                               | Preview PR #1; producción sin backend | No       |
+| 2 · Autenticación y perfil (2)                       | #1     | Sí (`main`)                                        | E2E con backend en CI (registro, idioma persistente)                                                                 | Preview PR #1                         | No       |
+| 3 · Hogares compartidos (3)                          | #1     | Sí (`main`)                                        | Integración RLS 8/8 y E2E con backend en CI                                                                          | Preview PR #1                         | No       |
+| — · Internacionalización y ajustes (9)               | #1     | Sí (es-ES, en-GB, perfil)                          | Unit + E2E                                                                                                           | Preview PR #1                         | No       |
+| 9 · Inicio y preferencias (10)                       | #1     | Parcial (inicio básico, preferencias alimentarias) | Manual pendiente                                                                                                     | Preview PR #1                         | No       |
+| 4 · Recetario y raciones (4, 5)                      | #2     | Sí (`main`)                                        | Unit, `db:verify` (RLS en PGlite) y E2E con backend en CI ✔ (migración aplicada el 27/11)                            | Preview PR #2                         | No       |
+| 4b · Catálogos, equipamiento e historial             | #3     | Sí (`main`)                                        | Unit, `db:verify` catálogos en PGlite, integración RLS 8/8 y E2E con backend en CI ✔ (migración aplicada el 27/11)   | Preview PR #3                         | No       |
+| 4c · Clasificación inteligente (§105)                | #4     | Sí (`main`)                                        | Unit, `db:verify` clasificación en PGlite, integración 19/19 y E2E con backend en CI ✔ (migración aplicada el 27/11) | Preview PR #4                         | No       |
+| 4j · Restricciones alimentarias (§30)                | #5     | Sí (`main`)                                        | Unit ✔; E2E con backend en CI                                                                                        | Preview PR #5                         | No       |
+| 4d · Formulario simplificado (§106)                  | #6     | Sí (`main`)                                        | Unit, app con backend simulado y E2E con backend en CI ✔ (26/26)                                                     | Preview PR #6                         | No       |
+| 4f · Selección múltiple en el listado                | #7     | Sí (`main`)                                        | E2E con backend en CI ✔                                                                                              | Preview PR #7                         | No       |
+| 4e · Texto completo y dictado (§107)                 | #8     | Sí (rama de la PR)                                 | Ver la rama de la PR (CI en verde)                                                                                   | Preview PR #8                         | No       |
+| 4g · Guardar para revisar después                    | #9     | Sí (rama apilada sobre #8)                         | Ver la rama de la PR                                                                                                 | Sin preview propia (apilada)          | No       |
+| 4h · Importar desde una web                          | #10    | Sí (rama apilada sobre #9)                         | Ver la rama de la PR; función sin verificar en Supabase                                                              | Función pendiente de desplegar        | No       |
+| 4i · Enlaces de TikTok y YouTube                     | #11    | Sí (rama apilada sobre #10)                        | Ver la rama de la PR                                                                                                 | Función pendiente de desplegar        | No       |
+| 6a, 6, 7 · Productos, menú y compra (6, 7)           | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
+| P1–P6 · Preparar el piloto (11)                      | Sin PR | Parcial (ver «Preparación del piloto»)             | —                                                                                                                    | —                                     | —        |
+| 14a–14d · Despensa y «Qué cocino hoy» (15, 16)       | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
+| 7a–7d · Nutrición y lector de códigos (21, 22)       | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
+| 8, 15, 16 · Offline, modo cocina, ticket (8, 13, 21) | Sin PR | No                                                 | —                                                                                                                    | —                                     | —        |
+
+Nota: hasta el 01/12 esta tabla usaba otras etiquetas (4d = restricciones, 4e = formulario, 4f = texto y dictado). Desde el 02/12 manda el ID de `ROADMAP.md`.
+
+## Preparación del piloto (§112)
+
+Estado real de cada condición para abrir el piloto (B1):
+
+| Condición                                           | Estado real                                                                                          |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Entorno de producción separado de pruebas (P1)      | No existe. Solo hay un proyecto Supabase (pruebas); Netlify `main` publica sin backend propio        |
+| Entrar por invitación                               | Implementado (#1) y probado en CI contra pruebas; sin probar con correo real                         |
+| Receta → menú → compra compartida desde dos móviles | Solo existe el recetario; faltan 6a, 6 y 7                                                           |
+| Aislamiento entre hogares                           | RLS probado en integración (CI) para hogares y recetas; falta repetirlo con productos, menú y compra |
+| Recuperar el acceso por correo (P2)                 | Flujo de recuperación implementado en el cliente; sin SMTP propio y nunca probado con correo real    |
+| Pérdida de conexión y estado de guardado (P5)       | Parcial: aviso basado en `navigator.onLine`; no indica si un cambio llegó a guardarse                |
+| Exportación y eliminación de cuenta, §32 (P3)       | No implementado                                                                                      |
+| Copia y restauración (P4)                           | Procedimiento escrito en `deployment/BACKUP_RESTORE.md`; sin ensayar                                 |
+| iPhone/Safari y Android/Chrome desde España (P6)    | Solo pruebas puntuales de Aída en iPhone con previews (dictado); sin campaña de pruebas              |
 
 ## Pruebas ejecutadas
 
@@ -52,14 +81,18 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 1. ~~Enlazar el repositorio a Netlify **quecomo-app**~~ (hecho por Aída el 27/11, rama de producción `main`; Deploy Previews quedan activas por defecto). Preview comprobada por Aída.
 2. ~~Supabase pruebas: Site URL, Redirect URLs y desactivar _Confirm email_~~ (hecho por Aída el 27/11).
    2b. ~~Aplicar la migración del recetario en pruebas~~ (hecho por Aída el 27/11).
-3. (Más adelante) SMTP gratuito para correos reales en producción; crear el proyecto Supabase de producción.
+3. Desplegar de nuevo la Edge Function `import-recipe-url` con ese nombre exacto en el proyecto de pruebas (se desplegó como `smooth-responder`) para verificar #10 y #11. Mientras tanto no bloquea empezar 6a.
+4. Validar #8 y después #9 en sus previews y aprobar su integración.
+5. Para el piloto: elegir SMTP gratuito y crear el proyecto Supabase de producción (P1, P2).
 
 ## Decisiones pendientes
 
-- Proveedor SMTP gratuito para la beta familiar (p. ej. Brevo o Resend en plan gratuito): necesario para confirmar correos y recuperar contraseñas de personas fuera de la organización de Supabase.
+- Proveedor SMTP gratuito para el piloto (p. ej. Brevo o Resend en plan gratuito): necesario para invitaciones y recuperación de contraseña de personas fuera de la organización de Supabase (P2).
+- Cuándo crear el proyecto Supabase de producción (el plan gratuito permite dos) y cuándo quitar el _Netlify team login_ del contexto de producción (P1).
+- Exportación de datos y eliminación de cuenta (P0 §32): Edge Function con privilegios; qué pasa con los datos compartidos cuando se va el propietario de un hogar (P3).
+- Canal de feedback de la beta ampliada (B2): formulario o grupo.
+- Correo genérico del proyecto para el `User-Agent` de Open Food Facts (7b): no usar el personal.
 - Protección de `main` en GitHub (puede no estar disponible en repos privados Free).
-- Producción: cuándo crear el segundo proyecto Supabase y cuándo quitar el _Netlify team login_ del contexto de producción.
-- Eliminación de cuenta y exportación de datos (P0 §32): requieren una Edge Function con privilegios; se hará antes de la beta.
 
 ## Problemas conocidos
 
@@ -76,10 +109,11 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Notion
 
-Actualizado el 01/12/2026: ficha de entrega «PR #6 · Formulario de recetas simplificado» (En revisión, CI correcto, relacionada con Recetario) y estado/próximo paso del dashboard. Notion no permite consultas SQL en el plan actual: las fichas se localizan con la búsqueda.
+Actualizado el 02/12/2026 con el plan revisado: fichas de funcionalidad de productos, menú, compra, piloto, despensa, lector y nutrición, modo cocina y ticket con prioridad, dependencias, criterios de aceptación y estado real; decisión «Plan revisado: despensa, lector y beta por etapas»; ficha de entrega de la PR de documentación; dashboard con el orden y el próximo paso. Las fichas de #9–#11 las mantiene su propio hilo de trabajo.
 
 ## Siguiente acción concreta
 
-Aída revisa y valida la PR #6 (formulario simplificado, §106) en su preview (sin merge sin su aprobación). Siguiente PR: texto completo y dictado (§107) sobre el mismo formulario; después el bloque de productos/menú/compra (6a → 6 → 7 → 7a–7c del roadmap).
-
-Prioridad acordada con Aída (27/11): justo después del menú semanal, **importar una receta pegando el texto completo** (§8.3, reglas locales, sin IA, con revisión) y recibirla desde el menú «Compartir» del móvil (Web Share Target, Android). Importación desde URL con JSON-LD (§8.1) después del núcleo P0.
+1. Aída valida #8 y luego #9; integrarlas en ese orden con su aprobación.
+2. Aída despliega `import-recipe-url` con su nombre; se verifican #10 y #11 con webs y enlaces reales y se integran.
+3. **Siguiente PR: 6a · Productos del hogar mínimos**, desde `origin/main`. Puede empezar ya, en paralelo al cierre del recetario, porque no depende de #9–#11. Después 6 (menú) y 7 (compra).
+4. En paralelo, preparar el piloto: P1 (producción) y P2 (SMTP) primero, porque condicionan el resto.

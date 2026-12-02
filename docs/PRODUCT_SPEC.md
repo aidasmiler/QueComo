@@ -3846,3 +3846,102 @@ Los ingredientes de una receta podrán asociarse a alimentos genéricos, product
 - **Futura:** objetivos personales; registro del consumo real; OCR de etiquetas; recomendaciones de menús por objetivos; histórico de precios; integración con aplicaciones de salud. También BEDCA (tras revisar sus condiciones) y actualización de productos.
 
 Principios transversales: mínimas interacciones, nutrición siempre opcional, coste mínimo, mobile-first, reutilización y sin sobreingeniería.
+
+## 110. Despensa y «Qué cocino hoy»
+
+_Plan revisado con Aída el 02/12/2026. Adelanta una parte de §11 y §12 como primera ampliación de la beta (IDs de roadmap 14a–14d). Prevalece sobre «Este módulo se implementará después del MVP» de §11 solo en lo que aquí se describe; el resto de §11 y §12 sigue siendo futuro._
+
+### 110.1 Alcance
+
+- **Despensa (14a)**: alta manual rápida con solo el nombre (o un producto del hogar, §108.2). Opcionales: cantidad aproximada (p. ej. «medio paquete», «2 latas», «unos 500 g») y fecha de caducidad o consumo preferente **por lote**. El mismo producto con fechas distintas son lotes distintos. Ubicaciones (despensa, nevera, congelador) opcionales.
+- **«Qué cocino hoy» (14b)**: sugiere recetas del hogar que aprovechan lo que caduca antes, indica qué falta para cada una y respeta los filtros alimentarios existentes (§30, restricciones personales) y el equipamiento (ADR 0007). Reglas locales y explicables, sin IA externa.
+- **«He cocinado» (14c)**: al marcarlo en una receta se muestra qué se descontaría de la despensa; se puede corregir (quitar, cambiar cantidad, elegir otro lote) antes de confirmar. Se descuentan primero los lotes con fecha más próxima cuando las cantidades sean compatibles (misma unidad o conversión segura); si no lo son, se pregunta en lugar de inventar.
+- **Desde la compra (14d)**: una acción explícita «Añadir a la despensa» sobre lo marcado como comprado. Nunca se añade sin que el usuario lo pida.
+
+### 110.2 Reglas
+
+- Planificar no descuenta nada (§11: la planificación es intención; cocinar es acción).
+- Cantidad desconocida es válida: el producto está «en casa» sin cantidad.
+- Datos del hogar con RLS y aislamiento; cualquier miembro puede usar la despensa.
+- El modelo de lotes se diseña junto con 6a para no migrar dos veces.
+
+### 110.3 Criterios de aceptación
+
+1. Añadir «Yogur natural, 4, caduca el 05/12» en menos de 10 segundos desde el móvil.
+2. Dos lotes del mismo producto con fechas distintas se ven por separado y ordenados por fecha.
+3. «Qué cocino hoy» pone primero las recetas que usan lo que caduca antes, muestra qué falta y no propone recetas que incumplen las restricciones de la persona (salvo «Ver todas»).
+4. «He cocinado» muestra el descuento previsto, permite corregirlo y no cambia nada si se cancela.
+5. Con dos lotes compatibles, se descuenta primero el de fecha más próxima.
+6. «Añadir a la despensa» desde la compra crea los lotes de lo comprado y nada más.
+7. Pruebas: unitarias del dominio (orden por fecha, descuento, compatibilidad de unidades), RLS con dos hogares y E2E del flujo.
+
+## 111. Lector de códigos y datos nutricionales de productos
+
+_Plan revisado con Aída el 02/12/2026. Concreta §109 (IDs de roadmap 7a–7d) y fija el orden por PR. Lo no mencionado aquí sigue §109._
+
+### 111.1 Orden de entrega
+
+1. **7a · Datos manuales**: nutrición opcional en el producto (kcal, proteínas, hidratos y grasas; opcionales azúcares, saturadas, fibra y sal), con **base de medida** (100 g o 100 ml), **procedencia** (manual, Open Food Facts, corregido a mano) y fecha. Los valores ausentes se guardan como **desconocidos**, nunca como 0.
+2. **7b · Código escrito**: el usuario escribe el EAN/UPC; una Supabase Edge Function consulta Open Food Facts, normaliza y devuelve una ficha para revisar. Si el código ya existe en el hogar, se reutiliza ese producto en lugar de crear otro.
+3. **7c · Cámara**: en la siguiente PR del bloque, desde «Añadir producto»: escanear → revisar ficha y datos nutricionales → guardar producto. Si se hace desde la despensa, en la misma operación se añaden unidades y caducidad del lote. La entrada manual del código está siempre disponible si la cámara falla, no existe o se deniega el permiso. No se guardan imágenes de la cámara.
+4. **7d · Búsqueda por nombre y marca**: después, con botón de buscar (nunca por pulsación).
+
+### 111.2 Open Food Facts (condiciones revisadas el 02/12/2026)
+
+Fuente: documentación oficial en openfoodfacts.github.io (API, «Rate limits», licencias) y world.openfoodfacts.org/terms-of-use. Revisarla de nuevo al implementar 7b.
+
+- **Coste**: gratuito y sin clave para lecturas. Encaja en §103.
+- **Identificación**: `User-Agent` obligatorio con el formato `NombreApp/Versión (correo de contacto)`. Usar un correo genérico del proyecto, nunca el de una persona usuaria. Rellenar el formulario de uso de la API.
+- **Límites**: 15 lecturas de producto por minuto e IP; 10 búsquedas por minuto e IP (y no usar la búsqueda como «buscar mientras se escribe»). Error 503 al superar límites globales; reintentar con espera exponencial ante 429/5xx. Para más de unos cientos de productos piden usar las exportaciones de datos. Con una Edge Function todas las consultas salen de pocas IP: limitar por usuario y cachear.
+- **Versiones**: v3 es la recomendada para integraciones nuevas y v2 figura como obsoleta, pero los tutoriales aún usan `GET /api/v2/product/{código}?fields=…`. Confirmar la ruta v3 de producto al implementar y pedir solo los campos necesarios.
+- **Pruebas**: usar el entorno de staging (`world.openfoodfacts.net`) en desarrollo y CI.
+- **Licencias**: base de datos ODbL 1.0, contenidos DbCL 1.0, imágenes CC BY-SA 3.0 (pueden tener derechos de terceros). Al reutilizar hay que **citar la licencia y atribuir a Open Food Facts con enlace** (a openfoodfacts.org o a la ficha del producto); las obras derivadas se comparten en las mismas condiciones. Consecuencias de diseño: guardar en cada producto la procedencia, el código y la fecha de consulta; mostrar la atribución en la ficha; mantener los datos del proveedor separados de las correcciones y datos privados del hogar (§109.7) para poder cumplir el «compartir igual» sin exponer datos privados; no guardar fotos de Open Food Facts en el MVP (solo enlazarlas o no usarlas).
+- **Nutrientes**: el objeto `nutriments` usa claves con sufijos `_100g`, `_serving`, `_unit` (p. ej. `energy-kcal_100g`) y `nutrition_data_per` indica la base. Comprobar con respuestas reales cómo se expresa 100 ml y los nombres exactos de proteínas, grasas, fibra y sal antes de cerrar el normalizador.
+- **Privacidad**: solo se envía el código de barras; nunca datos personales ni del hogar.
+
+### 111.3 Experiencia y casos límite
+
+- Encontrado: rellenar lo disponible, mostrar la procedencia y dejar revisar y corregir cualquier dato antes de guardar.
+- No encontrado, ficha incompleta o servicio caído: crear el producto a mano con el código ya rellenado, sin bloquear.
+- La fecha de caducidad nunca viene del proveedor: se introduce por lote.
+
+### 111.4 Criterios de aceptación
+
+1. Escribir un EAN existente en Open Food Facts rellena nombre, marca y nutrición por 100 g/100 ml con su procedencia; un valor ausente aparece como «desconocido».
+2. Repetir el mismo código en el mismo hogar reutiliza el producto; en otro hogar no ve los datos privados del primero.
+3. Código inexistente, respuesta incompleta o error de red → formulario manual con el código rellenado.
+4. Con cámara: escaneo real verificado en iPhone (Safari y PWA instalada) y en Android (Chrome); permiso denegado → entrada manual.
+5. Desde despensa: escanear y guardar producto + lote (unidades y caducidad) en una sola operación.
+6. Prueba con una selección de productos españoles, incluidas marcas blancas (Hacendado, Carrefour, Dia, Eroski…), anotando la cobertura real.
+7. La atribución a Open Food Facts es visible en los productos que usan sus datos.
+
+## 112. Beta privada por etapas
+
+_Plan revisado con Aída el 02/12/2026. Concreta §5 y §76. Para el piloto prevalece sobre §97: la sincronización offline completa puede seguir en desarrollo durante la beta, pero el estado de conexión y de guardado es obligatorio._
+
+### 112.1 Etapas
+
+- **B0 · Pruebas internas**: Aída en previews con el proyecto de pruebas.
+- **B1 · Piloto**: dos personas de un hogar real en producción.
+- **B2 · Beta ampliada**: unas 5–8 personas con un canal sencillo de feedback (formulario o grupo; cada incidencia se registra en Notion → Feedback).
+
+### 112.2 Criterio para abrir el piloto (B1)
+
+Todo ello en el entorno de producción, separado de pruebas:
+
+1. Dos personas entran por invitación.
+2. Guardan una receta, la añaden al menú, generan la compra y ven los cambios compartidos desde dos móviles.
+3. Un hogar distinto queda aislado (comprobado con una tercera cuenta).
+4. Se puede recuperar el acceso por correo real.
+5. Una pérdida de conexión se comunica con claridad y la app indica si cada cambio llegó a guardarse.
+6. Exportación de datos y eliminación de cuenta disponibles según §32.
+7. Procedimiento de copia y restauración ensayado.
+8. Probado en iPhone/Safari y Android/Chrome desde conexiones reales en España.
+
+### 112.3 Criterio para ampliar (B2)
+
+Una semana de uso del piloto sin bloqueos de acceso, sin pérdida de datos y sin fallos del flujo principal (receta → menú → compra).
+
+### 112.4 Qué puede llegar durante la beta
+
+Despensa (§110), lector de códigos y nutrición (§111), OCR del ticket, modo cocina, importaciones avanzadas y la sincronización offline completa (§97–§101).

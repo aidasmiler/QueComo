@@ -31,6 +31,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - Perfil: nombre visible, idioma persistente por usuario, preferencias alimentarias personales, guía de instalación, privacidad y ayuda integrada.
 - Base de datos: perfiles, hogares, miembros, invitaciones (token con hash) y preferencias con RLS y RPC transaccionales.
 
+### Documentación
+
+- Plan revisado (02/12/2026): orden de entregas con despensa y «Qué cocino hoy», lector de códigos con datos nutricionales (Open Food Facts) y beta privada por etapas, con criterios de aceptación y estado real por bloque (`docs/ROADMAP.md`, §110–§112 de `docs/PRODUCT_SPEC.md`, `docs/STATUS.md`). Los IDs de roadmap quedan separados de los números de PR.
+
 ### Corregido
 
 - Enlace de la fuente: se valida de verdad (dominio con extensión, solo http/https, sin espacios) y se aceptan formas habituales como «www.ejemplo.com/receta», que se guardan como https://…

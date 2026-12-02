@@ -5,7 +5,7 @@ QuéComo es una PWA familiar para decidir qué comer, planificar, comprar y coci
 ## Fuentes de verdad (leer al empezar cada sesión)
 
 1. `docs/STATUS.md`: estado real, siguiente acción, bloqueos.
-2. `docs/PRODUCT_SPEC.md`: requisitos (104 secciones). **Las secciones posteriores prevalecen** (§95 Netlify sustituye a Cloudflare; §97 offline es P0; §103 presupuesto 0 €; §104 Notion).
+2. `docs/PRODUCT_SPEC.md`: requisitos (112 secciones). **Las secciones posteriores prevalecen** (§95 Netlify sustituye a Cloudflare; §97 offline es P0; §103 presupuesto 0 €; §104 Notion; §110–§112 despensa, lector de códigos y beta por etapas).
 3. `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/decisions/` (ADR).
 4. Notion (gestión funcional): dashboard https://app.notion.com/p/424be85ada8181deb239ed5681735290 · Funcionalidades `collection://424be85a-da81-814c-9964-000bd9b91dc8` · Entregas `collection://424be85a-da81-81e5-8a7b-000b4ed05d88` · Feedback `collection://424be85a-da81-8187-af2a-000b2c81029a` · Decisiones `collection://424be85a-da81-815a-9f84-000b51419e4b`. Consultar roadmap y decisiones antes de un entregable nuevo. Si Notion falla, apuntar lo pendiente en `docs/STATUS.md`.
 
