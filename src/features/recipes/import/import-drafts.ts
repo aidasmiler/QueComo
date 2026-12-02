@@ -80,10 +80,13 @@ const lastImportSchema = z.object({
 });
 export type LastImport = z.infer<typeof lastImportSchema>;
 
-/** Photo suggested by an imported page: its address, where it came from and the decision. */
+/**
+ * External photo of the draft (shown from its own address, never uploaded): suggested by the
+ * imported page (`recipe`/`page`) or pasted by the person (`link`), and the decision taken.
+ */
 const photoSchema = z.object({
   url: z.string().max(2000),
-  origin: z.enum(['recipe', 'page']),
+  origin: z.enum(['recipe', 'page', 'link']),
   state: z.enum(['suggested', 'accepted', 'removed']),
 });
 export type DraftPhoto = z.infer<typeof photoSchema>;

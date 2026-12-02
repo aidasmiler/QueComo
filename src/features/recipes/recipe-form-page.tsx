@@ -36,19 +36,18 @@ import { errorMessage, toAppError } from '@/lib/supabase/errors';
 import { draftFromPage } from '@/domain/recipes/import/schema-org';
 import {
   fetchRecipePage,
-  fetchRemoteImage,
   WebImportError,
   type ImportDraftRow,
   type RecipeDetail,
   type RecipeInput,
 } from './api';
-import { preparePhoto } from './image';
 import {
   useCreateImportDraft,
   useImportDraft,
   useRecipe,
   useSaveImportedRecipe,
   useSaveRecipe,
+  useSetPhotoUrl,
   useUploadPhoto,
 } from './hooks';
 import { applyImportDraft, type ImportTarget } from './import/apply-draft';
@@ -96,6 +95,14 @@ function errorPaths(errors: FieldErrors, prefix = ''): string[] {
   }
   return out;
 }
+
+/** A saved external photo of a draft, shown again from its address. */
+const linkPhoto = (stored: DraftPhoto): PendingPhoto => ({
+  kind: 'link',
+  url: stored.url,
+  origin: stored.origin,
+  accepted: stored.state === 'accepted',
+});
 
 export function RecipeFormPage() {
   const { recipeId } = useParams();
@@ -262,6 +269,7 @@ function RecipeForm({
   const { active } = useActiveHousehold();
   const save = useSaveRecipe();
   const upload = useUploadPhoto();
+  const setPhotoUrl = useSetPhotoUrl();
   const [listError, setListError] = useState<ValidationKey | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [photo, setPhoto] = useState<PendingPhoto | null>(null);
@@ -278,7 +286,6 @@ function RecipeForm({
   const [photoSuggestion, setPhotoSuggestion] = useState<DraftPhoto | null>(
     () => saved?.stored?.photo ?? null,
   );
-  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [attempts, setAttempts] = useState(saved?.row.attempts ?? 0);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -379,49 +386,33 @@ function RecipeForm({
   const photoUrl = useRef<string | null>(null);
   const showPhoto = (next: PendingPhoto | null) => {
     if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
-    photoUrl.current = next?.url ?? null;
+    photoUrl.current = next?.kind === 'file' ? next.url : null;
     setPhoto(next);
   };
-  /** The person accepted, removed or replaced the photo: remember the decision in the draft. */
+  /**
+   * The person accepted, removed or replaced the photo. External photos (suggested or pasted) are
+   * kept in the saved draft with the decision; a file from the device stays in memory only.
+   */
   const changePhoto = (next: PendingPhoto | null) => {
     showPhoto(next);
-    setPhotoNotice(null);
-    if (photoSuggestion) {
+    if (next?.kind === 'link' && next.origin !== 'post') {
       setPhotoSuggestion({
-        ...photoSuggestion,
-        state: next?.suggestion ? (next.suggestion.accepted ? 'accepted' : 'suggested') : 'removed',
+        url: next.url,
+        origin: next.origin,
+        state: next.accepted ? 'accepted' : 'suggested',
       });
-      autosave.schedule();
+    } else if (photoSuggestion) {
+      // Remember the removal so a retry does not suggest the same photo again.
+      setPhotoSuggestion({ ...photoSuggestion, state: 'removed' });
     }
+    autosave.schedule();
   };
-
-  // --- Photo suggested by an imported page (read through the Edge Function) -----------------
-  const loadSuggestedPhoto = async (suggestion: DraftPhoto) => {
-    try {
-      const blob = await fetchRemoteImage(suggestion.url);
-      const resized = await preparePhoto(new File([blob], 'photo', { type: blob.type }));
-      showPhoto({
-        blob: resized,
-        url: URL.createObjectURL(resized),
-        suggestion: {
-          sourceUrl: suggestion.url,
-          origin: suggestion.origin,
-          accepted: suggestion.state === 'accepted',
-        },
-      });
-      setPhotoNotice(null);
-    } catch {
-      // The recipe can be saved without it; the link and everything else are kept.
-      setPhotoNotice(t('drafts.photo.gone'));
-    }
-  };
-  const loadPhotoRef = useRef(loadSuggestedPhoto);
   const initialPhoto = useRef(saved?.stored?.photo ?? null);
   useEffect(() => {
-    // Only once, when the saved draft opens.
-    const suggestion = initialPhoto.current;
+    // Only once, when the saved draft opens: the photo is shown again from its address.
+    const stored = initialPhoto.current;
     initialPhoto.current = null;
-    if (suggestion && suggestion.state !== 'removed') void loadPhotoRef.current(suggestion);
+    if (stored && stored.state !== 'removed') setPhoto(linkPhoto(stored));
   }, []);
   useEffect(
     () => () => {
@@ -567,7 +558,9 @@ function RecipeForm({
       } else {
         applyImport(result.draft);
         setImportError(result.partial ? 'partial' : null);
-        const own = photo && !photo.suggestion;
+        // The person's own photo (file or pasted link) is never replaced by a suggestion, and a
+        // suggestion they removed is not offered again.
+        const own = photo && (photo.kind === 'file' || photo.origin === 'link');
         const rejected =
           photoSuggestion?.state === 'removed' && photoSuggestion.url === result.photo?.url;
         if (result.photo && !own && !rejected) {
@@ -575,7 +568,7 @@ function RecipeForm({
             photoSuggestion?.url === result.photo.url && photoSuggestion.state === 'accepted';
           const next: DraftPhoto = { ...result.photo, state: accepted ? 'accepted' : 'suggested' };
           setPhotoSuggestion(next);
-          void loadSuggestedPhoto(next);
+          showPhoto(linkPhoto(next));
         }
       }
     } catch (e) {
@@ -694,16 +687,19 @@ function RecipeForm({
     }
     finished.current = true;
     if (draft) clearDraft(draft.userId, draft.householdId);
-    // A suggested photo is only kept if the person accepted it.
-    if (!recipe && photo && (!photo.suggestion || photo.suggestion.accepted)) {
-      // The recipe exists now, so the photo gets its final private path. If the upload fails the
-      // recipe stays saved without a photo (no orphan file) and the person can add it later.
+    // The recipe exists now. A file gets its final private path; an external photo (only if the
+    // person accepted it) becomes the cover by its address, with nothing uploaded. If this fails
+    // the recipe stays saved without a photo and the person can add it later.
+    if (!recipe && photo && (photo.kind === 'file' || photo.accepted)) {
       try {
-        await upload.mutateAsync({
-          recipe: { id, household_id: input.household_id, photo_path: null },
-          file: photo.blob,
-          sourceUrl: photo.suggestion?.sourceUrl ?? null,
-        });
+        if (photo.kind === 'file') {
+          await upload.mutateAsync({
+            recipe: { id, household_id: input.household_id, photo_path: null },
+            file: photo.blob,
+          });
+        } else {
+          await setPhotoUrl.mutateAsync({ recipe: { id, photo_path: null }, url: photo.url });
+        }
       } catch (e) {
         toast.show(t('form.photoUploadFailed', { error: errorMessage(e) }), 'error');
       }
@@ -797,7 +793,7 @@ function RecipeForm({
           {recipe ? (
             <PhotoField recipe={recipe} />
           ) : (
-            <PendingPhotoField value={photo} onChange={changePhoto} notice={photoNotice} />
+            <PendingPhotoField value={photo} onChange={changePhoto} />
           )}
         </Card>
 

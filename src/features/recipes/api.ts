@@ -204,14 +204,10 @@ export async function upsertUserState(
   unwrap({ data: null, error });
 }
 
-/**
- * Uploads a (pre-resized) photo and stores its path on the recipe. Returns the new path.
- * `sourceUrl`: where a suggested photo came from (imported page); null for the person's own.
- */
+/** Uploads a (pre-resized) photo, makes it the cover (replacing any external one). */
 export async function uploadPhoto(
   recipe: Pick<Recipe, 'id' | 'household_id' | 'photo_path'>,
   file: Blob,
-  sourceUrl: string | null = null,
 ) {
   const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const path = `${recipe.household_id}/${recipe.id}/${crypto.randomUUID()}.${extension}`;
@@ -222,7 +218,7 @@ export async function uploadPhoto(
   );
   const linked = await supabase
     .from('recipes')
-    .update({ photo_path: path, photo_source_url: sourceUrl })
+    .update({ photo_path: path, photo_url: null })
     .eq('id', recipe.id);
   if (linked.error) {
     // Never leave an uploaded file that no recipe points to.
@@ -233,11 +229,22 @@ export async function uploadPhoto(
   return path;
 }
 
+/**
+ * Makes an external HTTPS image the cover, shown straight from its address: nothing is copied to
+ * Storage. A previous uploaded photo is deleted.
+ */
+export async function setPhotoUrl(recipe: Pick<Recipe, 'id' | 'photo_path'>, url: string) {
+  unwrap(
+    await supabase.from('recipes').update({ photo_url: url, photo_path: null }).eq('id', recipe.id),
+  );
+  if (recipe.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([recipe.photo_path]);
+}
+
 export async function removePhoto(recipe: Pick<Recipe, 'id' | 'photo_path'>) {
   unwrap(
     await supabase
       .from('recipes')
-      .update({ photo_path: null, photo_source_url: null })
+      .update({ photo_path: null, photo_url: null })
       .eq('id', recipe.id),
   );
   if (recipe.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([recipe.photo_path]);
@@ -354,11 +361,23 @@ export async function fetchRecipePage(url: string): Promise<PageData> {
   };
 }
 
-/** The bytes of a suggested photo, read through the same function (the CSP blocks other sites). */
-export async function fetchRemoteImage(url: string): Promise<Blob> {
-  const response = await callImport({ url, kind: 'image' });
-  if (!(response.headers.get('content-type') ?? '').startsWith('image/')) {
-    throw new WebImportError('not_image');
+export type ImageLinkProblem = 'blocked' | 'notImage' | 'unreachable';
+
+/**
+ * Why an image link did not load in the browser, asked to the import function (which can read it
+ * from the server side): an image it can read → its server refuses to be shown on other sites;
+ * a page → not an image; anything else → unreachable.
+ */
+export async function diagnoseImageLink(url: string): Promise<ImageLinkProblem> {
+  try {
+    const response = await callImport({ url, kind: 'image' });
+    if ((response.headers.get('content-type') ?? '').startsWith('image/')) {
+      await response.body?.cancel();
+      return 'blocked';
+    }
+    const result = (await response.json().catch(() => ({}))) as { error?: string };
+    return result.error === 'not_image' || result.error === 'not_html' ? 'notImage' : 'unreachable';
+  } catch {
+    return 'unreachable';
   }
-  return response.blob();
 }

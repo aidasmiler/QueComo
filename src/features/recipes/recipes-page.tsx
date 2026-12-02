@@ -784,7 +784,12 @@ function RecipeCard({
   const body = (
     <>
       <div className="relative">
-        <RecipePhoto path={recipe.photo_path} alt="" className="aspect-[4/3] w-full" />
+        <RecipePhoto
+          path={recipe.photo_path}
+          url={recipe.photo_url}
+          alt=""
+          className="aspect-[4/3] w-full"
+        />
         {state?.favorite && (
           <span className="bg-surface/90 text-accent-strong absolute top-3 right-3 grid size-9 place-items-center rounded-full">
             <Heart aria-label={t('list.favorites')} className="size-5 fill-current" />
