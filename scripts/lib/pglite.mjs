@@ -9,7 +9,7 @@ import { join } from 'node:path';
 // Minimal stand-ins for the Supabase auth/storage schemas and pgcrypto so migrations can run in
 // PGlite (Postgres in WASM). Not a replacement for tests against the real test project.
 const stub = `
-create role anon nologin; create role authenticated nologin; create role service_role nologin;
+create role anon nologin; create role authenticated nologin; create role service_role nologin; create role supabase_auth_admin nologin;
 create schema auth; create schema storage; create schema extensions;
 create function extensions.gen_random_bytes(n int) returns bytea language sql volatile as $$ select substring(decode(replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''),'hex') from 1 for n) $$;
 create function extensions.digest(t text, alg text) returns bytea language sql immutable as $$ select sha256(convert_to(t,'UTF8')) $$;
