@@ -181,6 +181,10 @@ export function useImportDraft(draftId: string) {
     // The form owns the content once open: refetching would reset what the person is typing.
     staleTime: Infinity,
     refetchOnWindowFocus: false,
+    // …but the form autosaves without updating this copy, so it must not outlive the page:
+    // reopening the draft («Seguir más tarde» → «Por revisar») always reads the saved row again.
+    gcTime: 0,
+    refetchOnMount: 'always',
   });
 }
 
