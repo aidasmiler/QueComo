@@ -40,6 +40,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Corregido
 
+- Al volver a abrir un borrador desde «Por revisar» tras «Seguir más tarde» se mostraba la copia de cuando se abrió por primera vez (vacía o sin los últimos cambios) hasta recargar la página. Ahora siempre se lee de nuevo el borrador guardado.
 - Enlace de la fuente: se valida de verdad (dominio con extensión, solo http/https, sin espacios) y se aceptan formas habituales como «www.ejemplo.com/receta», que se guardan como https://…
 - Borrador de receta: se guarda también al recargar, cerrar la pestaña o pasar la app a segundo plano, así no se pierden las últimas teclas escritas.
 - Subida de fotos: si no se puede enlazar la foto a la receta, se borra el archivo subido para no dejar archivos huérfanos en Storage.
