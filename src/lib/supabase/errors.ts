@@ -24,6 +24,7 @@ const SERVER_CODES = [
   'QC_RECIPE_SUGGESTIONS',
   'QC_IMPORT_DRAFT_LIMIT',
   'QC_IMPORT_DRAFT_GONE',
+  'QC_SIGNUP_INVITATION_REQUIRED',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_CODES)[number];
 

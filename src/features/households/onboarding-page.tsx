@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { useCurrentUser } from '@/features/auth/auth-context';
 import { parseInvitationInput } from '@/features/auth/pending-invitation';
 import { useProfile } from '@/features/profile/hooks';
 import { errorMessage } from '@/lib/supabase/errors';
@@ -25,7 +26,15 @@ export function OnboardingPage() {
   const profile = useProfile();
   const { households, setActiveId } = useActiveHousehold();
   const createHousehold = useCreateHousehold();
-  const [joinValue, setJoinValue] = useState('');
+  const user = useCurrentUser();
+  // Set at sign-up when the person came from an invitation link (see SignUpPage). Lets them join
+  // even if they confirmed their email in another browser, where the remembered link is missing.
+  const signUpInvitation: unknown = user.user_metadata.invitation_token;
+  const invitedToken =
+    typeof signUpInvitation === 'string' ? parseInvitationInput(signUpInvitation) : null;
+  const [joinValue, setJoinValue] = useState(
+    invitedToken ? `${window.location.origin}/invite/${invitedToken}` : '',
+  );
   const [joinError, setJoinError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof householdSchema>>({
     resolver: zodResolver(householdSchema),
@@ -94,6 +103,7 @@ export function OnboardingPage() {
               </span>
               <h2 className="text-2xl">{t('onboarding.joinTitle')}</h2>
             </div>
+            {invitedToken && <Alert>{t('onboarding.invitedNotice')}</Alert>}
             <Field
               label={t('onboarding.joinLabel')}
               hint={t('onboarding.joinHint')}

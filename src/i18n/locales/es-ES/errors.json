@@ -31,5 +31,6 @@
   "QC_RECIPE_EQUIPMENT": "Indica al menos un utensilio en cada método de preparación (máximo 5 métodos y 20 utensilios por método).",
   "QC_RECIPE_SUGGESTIONS": "No se han podido guardar las sugerencias descartadas de la receta.",
   "QC_IMPORT_DRAFT_LIMIT": "Has llegado al máximo de 100 borradores por revisar en este hogar. Revisa o descarta alguno para guardar más.",
-  "QC_IMPORT_DRAFT_GONE": "Este borrador ya no existe: puede que ya se haya guardado como receta o se haya descartado en otro dispositivo."
+  "QC_IMPORT_DRAFT_GONE": "Este borrador ya no existe: puede que ya se haya guardado como receta o se haya descartado en otro dispositivo.",
+  "QC_SIGNUP_INVITATION_REQUIRED": "QuéComo está en beta privada y solo pueden crear cuenta las personas invitadas. Pide a alguien de tu hogar un enlace de invitación y ábrelo antes de crear la cuenta."
 }

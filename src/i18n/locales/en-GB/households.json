@@ -11,7 +11,8 @@
     "joinHint": "Paste the invitation link you were sent.",
     "joinLabel": "Invitation link",
     "join": "View invitation",
-    "joinInvalid": "That link doesn't look like a QuéComo invitation."
+    "joinInvalid": "That link doesn't look like a QuéComo invitation.",
+    "invitedNotice": "You signed up with an invitation: we've filled in the link. Tap “View invitation” to join that household."
   },
   "list": {
     "title": "My households",

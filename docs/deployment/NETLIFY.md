@@ -21,7 +21,8 @@ El proyecto se creó con _Visitor access → Netlify team login_ para todos los 
 
 ## Publicación y rollback
 
-- Producción se publica solo al fusionar en `main` (tras CI verde y aprobación de la Product Owner).
+- Cada PR se valida en su Deploy Preview (contra Supabase de pruebas). Aída la valida antes de fusionar.
+- Fusionar en `main` **no publica** producción: con _Deploys → Stop auto publishing_ activado, Netlify construye el deploy y espera. Aída publica a mano las versiones de la beta que decida (_Deploys_ → deploy → _Publish deploy_). Ver `PRODUCTION_SETUP.md`.
 - Rollback de frontend: Deploys → elegir un deploy anterior → _Publish deploy_. **No revierte migraciones de base de datos**: las migraciones deben ser compatibles hacia atrás.
 
 ## Costes y límites

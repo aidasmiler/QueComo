@@ -11,7 +11,7 @@ Qué problema resuelve y qué requisitos de `docs/PRODUCT_SPEC.md` implementa (c
 
 ## Preview
 
-Enlace real del Deploy Preview de Netlify (lo añade el bot de Netlify en la PR; cópialo aquí cuando exista).
+Enlace real del Deploy Preview de Netlify (lo añade el bot de Netlify en la PR; cópialo aquí cuando exista). Si la PR está apilada sobre otra rama y no tiene preview, indícalo.
 
 ## Evidencia visual
 
@@ -53,6 +53,11 @@ Documentación técnica y de usuario actualizada:
 ## Problemas conocidos
 
 Limitaciones, decisiones pendientes y funcionalidades no verificadas.
+
+## Validación
+
+- [ ] Validada por Aída en el Deploy Preview (nadie fusiona sin esta casilla).
+- [ ] Al cerrar: Notion, `docs/STATUS.md` (criterios de B1), CHANGELOG, ayuda y guías actualizados.
 
 ## Criterios de aceptación
 

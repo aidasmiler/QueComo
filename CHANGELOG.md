@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Añadido
 
+- Beta privada solo por invitación (ADR 0015): cualquiera puede abrir la URL, pero solo se crea cuenta con un enlace de invitación pendiente o un correo de la lista de acceso (hook _Before User Created_ de Supabase, migración `20261203090000_invite_only_signup.sql`; hay que activarlo en el panel de cada proyecto). «Crear cuenta» explica la beta privada; si se confirma el correo en otro navegador, la bienvenida ofrece unirse al hogar de la invitación. Los enlaces de confirmación y recuperación con `token_hash` funcionan en cualquier navegador.
+
 - «Guardar para revisar después» (ADR 0011): al pegar o dictar una receta, o con «Pegar enlace», se puede guardar como borrador aunque falten datos, sin esperar a ninguna extracción. Los borradores aparecen en Recetas › «Por revisar» con su estado (pendiente de importar, lista para revisar, necesita tu ayuda), se guardan solos mientras se revisan, conservan el enlace, el texto original y los cambios, y se pueden retomar otro día o en otro dispositivo, o descartar. Volver a pegar el texto no pisa lo corregido ni duplica ingredientes o pasos. Solo al pulsar «Guardar receta» se convierte en receta (una sola, en la misma operación que borra el borrador). Requiere la migración `20261202120000_recipe_import_drafts.sql`.
 - Recetas narradas de un tirón (dictado sin pausas ni puntuación, como lo devuelve el iPhone): se reconocen el título presentado («a esta receta la llamo…»), las raciones, los pasos en orden con su tiempo y los ingredientes con cantidad; «un bote… que son unos 400 g» cuenta como un solo ingrediente; las cantidades poco claras se marcan y, si el título no es seguro, queda pendiente en vez de copiar el párrafo. También cuando el teléfono pone cada frase en mayúscula sin puntos y con «los salteo», y los ingredientes salen en el orden dictado.
 - Crear recetas pegando el texto completo o dictándolas (§107): «Pegar receta completa» y «Dictar receta» rellenan el formulario simplificado con título, descripción, raciones, ingredientes, pasos (con temporizador cuando el paso dice un tiempo), tiempos explícitos, dificultad, conservación, fuente y autoría. Entiende lenguaje hablado («media cebolla», «dos cucharadas y media», «un par de dientes de ajo», «para cuatro personas», «durante diez minutos») en español e inglés, sin IA ni servicios de pago. No pisa lo ya escrito, marca lo dudoso, muestra el texto original y permite deshacer; nada se guarda sin «Guardar receta». El dictado usa el reconocimiento del navegador (no se graba audio) con alternativa del micrófono del teclado.
@@ -34,6 +36,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 - Hogares: crear, renombrar, invitar mediante enlace de un solo uso (7 días), aceptar, revocar, quitar miembros, transferir propiedad, abandonar y eliminar; hogar activo por dispositivo.
 - Perfil: nombre visible, idioma persistente por usuario, preferencias alimentarias personales, guía de instalación, privacidad y ayuda integrada.
 - Base de datos: perfiles, hogares, miembros, invitaciones (token con hash) y preferencias con RLS y RPC transaccionales.
+
+### Documentación
+
+- Plan revisado (02/12/2026): orden de entregas con despensa y «Qué cocino hoy», lector de códigos con datos nutricionales (Open Food Facts) y beta privada por etapas, con criterios de aceptación y estado real por bloque (`docs/ROADMAP.md`, §110–§112 de `docs/PRODUCT_SPEC.md`, `docs/STATUS.md`). Los IDs de roadmap quedan separados de los números de PR.
+- Preparación del piloto B1: guía de producción (`docs/deployment/PRODUCTION_SETUP.md`: Supabase de producción, SMTP gratuito, URLs de retorno, Netlify con publicación manual), guion de validación desde el móvil (`docs/deployment/PILOT_VALIDATION.md`), propuesta de registro solo por invitación (ADR 0015) y flujo de validación de cada PR en su Deploy Preview.
 
 ### Corregido
 
