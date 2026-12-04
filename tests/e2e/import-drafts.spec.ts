@@ -38,7 +38,8 @@ test.describe('save to review later (real backend)', () => {
     // The edit survives a reload; retrying keeps it and does not duplicate ingredients.
     await page.reload();
     await expect(page.getByLabel('Título')).toHaveValue('Lentejas de casa');
-    await page.getByRole('button', { name: 'Entendido' }).click();
+    // Reopened: the «Formulario rellenado…» notice belongs to the moment of importing.
+    await expect(page.getByRole('button', { name: 'Entendido' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Pegar receta completa' }).click();
     await page
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })

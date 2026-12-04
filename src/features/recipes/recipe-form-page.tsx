@@ -280,7 +280,9 @@ function RecipeForm({
   const [imported, setImported] = useState<ImportedState | null>(
     () => saved?.stored?.lastImport ?? null,
   );
-  const [showReview, setShowReview] = useState(() => Boolean(saved?.stored?.lastImport));
+  // The «Formulario rellenado…» notice belongs to the moment of importing: a reopened draft
+  // starts without it (its doubtful lines keep their marks).
+  const [showReview, setShowReview] = useState(false);
   const [originalText, setOriginalText] = useState(saved?.row.original_text ?? null);
   const [importError, setImportError] = useState<ImportDraftError | null>(
     () => (saved?.row.error as ImportDraftError | null) ?? null,
@@ -740,8 +742,11 @@ function RecipeForm({
             autosave={autosave}
             importing={importing}
             attempts={attempts}
+            // Offered until the page is read once; afterwards only to retry a failed reading.
             onImport={
-              saved.row.source_url && socialProvider(saved.row.source_url) !== 'instagram'
+              saved.row.source_url &&
+              socialProvider(saved.row.source_url) !== 'instagram' &&
+              (attempts === 0 || importError)
                 ? () => void runWebImport()
                 : undefined
             }
