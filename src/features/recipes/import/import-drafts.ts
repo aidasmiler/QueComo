@@ -12,7 +12,8 @@ import type { ImportTarget } from './apply-draft';
 export type ImportDraftStatus = 'pending' | 'ready' | 'attention';
 
 /** Why the last extraction needs the person. Translated in `recipes.drafts.errors.*`. */
-export type ImportDraftError = 'unreachable' | 'notRecipe' | 'partial' | 'unavailable';
+export type ImportDraftError =
+  'unreachable' | 'notRecipe' | 'partial' | 'unavailable' | 'socialNoRecipe' | 'instagram';
 
 const text = (max: number) => z.string().max(max);
 const reviewItemSchema = z.object({
@@ -82,11 +83,11 @@ export type LastImport = z.infer<typeof lastImportSchema>;
 
 /**
  * External photo of the draft (shown from its own address, never uploaded): suggested by the
- * imported page (`recipe`/`page`) or pasted by the person (`link`), and the decision taken.
+ * imported page or social post (`recipe`/`page`/`post`) or pasted by the person (`link`), and the decision taken.
  */
 const photoSchema = z.object({
   url: z.string().max(2000),
-  origin: z.enum(['recipe', 'page', 'link']),
+  origin: z.enum(['recipe', 'page', 'post', 'link']),
   state: z.enum(['suggested', 'accepted', 'removed']),
 });
 export type DraftPhoto = z.infer<typeof photoSchema>;
