@@ -1,4 +1,13 @@
-import { CircleAlert, CircleCheck, Clock3, ExternalLink, Inbox, Trash2 } from 'lucide-react';
+import {
+  CircleAlert,
+  CircleCheck,
+  Clock3,
+  DownloadCloud,
+  ExternalLink,
+  Inbox,
+  RotateCw,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -61,8 +70,15 @@ export function ImportDraftPanel({
   error,
   originalText,
   autosave,
+  importing = false,
+  attempts = 0,
+  onImport,
   onDiscarded,
 }: {
+  importing?: boolean;
+  attempts?: number;
+  /** Reads the saved link again (web pages with Schema.org/Recipe). */
+  onImport?: () => void;
   row: ImportDraftRow;
   control: Control<RecipeFormValues>;
   method: ImportMethod;
@@ -126,7 +142,12 @@ export function ImportDraftPanel({
           </span>
         </Alert>
       )}
-      {error && <Alert tone="warning">{t(`drafts.errors.${error}`)}</Alert>}
+      {importing && (
+        <p className="text-fg-muted text-sm" role="status">
+          {t('drafts.importing')}
+        </p>
+      )}
+      {error && !importing && <Alert tone="warning">{t(`drafts.errors.${error}`)}</Alert>}
 
       {url && (
         <a
@@ -153,7 +174,17 @@ export function ImportDraftPanel({
         </Disclosure>
       )}
 
-      <div>
+      <div className="flex flex-wrap gap-2">
+        {onImport && (
+          <Button type="button" variant="secondary" loading={importing} onClick={onImport}>
+            {attempts === 0 ? (
+              <DownloadCloud aria-hidden="true" />
+            ) : (
+              <RotateCw aria-hidden="true" />
+            )}
+            {attempts === 0 ? t('drafts.import') : t('drafts.retry')}
+          </Button>
+        )}
         <Button type="button" variant="ghost" size="sm" onClick={() => setConfirm(true)}>
           <Trash2 aria-hidden="true" />
           {t('drafts.discard')}

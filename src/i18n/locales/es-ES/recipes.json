@@ -64,7 +64,8 @@
     "notFoundTitle": "No encontramos esta receta",
     "notFoundBody": "Puede que se haya eliminado o que pertenezca a otro hogar.",
     "autoTag": "Etiqueta automática",
-    "autoTagPersonalised": "Etiqueta automática calculada con vuestros tiempos reales"
+    "autoTagPersonalised": "Etiqueta automática calculada con vuestros tiempos reales",
+    "photoSource": "Foto: {{host}}"
   },
   "time": {
     "active": "Activo",
@@ -92,10 +93,10 @@
     "baseServings": "Raciones de la receta",
     "baseServingsHint": "Las cantidades que escribas son para este número de raciones.",
     "photo": "Foto",
-    "addPhoto": "Añadir foto",
-    "changePhoto": "Cambiar foto",
+    "addPhoto": "Subir foto",
+    "changePhoto": "Subir otra foto",
     "removePhoto": "Quitar foto",
-    "photoHint": "JPG, PNG o WebP. La reducimos antes de subirla.",
+    "photoHint": "Desde la cámara o la galería. La reducimos antes de subirla.",
     "photoUploaded": "Foto actualizada",
     "photoTooBig": "La imagen es demasiado grande. Prueba con otra.",
     "ingredients": "Ingredientes",
@@ -220,6 +221,21 @@
       "discard": "Descartar",
       "restored": "Borrador recuperado",
       "note": "Los borradores se guardan solo en este dispositivo, sin fotos, y se borran al guardar la receta, al descartarlos o al cerrar sesión."
+    },
+    "photoLink": {
+      "open": "Usar enlace de imagen",
+      "label": "Enlace de la imagen",
+      "help": "Pega la dirección directa de una imagen (https://…). No se sube ninguna copia: la foto se muestra desde ese enlace.",
+      "use": "Usar esta imagen",
+      "cancel": "Cancelar",
+      "linked": "Imagen de {{host}}. Se muestra desde ese enlace, sin subir una copia.",
+      "broken": "Esta foto ya no se puede cargar. Sustitúyela o quítala; la receta se guarda igual.",
+      "problem": {
+        "invalid": "Pega un enlace que empiece por https://.",
+        "notImage": "Ese enlace abre una página web, no una imagen. Abre la imagen sola (mantén pulsado sobre ella y elige «Copiar» o «Abrir en una pestaña nueva») y pega esa dirección, o usa «Subir foto».",
+        "blocked": "La web de esa imagen no deja mostrarla desde otras apps. Prueba con otro enlace o usa «Subir foto».",
+        "unreachable": "No se ha podido cargar la imagen. Comprueba el enlace o usa «Subir foto»."
+      }
     }
   },
   "catalog": {
@@ -639,7 +655,7 @@
       "attention": "Necesita tu ayuda"
     },
     "statusHelp": {
-      "pending": "Aún no hemos leído la receta de este enlace. Pega aquí el texto o el pie de foto y rellenamos el formulario.",
+      "pending": "Aún no hemos leído la receta de este enlace. Pulsa «Importar» para leer la página, o pega aquí el texto o el pie de foto.",
       "ready": "Tiene título, ingredientes y pasos. Revísala y pulsa «Guardar receta» para añadirla al recetario.",
       "attention": "Falta algo para poder guardarla como receta. Complétalo cuando quieras: lo que cambies se guarda solo."
     },
@@ -660,7 +676,8 @@
     "errors": {
       "unreachable": "No hemos podido leer la página. Conservamos el enlace: pega el texto de la receta o vuelve a intentarlo más tarde.",
       "notRecipe": "La página no trae una receta que sepamos leer. Conservamos el enlace: pega la receta completa.",
-      "partial": "La página solo traía parte de la receta: hemos rellenado lo que había y el resto queda pendiente."
+      "partial": "La página solo traía parte de la receta: hemos rellenado lo que había y el resto queda pendiente.",
+      "unavailable": "La lectura de webs aún no está activada en este entorno. Conservamos el enlace: pega el texto de la receta."
     },
     "openLink": "Abrir el enlace original ({{host}})",
     "discard": "Descartar borrador",
@@ -680,6 +697,22 @@
     "listHint": "Recetas guardadas para revisar más tarde. No aparecen en el recetario, el menú ni la compra hasta que las guardes.",
     "listError": "No se han podido cargar los borradores: {{error}}",
     "untitled": "Sin título",
-    "updated": "Actualizado el {{date}}"
+    "updated": "Actualizado el {{date}}",
+    "import": "Importar",
+    "retry": "Reintentar",
+    "importing": "Leyendo la página…",
+    "saveAndImport": "Guardar e importar",
+    "photo": {
+      "accept": "Usar foto de la web",
+      "suggested": "Foto sugerida {{origin}} ({{host}}). Úsala, cámbiala o quítala.",
+      "accepted": "Foto {{origin}} ({{host}}). Se mostrará desde ese enlace, sin subir una copia.",
+      "origin": {
+        "recipe": "de la receta",
+        "page": "de la página",
+        "post": "de la publicación"
+      },
+      "gone": "La foto sugerida ya no está disponible. Puedes guardar la receta sin foto o elegir otra.",
+      "acceptPost": "Usar miniatura de la publicación"
+    }
   }
 }

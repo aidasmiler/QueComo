@@ -93,6 +93,16 @@ export function useUploadPhoto() {
   });
 }
 
+/** External cover: the image is shown from its own address, nothing is uploaded. */
+export function useSetPhotoUrl() {
+  const invalidate = useInvalidateRecipes();
+  return useMutation({
+    mutationFn: ({ recipe, url }: { recipe: Pick<api.Recipe, 'id' | 'photo_path'>; url: string }) =>
+      api.setPhotoUrl(recipe, url),
+    onSuccess: (_, { recipe }) => invalidate(recipe.id),
+  });
+}
+
 export function useRemovePhoto() {
   const invalidate = useInvalidateRecipes();
   return useMutation({
@@ -171,6 +181,10 @@ export function useImportDraft(draftId: string) {
     // The form owns the content once open: refetching would reset what the person is typing.
     staleTime: Infinity,
     refetchOnWindowFocus: false,
+    // …but the form autosaves without updating this copy, so it must not outlive the page:
+    // reopening the draft («Seguir más tarde» → «Por revisar») always reads the saved row again.
+    gcTime: 0,
+    refetchOnMount: 'always',
   });
 }
 

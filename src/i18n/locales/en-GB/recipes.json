@@ -64,7 +64,8 @@
     "notFoundTitle": "We can't find this recipe",
     "notFoundBody": "It may have been deleted or belong to another household.",
     "autoTag": "Automatic tag",
-    "autoTagPersonalised": "Automatic tag based on your real times"
+    "autoTagPersonalised": "Automatic tag based on your real times",
+    "photoSource": "Photo: {{host}}"
   },
   "time": {
     "active": "Active",
@@ -92,10 +93,10 @@
     "baseServings": "Recipe servings",
     "baseServingsHint": "The quantities you write are for this number of servings.",
     "photo": "Photo",
-    "addPhoto": "Add photo",
-    "changePhoto": "Change photo",
+    "addPhoto": "Upload photo",
+    "changePhoto": "Upload another photo",
     "removePhoto": "Remove photo",
-    "photoHint": "JPG, PNG or WebP. We shrink it before uploading.",
+    "photoHint": "From your camera or gallery. We shrink it before uploading.",
     "photoUploaded": "Photo updated",
     "photoTooBig": "The image is too large. Try another one.",
     "ingredients": "Ingredients",
@@ -220,6 +221,21 @@
       "discard": "Discard",
       "restored": "Draft recovered",
       "note": "Drafts are kept only on this device, without photos, and are deleted when you save the recipe, discard them or sign out."
+    },
+    "photoLink": {
+      "open": "Use image link",
+      "label": "Image link",
+      "help": "Paste the direct address of an image (https://…). No copy is uploaded: the photo is shown from that link.",
+      "use": "Use this image",
+      "cancel": "Cancel",
+      "linked": "Image from {{host}}. Shown from that link, no copy uploaded.",
+      "broken": "This photo no longer loads. Replace or remove it; the recipe still saves.",
+      "problem": {
+        "invalid": "Paste a link that starts with https://.",
+        "notImage": "That link opens a web page, not an image. Open the image on its own (long-press it and choose “Copy” or “Open in new tab”) and paste that address, or use “Upload photo”.",
+        "blocked": "The site hosting that image does not allow showing it in other apps. Try another link or use “Upload photo”.",
+        "unreachable": "The image could not be loaded. Check the link or use “Upload photo”."
+      }
     }
   },
   "catalog": {
@@ -639,7 +655,7 @@
       "attention": "Needs your help"
     },
     "statusHelp": {
-      "pending": "We haven't read the recipe from this link yet. Paste the text or caption here and we'll fill in the form.",
+      "pending": "We haven't read the recipe from this link yet. Tap “Import” to read the page, or paste the text or caption here.",
       "ready": "It has a title, ingredients and steps. Review it and tap “Save recipe” to add it to your recipe book.",
       "attention": "Something is missing before it can be saved as a recipe. Complete it whenever you like: your changes are saved automatically."
     },
@@ -660,7 +676,8 @@
     "errors": {
       "unreachable": "We couldn't read the page. The link is kept: paste the recipe text or try again later.",
       "notRecipe": "The page doesn't contain a recipe we can read. The link is kept: paste the full recipe.",
-      "partial": "The page only had part of the recipe: we filled in what was there and the rest is still to do."
+      "partial": "The page only had part of the recipe: we filled in what was there and the rest is still to do.",
+      "unavailable": "Reading web pages is not enabled in this environment yet. The link is kept: paste the recipe text."
     },
     "openLink": "Open the original link ({{host}})",
     "discard": "Discard draft",
@@ -680,6 +697,22 @@
     "listHint": "Recipes saved to review later. They don't appear in the recipe book, the menu or the shopping list until you save them.",
     "listError": "Drafts could not be loaded: {{error}}",
     "untitled": "Untitled",
-    "updated": "Updated {{date}}"
+    "updated": "Updated {{date}}",
+    "import": "Import",
+    "retry": "Try again",
+    "importing": "Reading the page…",
+    "saveAndImport": "Save and import",
+    "photo": {
+      "accept": "Use photo from the web",
+      "suggested": "Suggested photo {{origin}} ({{host}}). Use it, change it or remove it.",
+      "accepted": "Photo {{origin}} ({{host}}). It will be shown from that link, no copy uploaded.",
+      "origin": {
+        "recipe": "from the recipe",
+        "page": "from the page",
+        "post": "from the post"
+      },
+      "gone": "The suggested photo is no longer available. You can save the recipe without a photo or pick another one.",
+      "acceptPost": "Use the post thumbnail"
+    }
   }
 }
