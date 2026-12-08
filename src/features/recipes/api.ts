@@ -1,5 +1,5 @@
 import type { PageData } from '@/domain/recipes/import/schema-org';
-import type { OEmbedData } from '@/domain/recipes/import/social';
+import { socialProvider, type OEmbedData } from '@/domain/recipes/import/social';
 import { env } from '@/lib/env';
 import { supabase } from '@/lib/supabase/client';
 import { AppError, unwrap } from '@/lib/supabase/errors';
@@ -383,8 +383,42 @@ export async function diagnoseImageLink(url: string): Promise<ImageLinkProblem> 
   }
 }
 
+const text = (value: unknown, max: number) =>
+  typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null;
+
+/**
+ * TikTok answers its public oEmbed with an empty caption to servers (e.g. Supabase) but usually
+ * not to a person's own browser, so ask it from here first. If the browser cannot (CORS, offline,
+ * blocked) or gets no caption either, fall back to the Edge Function.
+ */
+async function tiktokOEmbedFromBrowser(url: string): Promise<OEmbedData | null> {
+  try {
+    const response = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as Record<string, unknown>;
+    const title = text(data.title, 5000);
+    if (!title) return null;
+    return {
+      title,
+      authorName: text(data.author_name, 120),
+      thumbnailUrl: text(data.thumbnail_url, 2000),
+      provider: text(data.provider_name, 60) ?? 'TikTok',
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Caption, author and thumbnail of a TikTok or YouTube post (official oEmbed, no key). */
 export async function fetchOEmbed(url: string): Promise<OEmbedData> {
+  if (socialProvider(url) === 'tiktok') {
+    const fromBrowser = await tiktokOEmbedFromBrowser(url);
+    if (fromBrowser) return fromBrowser;
+  }
   const result = (await (await callImport({ url, kind: 'oembed' })).json()) as {
     oembed?: OEmbedData;
     error?: string;
