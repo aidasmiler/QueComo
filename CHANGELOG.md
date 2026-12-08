@@ -40,7 +40,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ### Corregido
 
-- TikTok: el texto de la publicación se pide primero desde el propio navegador (TikTok se lo niega a los servidores) y, si no se puede, desde la función como antes. Pendiente de confirmar con un enlace real en el preview.
 - TikTok a menudo no entrega el texto de una publicación a servidores: en ese caso ya no se dice que «el post no incluye la receta», sino que no hemos podido leer su texto y que se puede copiar la descripción y pegarla con «Pegar receta completa».
 - Al volver a abrir un borrador que ya se había importado ya no se ofrece «Reintentar» ni el aviso «Formulario rellenado…», que daban a entender que había que importarlo otra vez. «Reintentar» solo aparece si la lectura de la página falló.
 - Al volver a abrir un borrador desde «Por revisar» tras «Seguir más tarde» se mostraba la copia de cuando se abrió por primera vez (vacía o sin los últimos cambios) hasta recargar la página. Ahora siempre se lee de nuevo el borrador guardado.
