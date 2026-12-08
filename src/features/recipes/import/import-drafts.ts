@@ -13,7 +13,13 @@ export type ImportDraftStatus = 'pending' | 'ready' | 'attention';
 
 /** Why the last extraction needs the person. Translated in `recipes.drafts.errors.*`. */
 export type ImportDraftError =
-  'unreachable' | 'notRecipe' | 'partial' | 'unavailable' | 'socialNoRecipe' | 'instagram';
+  | 'unreachable'
+  | 'notRecipe'
+  | 'partial'
+  | 'unavailable'
+  | 'socialNoRecipe'
+  | 'socialNoText'
+  | 'instagram';
 
 const text = (max: number) => z.string().max(max);
 const reviewItemSchema = z.object({

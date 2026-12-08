@@ -562,7 +562,15 @@ function RecipeForm({
         ? draftFromOEmbed(await fetchOEmbed(url), url)
         : draftFromPage(await fetchRecipePage(url), url);
       if (!result.found) {
-        setImportError(social ? 'socialNoRecipe' : 'notRecipe');
+        // An empty caption means the network gave us no text at all (TikTok often refuses servers),
+        // not that the post has no recipe: say so, so the person pastes the description.
+        setImportError(
+          social
+            ? result.draft.source.originalText
+              ? 'socialNoRecipe'
+              : 'socialNoText'
+            : 'notRecipe',
+        );
         if (social && result.draft.source.originalText && !originalText) {
           setOriginalText(result.draft.source.originalText);
         }
