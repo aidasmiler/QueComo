@@ -17,4 +17,5 @@ Formato breve: contexto, decisión, consecuencias. Solo decisiones relevantes. L
 | [0010](0010-text-and-voice-recipe-import.md) | Texto completo y dictado sobre un borrador de receta común | Propuesta |
 | [0011](0011-recipe-import-drafts.md) | Borradores de importación guardados para revisar después | Propuesta |
 | [0012](0012-web-recipe-import.md) | Importar recetas desde una web (Schema.org/Recipe) y sugerir su foto | Propuesta |
+| [0013](0013-social-recipe-links.md) | Enlaces de redes sociales: TikTok y YouTube por oEmbed, Instagram a mano | Propuesta |
 | [0014](0014-external-recipe-photos.md) | Portadas de receta desde una URL externa, sin copia en Storage | Propuesta |

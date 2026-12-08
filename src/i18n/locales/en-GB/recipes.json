@@ -677,7 +677,10 @@
       "unreachable": "We couldn't read the page. The link is kept: paste the recipe text or try again later.",
       "notRecipe": "The page doesn't contain a recipe we can read. The link is kept: paste the full recipe.",
       "partial": "The page only had part of the recipe: we filled in what was there and the rest is still to do.",
-      "unavailable": "Reading web pages is not enabled in this environment yet. The link is kept: paste the recipe text."
+      "unavailable": "Reading web pages is not enabled in this environment yet. The link is kept: paste the recipe text.",
+      "socialNoRecipe": "The text the social network gives us doesn't include the recipe (YouTube only gives us the title; elsewhere it may only be explained in the video). The link is kept: copy the description and paste it with «Paste full recipe», or complete it by hand.",
+      "socialNoText": "We couldn't read this post's text: the social network didn't give it to us. The link is kept: open the post, copy its description and paste it with «Paste full recipe».",
+      "instagram": "Instagram doesn't let apps read the caption without an official business app. Copy the post's caption and paste it with “Paste full recipe”; the link is kept."
     },
     "openLink": "Open the original link ({{host}})",
     "discard": "Discard draft",
@@ -713,6 +716,7 @@
       },
       "gone": "The suggested photo is no longer available. You can save the recipe without a photo or pick another one.",
       "acceptPost": "Use the post thumbnail"
-    }
+    },
+    "instagram": "Instagram doesn't let apps read the caption without an official business app. Copy the post's caption and paste it with “Paste full recipe”; the link is kept."
   }
 }

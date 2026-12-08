@@ -34,7 +34,9 @@ import { useCurrentUser } from '@/features/auth/auth-context';
 import { useActiveHousehold } from '@/features/households/active-household';
 import { errorMessage, toAppError } from '@/lib/supabase/errors';
 import { draftFromPage } from '@/domain/recipes/import/schema-org';
+import { AUTOMATIC_SOCIAL, draftFromOEmbed, socialProvider } from '@/domain/recipes/import/social';
 import {
+  fetchOEmbed,
   fetchRecipePage,
   WebImportError,
   type ImportDraftRow,
@@ -397,7 +399,7 @@ function RecipeForm({
    */
   const changePhoto = (next: PendingPhoto | null) => {
     showPhoto(next);
-    if (next?.kind === 'link' && next.origin !== 'post') {
+    if (next?.kind === 'link') {
       setPhotoSuggestion({
         url: next.url,
         origin: next.origin,
@@ -549,17 +551,34 @@ function RecipeForm({
   // --- "Importar" / "Reintentar" a saved link (P1: Schema.org/Recipe) ---------------------------
   const runWebImport = async () => {
     const url = saved?.row.source_url;
-    if (!url || importing) return;
+    // Instagram: no stable official way to read the caption without a Meta app (paste it).
+    if (!url || importing || socialProvider(url) === 'instagram') return;
     setImporting(true);
     setAttempts((n) => n + 1);
     try {
-      const page = await fetchRecipePage(url);
-      const result = draftFromPage(page, url);
+      const provider = socialProvider(url);
+      const social = provider !== null && AUTOMATIC_SOCIAL.includes(provider);
+      const result = social
+        ? draftFromOEmbed(await fetchOEmbed(url), url)
+        : draftFromPage(await fetchRecipePage(url), url);
       if (!result.found) {
-        setImportError('notRecipe');
+        // An empty caption means the network gave us no text at all (TikTok often refuses servers),
+        // not that the post has no recipe: say so, so the person pastes the description.
+        setImportError(
+          social
+            ? result.draft.source.originalText
+              ? 'socialNoRecipe'
+              : 'socialNoText'
+            : 'notRecipe',
+        );
+        if (social && result.draft.source.originalText && !originalText) {
+          setOriginalText(result.draft.source.originalText);
+        }
       } else {
         applyImport(result.draft);
         setImportError(result.partial ? 'partial' : null);
+      }
+      if (result.photo && (result.found || social)) {
         // The person's own photo (file or pasted link) is never replaced by a suggestion, and a
         // suggestion they removed is not offered again.
         const own = photo && (photo.kind === 'file' || photo.origin === 'link');
@@ -733,9 +752,14 @@ function RecipeForm({
             attempts={attempts}
             // Offered until the page is read once; afterwards only to retry a failed reading.
             onImport={
-              saved.row.source_url && (attempts === 0 || importError)
+              saved.row.source_url &&
+              socialProvider(saved.row.source_url) !== 'instagram' &&
+              (attempts === 0 || importError)
                 ? () => void runWebImport()
                 : undefined
+            }
+            manualOnly={
+              saved.row.source_url ? socialProvider(saved.row.source_url) === 'instagram' : false
             }
             onDiscarded={() => {
               autosave.stop();

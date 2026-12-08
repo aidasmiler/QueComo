@@ -11,7 +11,7 @@ export interface PageData {
   meta: Record<string, string>;
 }
 
-export type PhotoOrigin = 'recipe' | 'page';
+export type PhotoOrigin = 'recipe' | 'page' | 'post';
 
 export interface PhotoSuggestion {
   url: string;
