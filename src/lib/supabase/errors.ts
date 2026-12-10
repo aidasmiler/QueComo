@@ -24,6 +24,10 @@ const SERVER_CODES = [
   'QC_RECIPE_SUGGESTIONS',
   'QC_IMPORT_DRAFT_LIMIT',
   'QC_IMPORT_DRAFT_GONE',
+  'QC_MEAL_PLAN_LIMIT',
+  'QC_SHOPPING_LIST_LIMIT',
+  'QC_SHOPPING_ITEM_LIMIT',
+  'QC_SHOPPING_RANGE',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_CODES)[number];
 

@@ -51,6 +51,27 @@
         "Revisa los tiempos y el tamaño del recipiente: no aumentan en la misma proporción."
       ]
     },
+    "planner": {
+      "title": "Menú semanal",
+      "body": [
+        "En Menú planificas la semana del hogar activo, de lunes a domingo. Todos los miembros ven y cambian el mismo menú, y los cambios de los demás aparecen solos.",
+        "En el móvil eliges el día arriba y ves sus cuatro comidas: desayuno, comida, merienda y cena. En una pantalla grande ves la semana entera.",
+        "Pulsa «Añadir» en una comida y toca una receta: queda añadida con sus raciones habituales. Si escribes algo que no es una receta («Pizza fuera», «Sobras»), añádelo como nota. Puedes poner varios platos en la misma comida.",
+        "Toca un plato para cambiar sus raciones, abrir la receta, moverlo a otro día o comida, repetirlo otro día o quitarlo. Desde una receta también puedes pulsar «Añadir al menú».",
+        "Si se elimina una receta del recetario, el plato se queda en el menú como recuerdo pero ya no añade nada a la compra."
+      ]
+    },
+    "shopping": {
+      "title": "Lista de la compra",
+      "body": [
+        "En Compra está la lista compartida del hogar. Pulsa «Crear desde el menú», elige las fechas y desmarca los platos para los que no necesitas comprar: verás antes qué se va a añadir.",
+        "QuéComo suma las cantidades del mismo ingrediente cuando la unidad lo permite (200 g + 300 g de arroz = 500 g; 1 cebolla + 2 cebollas = 3 cebollas). Nunca junta cosas distintas, como tomate fresco y tomate triturado, ni convierte gramos en tazas. Los ingredientes opcionales y las notas del menú no se añaden.",
+        "Escribe arriba cualquier cosa que no esté en el menú, como «2 l de leche». La lista se ordena por secciones del súper; si una sección no es la correcta, toca el producto y cámbiala.",
+        "Toca el círculo para marcarlo como comprado: lo verá al momento el resto del hogar. Si ya lo tienes, toca el producto y elige «Lo tengo en casa». Lo comprado baja al final y puedes devolverlo a la lista.",
+        "Si cambias el menú, pulsa «Actualizar desde el menú». No se duplica nada y se conserva lo que añadiste a mano, lo que corregiste y lo que ya compraste. Si algo comprado ahora hace falta en mayor cantidad, la lista te dice cuánto falta.",
+        "Puedes tener varias listas: toca el nombre de la lista para cambiar de una a otra, renombrarla, crear una nueva o archivarla."
+      ]
+    },
     "install": {
       "title": "Instalar la app",
       "body": [

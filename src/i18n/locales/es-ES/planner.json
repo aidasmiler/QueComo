@@ -1,0 +1,69 @@
+{
+  "title": "Menú",
+  "subtitle": "Lo que vais a comer esta semana, compartido con tu hogar.",
+  "makeShopping": "Hacer la compra",
+  "today": "Hoy",
+  "loadError": "No hemos podido cargar el menú.",
+  "emptyWeek": "Esta semana aún está vacía. Toca «Añadir» en cualquier comida para planificar una receta o una nota como «Pizza fuera».",
+  "nothingPlanned": "Nada planificado",
+  "undo": "Deshacer",
+  "dishes_one": "{{count}} plato",
+  "dishes_other": "{{count}} platos",
+  "slots": {
+    "breakfast": "Desayuno",
+    "lunch": "Comida",
+    "snack": "Merienda",
+    "dinner": "Cena"
+  },
+  "week": {
+    "label": "Semana",
+    "days": "Días de la semana",
+    "previous": "Semana anterior",
+    "next": "Semana siguiente",
+    "today": "Hoy"
+  },
+  "servings": {
+    "count_one": "{{value}} ración",
+    "count_other": "{{value}} raciones",
+    "less": "Una ración menos",
+    "more": "Una ración más"
+  },
+  "picker": {
+    "day": "Día",
+    "meal": "Comida"
+  },
+  "add": {
+    "title": "Añadir a {{meal}}",
+    "short": "Añadir",
+    "to": "Añadir a {{meal}}",
+    "placeholder": "Busca una receta o escribe algo",
+    "asText": "Añadir «{{text}}» como nota",
+    "matching": "Recetas que coinciden",
+    "yourRecipes": "Tus recetas",
+    "noMatch": "Ninguna receta coincide. Puedes añadirlo como nota.",
+    "noRecipes": "Aún no tienes recetas.",
+    "createRecipe": "Crear una receta",
+    "added": "«{{title}}» añadido al menú"
+  },
+  "entry": {
+    "servings": "Raciones",
+    "saveServings": "Guardar raciones",
+    "servingsSaved": "Raciones actualizadas",
+    "openRecipe": "Ver la receta",
+    "move": "Mover a otro día o comida",
+    "copy": "Repetir otro día",
+    "moveHere": "Mover aquí",
+    "copyHere": "Repetir aquí",
+    "moved": "Movido al {{day}}",
+    "copied": "Repetido el {{day}}",
+    "remove": "Quitar del menú",
+    "removed": "«{{title}}» quitado del menú",
+    "recipeDeleted": "Esta receta se eliminó del recetario. Se mantiene aquí como recuerdo, pero ya no añade nada a la compra."
+  },
+  "addToMenu": {
+    "button": "Añadir al menú",
+    "title": "Añadir al menú",
+    "confirm": "Añadir",
+    "done": "Añadido al {{day}}, {{meal}}"
+  }
+}

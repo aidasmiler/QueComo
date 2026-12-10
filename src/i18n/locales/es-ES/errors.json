@@ -31,5 +31,9 @@
   "QC_RECIPE_EQUIPMENT": "Indica al menos un utensilio en cada método de preparación (máximo 5 métodos y 20 utensilios por método).",
   "QC_RECIPE_SUGGESTIONS": "No se han podido guardar las sugerencias descartadas de la receta.",
   "QC_IMPORT_DRAFT_LIMIT": "Has llegado al máximo de 100 borradores por revisar en este hogar. Revisa o descarta alguno para guardar más.",
-  "QC_IMPORT_DRAFT_GONE": "Este borrador ya no existe: puede que ya se haya guardado como receta o se haya descartado en otro dispositivo."
+  "QC_IMPORT_DRAFT_GONE": "Este borrador ya no existe: puede que ya se haya guardado como receta o se haya descartado en otro dispositivo.",
+  "QC_MEAL_PLAN_LIMIT": "Ese día ya tiene demasiados platos en el menú. Quita alguno antes de añadir más.",
+  "QC_SHOPPING_LIST_LIMIT": "Tienes demasiadas listas abiertas. Archiva alguna antes de crear otra.",
+  "QC_SHOPPING_ITEM_LIMIT": "La lista ha llegado al máximo de 500 productos. Elimina o archiva lo que ya no necesites.",
+  "QC_SHOPPING_RANGE": "Elige un periodo de como mucho 62 días, con la fecha final igual o posterior a la inicial."
 }

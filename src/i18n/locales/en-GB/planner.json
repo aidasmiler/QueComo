@@ -1,0 +1,69 @@
+{
+  "title": "Menu",
+  "subtitle": "What you are eating this week, shared with your household.",
+  "makeShopping": "Make the shopping list",
+  "today": "Today",
+  "loadError": "We could not load the menu.",
+  "emptyWeek": "This week is still empty. Tap “Add” on any meal to plan a recipe or a note such as “Pizza out”.",
+  "nothingPlanned": "Nothing planned",
+  "undo": "Undo",
+  "dishes_one": "{{count}} dish",
+  "dishes_other": "{{count}} dishes",
+  "slots": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner"
+  },
+  "week": {
+    "label": "Week",
+    "days": "Days of the week",
+    "previous": "Previous week",
+    "next": "Next week",
+    "today": "Today"
+  },
+  "servings": {
+    "count_one": "{{value}} serving",
+    "count_other": "{{value}} servings",
+    "less": "One serving less",
+    "more": "One serving more"
+  },
+  "picker": {
+    "day": "Day",
+    "meal": "Meal"
+  },
+  "add": {
+    "title": "Add to {{meal}}",
+    "short": "Add",
+    "to": "Add to {{meal}}",
+    "placeholder": "Search a recipe or type anything",
+    "asText": "Add “{{text}}” as a note",
+    "matching": "Matching recipes",
+    "yourRecipes": "Your recipes",
+    "noMatch": "No recipe matches. You can add it as a note.",
+    "noRecipes": "You have no recipes yet.",
+    "createRecipe": "Create a recipe",
+    "added": "“{{title}}” added to the menu"
+  },
+  "entry": {
+    "servings": "Servings",
+    "saveServings": "Save servings",
+    "servingsSaved": "Servings updated",
+    "openRecipe": "Open the recipe",
+    "move": "Move to another day or meal",
+    "copy": "Repeat on another day",
+    "moveHere": "Move here",
+    "copyHere": "Repeat here",
+    "moved": "Moved to {{day}}",
+    "copied": "Repeated on {{day}}",
+    "remove": "Remove from the menu",
+    "removed": "“{{title}}” removed from the menu",
+    "recipeDeleted": "This recipe was deleted from the recipe book. It stays here as a record, but no longer adds anything to the shopping list."
+  },
+  "addToMenu": {
+    "button": "Add to menu",
+    "title": "Add to menu",
+    "confirm": "Add",
+    "done": "Added to {{day}}, {{meal}}"
+  }
+}

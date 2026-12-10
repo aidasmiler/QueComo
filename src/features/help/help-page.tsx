@@ -14,6 +14,8 @@ const ARTICLES = [
   'equipment',
   'history',
   'classification',
+  'planner',
+  'shopping',
   'install',
   'language',
   'faq',

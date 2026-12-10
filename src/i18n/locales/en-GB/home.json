@@ -15,7 +15,13 @@
   },
   "recipesCard": {
     "title": "Your recipe book",
-    "body": "Keep your household's recipes and adjust quantities to how many are eating. The weekly menu and shopping list come in the next deliveries.",
+    "body": "Keep your household's recipes, adjust amounts to how many are eating and add them to the menu with one tap.",
     "action": "Go to recipes"
+  },
+  "todayCard": {
+    "title": "Today's menu",
+    "empty": "Nothing is planned for today yet.",
+    "plan": "See the menu",
+    "shopping": "Shopping list"
   }
 }

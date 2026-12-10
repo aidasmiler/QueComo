@@ -18,6 +18,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '@/components/shared/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { AddToMenuButton } from '@/features/planner/add-to-menu-button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -164,6 +165,7 @@ function RecipeView({ recipe }: { recipe: RecipeDetail }) {
               <Heart aria-hidden="true" className={cn(state?.favorite && 'fill-current')} />
               {state?.favorite ? t('detail.unfavorite') : t('detail.favorite')}
             </Button>
+            <AddToMenuButton recipe={recipe} servings={servings} />
             <Button variant="outline" asChild>
               <Link to={`/recipes/${recipe.id}/edit`}>
                 <Pencil aria-hidden="true" />

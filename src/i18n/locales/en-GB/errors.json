@@ -31,5 +31,9 @@
   "QC_RECIPE_EQUIPMENT": "Add at least one utensil to each preparation method (5 methods and 20 utensils per method at most).",
   "QC_RECIPE_SUGGESTIONS": "The recipe's dismissed suggestions could not be saved.",
   "QC_IMPORT_DRAFT_LIMIT": "You have reached the limit of 100 drafts to review in this household. Review or discard some to save more.",
-  "QC_IMPORT_DRAFT_GONE": "This draft no longer exists: it may have been saved as a recipe or discarded on another device."
+  "QC_IMPORT_DRAFT_GONE": "This draft no longer exists: it may have been saved as a recipe or discarded on another device.",
+  "QC_MEAL_PLAN_LIMIT": "That day already has too many dishes on the menu. Remove some before adding more.",
+  "QC_SHOPPING_LIST_LIMIT": "You have too many open lists. Archive one before creating another.",
+  "QC_SHOPPING_ITEM_LIMIT": "The list has reached the maximum of 500 items. Remove or archive what you no longer need.",
+  "QC_SHOPPING_RANGE": "Choose a period of at most 62 days, with the end date on or after the start date."
 }
