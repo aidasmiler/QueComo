@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 ### Corregido
 
 - Importar desde una web: muchas webs de recetas (p. ej. blogs de WordPress) publican los datos estructurados solo con el título, la foto y los tiempos, y ponen los ingredientes y la preparación en el texto del artículo. Ahora, cuando faltan, se leen de los apartados «Ingredientes» y «Preparación» del artículo (con sus variantes y erratas, como «Ingredienes»), junto con las notas. Una web sin datos estructurados también se importa si su artículo tiene ingredientes y pasos. Requiere desplegar de nuevo `import-recipe-url` (ya desplegada en el proyecto de pruebas).
+- Importar desde una web (caso Lékué): los pasos numerados ya no incluyen los enlaces a otras recetas que la web pone al final; la descripción ya no arrastra estilos CSS; el tiempo total suma preparación y cocción aunque una de las dos sea 0; y los ingredientes con la cantidad detrás del nombre («Hinojo 2 bulbos», «Lomos de atún 250g», «Puerro ½ ud») se leen con cantidad y se escalan.
 
 ### Añadido
 

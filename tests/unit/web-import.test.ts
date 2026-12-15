@@ -6,6 +6,7 @@ import {
   plausibleDishImage,
   type PageData,
 } from '@/domain/recipes/import/schema-org';
+import { parseIngredientLine } from '@/domain/recipes/quantity';
 import { applyImportDraft } from '@/features/recipes/import/apply-draft';
 import { toFormValues } from '@/features/recipes/recipe-form-schema';
 import {
@@ -437,5 +438,69 @@ describe('recipes shown in the article (Schema.org without ingredients or steps)
     );
     expect(result.found).toBe(false);
     expect(result.draft.title).toBeNull();
+  });
+});
+
+/**
+ * Real case (2026-12-15, lekue.com): the Recipe has everything, but the description carries the
+ * page builder's <style>, prepTime is "PT00H00M", the ingredients put the amount after the name
+ * and the instructions text ends with links to other recipes. Synthetic text, same shape.
+ */
+describe('shop-style recipe pages', () => {
+  const recipe = {
+    '@context': 'http://schema.org/',
+    '@type': 'Recipe',
+    name: 'Receta salmón',
+    description:
+      '<style>#html-body [data-pb-style=X1]{display:flex}</style><div data-pb-style="X1"><p>Salmón al vapor en 10 minutos</p></div>',
+    author: { '@type': 'Person', name: ' ' },
+    prepTime: 'PT00H00M',
+    cookTime: 'PT00H10M',
+    recipeYield: 'Serves 2',
+    recipeIngredient: [
+      'Salmón en lomos 300g ',
+      'Calabacín 1 ud ',
+      'Limón ½ ud ',
+      'Eneldo 2 ramitas ',
+      'Sal Al gusto ',
+    ],
+    recipeInstructions:
+      '1. Corta el calabacín en rodajas.  2. Cocina al microondas durante 3-4 minutos.   3. Añade el salmón y el eneldo.\r\n\r\nOtras ideas de recetas con salmón.\r\n\r\nTartar de salmón. \r\n\r\nSalmón teriyaki ',
+  };
+
+  it('keeps only the numbered steps, cleans the description and adds up the times', () => {
+    const { draft } = draftFromPage(page([recipe]), URL_);
+    expect(draft.steps.map((s) => s.body)).toEqual([
+      'Corta el calabacín en rodajas.',
+      'Cocina al microondas durante 3-4 minutos.',
+      'Añade el salmón y el eneldo.',
+    ]);
+    expect(draft.description).toBe('Salmón al vapor en 10 minutos');
+    expect(draft.totalMinutes).toBe(10);
+    expect(draft.servings).toBe(2);
+    expect(draft.source.author).toBeNull();
+  });
+
+  it('reads amounts written after the ingredient name', () => {
+    const lines = draftFromPage(page([recipe]), URL_).draft.ingredients.map((i) =>
+      parseIngredientLine(i.text),
+    );
+    expect(
+      lines.map(({ name, quantity, unit, scalable }) => [name, quantity, unit, scalable]),
+    ).toEqual([
+      ['Salmón en lomos', 300, 'g', true],
+      ['Calabacín', 1, null, true],
+      ['Limón', 0.5, null, true],
+      ['Eneldo', 2, 'ramitas', true],
+      ['Sal Al gusto', null, null, false],
+    ]);
+    expect(parseIngredientLine('Hinojo 2 bulbos')).toMatchObject({
+      name: 'bulbos de hinojo',
+      quantity: 2,
+      unit: null,
+    });
+    // Not an amount after the name: left as it is.
+    expect(parseIngredientLine('Huevos de 2 colores').quantity).toBeNull();
+    expect(parseIngredientLine('Pimienta 5 bayas y algo más').quantity).toBeNull();
   });
 });

@@ -114,6 +114,7 @@ const ENTITIES: Record<string, string> = {
 export function cleanText(value: Json | undefined, max = 4000): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
   const text = String(value)
+    .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&(#x?[0-9a-f]+|[a-z]+\d*);/gi, (whole, code: string) => {
@@ -165,12 +166,18 @@ function steps(value: Json | undefined): string[] {
     if (typeof item === 'string') {
       const text = cleanText(item);
       if (!text) return;
-      // A single text block: one step per line or numbered sentence.
-      const lines = text
-        .split(/\n+|(?:^|\s)(?=\d{1,2}[.)]\s)/)
-        .map((l) => l.replace(/^\d{1,2}[.)]\s*/, '').trim())
-        .filter(Boolean);
-      out.push(...lines);
+      // A single text block: one step per numbered sentence, or else one per line.
+      const parts = text.split(/(?:^|\s)(?=\d{1,2}[.)]\s)/).map((p) => p.trim());
+      const numbered = parts.filter((p) => /^\d{1,2}[.)]\s/.test(p));
+      const lines =
+        numbered.length >= 2
+          ? // An unnumbered intro is not a step, and neither is what follows the last step on
+            // its own lines (links to other recipes, "Otras ideas…").
+            numbered.map((p, i) =>
+              (i === numbered.length - 1 ? (p.split('\n')[0] ?? '') : p).replace(/\n/g, ' '),
+            )
+          : text.split(/\n+/);
+      out.push(...lines.map((l) => l.replace(/^\s*\d{1,2}[.)]\s*/, '').trim()).filter(Boolean));
     } else if (Array.isArray(item)) {
       for (const child of item) visit(child, depth + 1);
     } else if (isNode(item)) {
@@ -304,7 +311,8 @@ export function draftFromPage(page: PageData, requestedUrl: string): WebImport {
   const prep = isoMinutes(recipe.prepTime);
   const cook = isoMinutes(recipe.cookTime);
   const total = isoMinutes(recipe.totalTime);
-  draft.totalMinutes = total ?? (prep !== null && cook !== null ? prep + cook : null);
+  // "PT00H00M" counts as nothing: prep 0 + cook 10 is still a 10-minute recipe.
+  draft.totalMinutes = total ?? (prep !== null || cook !== null ? (prep ?? 0) + (cook ?? 0) : null);
 
   draft.ingredients = asArray(recipe.recipeIngredient ?? recipe.ingredients)
     .map((item) => cleanText(item, 300))
