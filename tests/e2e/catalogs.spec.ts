@@ -5,6 +5,7 @@ import {
   signUp,
   uniqueEmail,
   openDetails,
+  openManualForm,
 } from './helpers';
 
 // Runs against the shared TEST Supabase project only (never production). Enable with E2E_BACKEND=1.
@@ -28,7 +29,7 @@ test.describe('kitchen equipment and cooking history (real backend)', () => {
     await expectNoHorizontalOverflow(page);
 
     // A recipe that needs a Lékué steam case and a microwave.
-    await page.goto('/recipes/new');
+    await openManualForm(page);
     await page.getByLabel('Título').fill('Salmón Lékué E2E');
     await page.getByLabel('Pega aquí los ingredientes').fill('2 lomos de salmón');
     await page.getByLabel('Pega aquí los pasos').fill('Cocinar 8 minutos.');

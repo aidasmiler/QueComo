@@ -60,7 +60,9 @@ async function expectNarratedRecipe(page: Page) {
 test.describe('full text and dictation (real backend)', () => {
   test.skip(!backendEnabled, 'Set E2E_BACKEND=1 to run against the test Supabase project');
 
-  test('paste a full recipe, review, undo and save; dictate; fallbacks', async ({ page }) => {
+  test('paste a full recipe, review it on the recipe, fix a line and save; dictate', async ({
+    page,
+  }) => {
     await fakeSpeech(page, {
       words:
         'garbanzos con espinacas para dos personas ingredientes un bote de garbanzos ' +
@@ -72,10 +74,8 @@ test.describe('full text and dictation (real backend)', () => {
     await page.getByRole('button', { name: 'Crear hogar' }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    // Paste the whole recipe: the simplified form gets filled, nothing is saved yet.
+    // One box: the pasted recipe is kept in «Por revisar» and reviewed on the recipe itself.
     await page.goto('/recipes/new');
-    await page.getByLabel('Título').fill('Mi título');
-    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page
       .getByLabel('Texto de la receta')
       .fill(
@@ -83,48 +83,38 @@ test.describe('full text and dictation (real backend)', () => {
           'Preparación:\n1. Fríe la cebolla durante diez minutos.\n2. Cuaja el huevo.\n' +
           'Conservación: Se conserva 2 días en la nevera.',
       );
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
-    await expect(page.getByText('Formulario rellenado con tu texto')).toBeVisible();
-    // What the person had typed is kept.
-    await expect(page.getByLabel('Título')).toHaveValue('Mi título');
-    await expect(
-      page.getByText(/No hemos cambiado lo que ya habías escrito en: título/),
-    ).toBeVisible();
-    await expect(page.getByLabel('Raciones', { exact: true })).toHaveValue('2');
-    await expect(page.getByLabel('Ingrediente 2')).toHaveValue('media cebolla');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page).toHaveURL(/\/recipes\/drafts\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { name: 'Revisa la receta' })).toBeVisible();
+    await expect(page.getByText('Tortilla E2E')).toBeVisible();
+    await expect(page.getByRole('button', { name: '2 raciones' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cambiar «media cebolla»' })).toBeVisible();
     await expect(page.getByText('Revisa: aproximado')).toBeVisible();
-    await expect(page.getByLabel('Paso 1')).toHaveValue('Fríe la cebolla durante diez minutos.');
+    await expect(page.getByText('Fríe la cebolla durante diez minutos.')).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
-    // Undo restores the form as it was.
-    await page.getByRole('button', { name: 'Deshacer' }).click();
-    await expect(page.getByLabel('Ingrediente 1')).toBeHidden();
-    await expect(page.getByLabel('Título')).toHaveValue('Mi título');
-
-    // Again on a clean title, then save.
-    await page.getByLabel('Título').fill('');
-    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
-    await page
-      .getByLabel('Texto de la receta')
-      .fill(
-        'Tortilla E2E\nIngredientes: 4 huevos, media cebolla y sal\nPreparación: Fríe la cebolla. Cuaja el huevo.',
-      );
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
-    await expect(page.getByLabel('Título')).toHaveValue('Tortilla E2E');
+    // Tapping a line opens the form right there.
+    await page.getByRole('button', { name: 'Cambiar «media cebolla»' }).click();
+    await expect(page.getByLabel('Ingrediente 2')).toBeFocused();
+    await page.getByLabel('Ingrediente 2').fill('1 cebolla');
     await page.getByRole('button', { name: 'Guardar receta' }).click();
     await expect(page.getByRole('heading', { name: 'Tortilla E2E' })).toBeVisible();
-    // "media cebolla" is stored as written and read as ½ cebolla, so it scales.
-    await expect(page.getByText('½', { exact: false }).first()).toBeVisible();
+    await expect(page.getByText('cebolla').first()).toBeVisible();
 
-    // Dictation (fake recognition): the words land in the text box, then fill the form.
+    // Dictation (fake recognition): the words land in the same box.
     await page.goto('/recipes/new');
     await page.getByRole('button', { name: 'Dictar receta' }).click();
     await expect(page.getByLabel('Texto de la receta')).toHaveValue(/garbanzos con espinacas/);
     await page.getByRole('button', { name: 'Parar' }).click();
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
-    await expect(page.getByText('Formulario rellenado con tu dictado')).toBeVisible();
-    await expect(page.getByLabel('Título')).toHaveValue('Garbanzos con espinacas');
-    await expect(page.getByLabel('Ingrediente 3')).toHaveValue('sal al gusto');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('heading', { name: 'Revisa la receta' })).toBeVisible();
+    await expect(page.getByText('Garbanzos con espinacas')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cambiar «sal al gusto»' })).toBeVisible();
+    // A missing title or list is caught on saving and shown in the form.
+    await page.getByRole('button', { name: 'Cambiar el título' }).click();
+    await page.getByLabel('Título').fill('');
+    await page.getByRole('button', { name: 'Guardar receta' }).click();
+    await expect(page.getByLabel('Título')).toBeFocused();
   });
 
   test('microphone denied and browsers without recognition', async ({ page }) => {
@@ -140,8 +130,8 @@ test.describe('full text and dictation (real backend)', () => {
     await expect(page.getByRole('button', { name: 'Empezar a dictar' })).toBeVisible();
     // The text box still works (keyboard dictation or typing).
     await page.getByLabel('Texto de la receta').fill('Sopa\nIngredientes:\nagua\nPasos:\nHierve.');
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
-    await expect(page.getByLabel('Título')).toHaveValue('Sopa');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Sopa', { exact: true })).toBeVisible();
   });
 
   test('without speech recognition, offers keyboard dictation', async ({ page }) => {
@@ -169,16 +159,18 @@ test.describe('full text and dictation (real backend)', () => {
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto('/recipes/new');
-    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page.getByLabel('Texto de la receta').fill(NARRATED);
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Revisa: cantidad')).toBeVisible();
+    await page.getByRole('button', { name: 'Editar todo' }).click();
     await expectNarratedRecipe(page);
 
-    await page.getByRole('button', { name: 'Deshacer' }).click();
+    await page.goto('/recipes/new');
     await page.getByRole('button', { name: 'Dictar receta' }).click();
     await expect(page.getByLabel('Texto de la receta')).toHaveValue(NARRATED);
     await page.getByRole('button', { name: 'Parar' }).click();
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await page.getByRole('button', { name: 'Editar todo' }).click();
     await expectNarratedRecipe(page);
 
     await page.getByRole('button', { name: 'Guardar receta' }).click();

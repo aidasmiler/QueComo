@@ -1,12 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { backendEnabled, expectNoHorizontalOverflow, signUp, uniqueEmail } from './helpers';
+import {
+  backendEnabled,
+  expectNoHorizontalOverflow,
+  signUp,
+  uniqueEmail,
+  openManualForm,
+} from './helpers';
 
 // Runs against the shared TEST Supabase project only (never production). Enable with E2E_BACKEND=1.
 test.describe('recipe list multiple selection (real backend)', () => {
   test.skip(!backendEnabled, 'Set E2E_BACKEND=1 to run against the test Supabase project');
 
   async function addRecipe(page: Page, title: string) {
-    await page.goto('/recipes/new');
+    await openManualForm(page);
     await page.getByLabel('Título', { exact: true }).fill(title);
     await page.getByLabel('Pega aquí los ingredientes').fill('1 huevo');
     await page.getByLabel('Pega aquí los pasos').fill('Cocinar.');

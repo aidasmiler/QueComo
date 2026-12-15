@@ -15,12 +15,11 @@ test.describe('save to review later (real backend)', () => {
 
     // A pasted link is recognised on its own: it is saved as a draft and read from the web.
     await page.goto('/recipes/new');
-    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })
       .fill('Mira esta receta https://www.example.com/lentejas');
-    await expect(page.getByText(/Es un enlace de www\.example\.com/)).toBeVisible();
-    await page.getByRole('button', { name: 'Importar receta' }).click();
+    await expect(page.getByText(/Enlace de www\.example\.com/)).toBeVisible();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/recipes\/drafts\/[0-9a-f-]{36}/);
     await expect(page.getByRole('heading', { name: 'Receta por revisar' })).toBeVisible();
     await page.goto('/recipes');
@@ -36,11 +35,16 @@ test.describe('save to review later (real backend)', () => {
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })
       .fill(recipeText('300 g de lentejas\n1 zanahoria'));
     await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
+    // What was read is reviewed on the recipe; tapping the title opens the form there.
+    await expect(page.getByRole('heading', { name: 'Revisa la receta' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cambiar el título' }).click();
     await page.getByLabel('Título').fill('Lentejas de casa');
     await expect(page.getByText('Cambios guardados en el borrador')).toBeVisible();
 
     // The edit survives a reload; retrying keeps it and does not duplicate ingredients.
     await page.reload();
+    await expect(page.getByText('Lentejas de casa')).toBeVisible();
+    await page.getByRole('button', { name: 'Editar todo' }).click();
     await expect(page.getByLabel('Título')).toHaveValue('Lentejas de casa');
     // Reopened: the «Formulario rellenado…» notice belongs to the moment of importing.
     await expect(page.getByRole('button', { name: 'Cerrar aviso' })).toHaveCount(0);
@@ -49,8 +53,8 @@ test.describe('save to review later (real backend)', () => {
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })
       .fill(recipeText('300 g de lentejas\n1 zanahoria\n1 hoja de laurel'));
     await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
-    await expect(page.getByLabel('Título')).toHaveValue('Lentejas de casa');
-    await expect(page.getByLabel(/^Ingrediente \d+$/)).toHaveCount(3);
+    await expect(page.getByText('Lentejas de casa')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Cambiar «/ })).toHaveCount(3);
 
     // Confirm: one recipe, with the original link, and the draft is gone.
     await page.getByRole('button', { name: 'Guardar receta' }).click();
@@ -68,15 +72,16 @@ test.describe('save to review later (real backend)', () => {
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto('/recipes/new');
-    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })
       .fill('Bizcocho\n\nIngredientes:\n1 yogur\n3 huevos');
-    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
-    // An imported recipe is not thrown away on leaving: it waits in «Por revisar».
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    // Pasted text waits in «Por revisar» from the start: leaving never loses it.
+    await expect(page.getByText('No hemos encontrado los pasos.')).toBeVisible();
     await page.getByRole('button', { name: 'Seguir más tarde' }).click();
     await expect(page.getByText('Necesita tu ayuda')).toBeVisible();
     await page.getByRole('link', { name: /Bizcocho/ }).click();
+    await page.getByRole('button', { name: 'Editar todo' }).click();
     await expect(page.getByText('Falta: pasos.')).toBeVisible();
     await page.getByRole('button', { name: 'Descartar borrador' }).click();
     await page.getByRole('button', { name: 'Descartar', exact: true }).click();

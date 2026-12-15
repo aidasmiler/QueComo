@@ -2,7 +2,9 @@
 
 _Última actualización: 2026-12-15 (Claude Code en la nube)._
 
-**15/12 · Crear recetas más simple** (rama `claude/project-thread-auhqan`, sin migración): primera entrega de la revisión UI/UX (documento https://claude.ai/artifact/3th7Y4gRMknd3z7DdntmaY, maquetas https://claude.ai/artifact/74MBAUbzbVj8kaQRGzPZFB). Implementado y probado: `npm run check` ✔ (194 unitarias) y E2E completos con el Supabase de pruebas desde la nube ✔ (42/42, Pixel 7 y escritorio). Pendiente: validación de Aída en la Deploy Preview y en iPhone real. Siguiente propuesto: entrada única con revisión sobre la receta (PR A) y formulario a mano como una nota (PR B).
+**15/12 · «Nueva receta» en una caja (PR A)** (rama `claude/project-thread-auhqan`, sin migración): una caja para pegar, enlazar o dictar; revisión sobre la receta con dudas marcadas; tocar una línea abre el formulario en ella. Implementado y probado: `npm run check` ✔ y E2E completos con el Supabase de pruebas ✔ (42/42). Pendiente: validación de Aída. Siguiente: PR B (formulario a mano como una nota).
+
+**15/12 · Crear recetas más simple** (PR #14, integrada) (rama `claude/project-thread-auhqan`, sin migración): primera entrega de la revisión UI/UX (documento https://claude.ai/artifact/3th7Y4gRMknd3z7DdntmaY, maquetas https://claude.ai/artifact/74MBAUbzbVj8kaQRGzPZFB). Implementado y probado: `npm run check` ✔ (194 unitarias) y E2E completos con el Supabase de pruebas desde la nube ✔ (42/42, Pixel 7 y escritorio). Pendiente: validación de Aída en la Deploy Preview y en iPhone real. Siguiente propuesto: entrada única con revisión sobre la receta (PR A) y formulario a mano como una nota (PR B).
 
 ## Resumen
 

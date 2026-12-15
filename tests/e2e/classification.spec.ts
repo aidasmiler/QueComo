@@ -5,6 +5,7 @@ import {
   signUp,
   uniqueEmail,
   openDetails,
+  openManualForm,
 } from './helpers';
 
 // Runs against the shared TEST Supabase project only (never production). Enable with E2E_BACKEND=1.
@@ -17,7 +18,7 @@ test.describe('smart classification (real backend)', () => {
     await page.getByRole('button', { name: 'Crear hogar' }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    await page.goto('/recipes/new');
+    await openManualForm(page);
     await page.getByLabel('Título').fill('Crema de calabacín E2E');
     await page.getByLabel('Pega aquí los ingredientes').fill('2 calabacines\n1 patata\nsal');
     await page
@@ -76,7 +77,7 @@ test.describe('smart classification (real backend)', () => {
     await dialog.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Palabras clave: tarta, celebración')).toBeVisible();
 
-    await page.goto('/recipes/new');
+    await openManualForm(page);
     await page.getByLabel('Título').fill('Tarta de chocolate E2E');
     await openDetails(page, 'organisation');
     await expect(page.getByRole('button', { name: 'Quitar Cumple' })).toBeVisible();
