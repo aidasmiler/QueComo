@@ -136,6 +136,8 @@ Supabase Auth con email + contraseña, flujo PKCE, sesión persistente (`localSt
 
 Elección por usuario y dispositivo (`qc.activeHousehold.<userId>`), validada siempre contra las pertenencias actuales.
 
+Una persona puede pertenecer a varios hogares (hasta 20) y cambiar entre ellos sin cerrar sesión; cada hogar tiene sus propios miembros, recetas, menú, compra y catálogos. Regla: una pantalla de un recurso (receta, borrador, entrada de menú) usa el hogar **del recurso**, no el activo, para catálogos, cocina y escrituras, y avisa si no coincide con el activo (pendiente: bloque 18a, ver `RECIPE_SHARING.md` §1.3). Recetas compartidas entre hogares sin duplicarlas: propuesta en `RECIPE_SHARING.md` y ADR 0006 (ampliación del 15/12), sin implementar.
+
 ## PWA y offline
 
 - `vite-plugin-pwa` (Workbox `generateSW`): precache solo del app shell estático; `navigateFallback` a `index.html`. **Nunca** se cachean respuestas de Supabase en el Service Worker.

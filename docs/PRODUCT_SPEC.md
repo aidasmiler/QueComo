@@ -3846,3 +3846,45 @@ Los ingredientes de una receta podrán asociarse a alimentos genéricos, product
 - **Futura:** objetivos personales; registro del consumo real; OCR de etiquetas; recomendaciones de menús por objetivos; histórico de precios; integración con aplicaciones de salud. También BEDCA (tras revisar sus condiciones) y actualización de productos.
 
 Principios transversales: mínimas interacciones, nutrición siempre opcional, coste mínimo, mobile-first, reutilización y sin sobreingeniería.
+
+## 113. Varios hogares por persona y recetas compartidas entre hogares
+
+_Añadido el 15/12/2026 a petición de Aída. Numerado §113 porque §110–§112 llegan con la PR #12. Análisis y alternativas: `docs/RECIPE_SHARING.md`; decisión propuesta: ADR 0006 (ampliación). Prioridad media; no desplaza menú, compra ni el piloto._
+
+### 113.1 Conceptos
+
+- **Usuario**: una identidad y una cuenta, tenga los hogares que tenga. Favoritas, valoraciones, preferencias y restricciones son personales.
+- **Hogar**: espacio independiente con sus miembros, recetario, menús, listas, preferencias y catálogos. Nada se mezcla entre hogares.
+- **Receta compartida**: una receta de un hogar de origen a la que otros hogares tienen acceso sin copiar su contenido.
+- **Variante**: adaptación propia de un hogar que conserva la referencia a la original y no la altera.
+
+### 113.2 Varios hogares (requisito desde ya)
+
+- Una persona puede pertenecer a varios hogares a la vez y cambiar el activo sin cerrar sesión; el hogar activo se recuerda por persona y dispositivo y se valida contra sus pertenencias.
+- Ninguna pantalla puede consultar ni modificar datos de un hogar distinto del que corresponde al recurso que muestra; si el recurso es de otro hogar de la persona, se indica y se ofrece cambiar.
+- Las notificaciones (cuando existan) indican su hogar y al abrirlas se cambia a él.
+- No se asume nunca un único hogar.
+
+### 113.3 Compartir recetas entre hogares (privado y voluntario)
+
+- «Compartir» en una receta → elegir uno o varios de **los otros hogares de los que la persona es miembro**. Compartir nunca la hace pública.
+- La receta aparece en el recetario del hogar destino, integrada y marcada con su origen; el destino la consulta, la planifica, la cocina, genera la compra y la marca favorita, pero no la edita ni la borra.
+- El origen ve con qué hogares está compartida y puede dejar de compartirla; el destino puede quitarla de su recetario. Ninguna de las dos acciones borra la original.
+- Los cambios de la original se ven al momento en los hogares con acceso.
+- El destino no puede volver a compartir la original con un tercer hogar.
+
+### 113.4 Variantes
+
+- «Crear mi variante» crea una receta del hogar destino a partir de la original, identificada como «Adaptación de…».
+- La variante puede cambiar ingredientes, cantidades, pasos y cualquier otro campo sin afectar a la original ni a otras variantes.
+- Los cambios posteriores de la original no se copian solos a la variante; se avisa de que la original cambió.
+
+### 113.5 Seguridad y privacidad
+
+- Permisos solo en servidor (RLS + RPC), incluidas las fotos privadas: el acceso a una receta compartida no da acceso a otras recetas, imágenes ni datos del hogar de origen.
+- Revocar el acceso o salir del hogar destino lo retira de inmediato.
+- Pruebas con una persona en dos hogares y un tercer hogar sin acceso, incluidos los casos denegados.
+
+### 113.6 Biblioteca pública (futuro, no prioritario)
+
+Publicación voluntaria, búsqueda global, guardar recetas públicas en un hogar, variantes familiares y publicarlas. No se publicarán recetas importadas de terceros ni fotos externas; se respetará la atribución. No debe retrasar la parte privada ni complicar el MVP.

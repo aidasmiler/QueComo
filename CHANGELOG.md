@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar]
 
+### Documentación
+
+- Análisis de arquitectura «Varios hogares por persona y recetas compartidas entre hogares» (`docs/RECIPE_SHARING.md`, ADR 0006 ampliado, `PRODUCT_SPEC.md` §113, bloques 18–19 del roadmap). Sin cambios de código ni migraciones.
+
 ### Añadido
 
 - Fotos de receta por enlace (ADR 0014): «Usar foto de la web» en una receta importada y «Usar enlace de imagen» junto a «Subir foto» en Nueva receta, Editar receta y borradores. La foto se muestra directamente desde su dirección HTTPS, sin copiarla a Storage; la elección se conserva en el borrador. Si el enlace es una página web, el servidor bloquea la imagen o no responde, se explica y se puede corregir o subir una foto. Si deja de cargar, la receta muestra el marcador de «sin foto» y se puede sustituir. «Subir foto» ofrece cámara y galería en iPhone y Android. Requiere la migración `20261202220000_recipe_photo_url.sql` (añade `photo_url`; `photo_source_url` queda obsoleta).

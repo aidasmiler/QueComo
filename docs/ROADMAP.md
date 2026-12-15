@@ -23,9 +23,13 @@ Sin sprints: orden por dependencias. La priorización funcional viva está en No
 | 10  | Producción: proyecto Supabase prod, SMTP, dominio, backups                                                                                                               | P0                  | 1–8        | Pendiente               |
 | 11  | P1: copiar semanas, modo cocina, tema oscuro, exportación; importación por URL/JSON-LD, OCR y redes sociales como adaptadores del borrador común (§107.5)                | P1                  | MVP, 4e    | Pendiente               |
 | 12  | Nutrición media: alimentos genéricos (BEDCA tras revisar condiciones), ingredientes ↔ alimentos/productos, recetas caseras, totales por comida/día/semana                | Media (bloque §109) | 7a         | Pendiente               |
+| 18a | Robustez con varios hogares: cada pantalla usa el hogar del recurso y avisa si no es el activo; pruebas con una persona en dos hogares                                   | Por decidir (D1)    | 3, 6       | Pendiente               |
+| 18  | Recetas compartidas entre hogares sin duplicar (18b–18d: acceso, uso en menú y compra, «Compartir»), §113 y ADR 0006                                                     | Media               | 18a, 7     | Pendiente               |
+| 18e | Variantes por hogar («Crear mi variante», aviso de cambios en la original)                                                                                               | Media               | 18         | Pendiente               |
+| 19  | Biblioteca pública de recetas (publicar, buscar, guardar, moderación, derechos de autor)                                                                                 | Futura              | 18e        | Pendiente               |
 | 13  | Futuro: objetivos personales, consumo real, OCR de etiquetas, menús por objetivos, precios, apps de salud, inventario y sobras                                           | Futura              | 12         | Pendiente               |
 
-Las prioridades «Alta/Media/Futura» son relativas al bloque de productos y nutrición (§109.9) y no cambian las generales. Cada fila es una o varias PR independientes.
+Las prioridades «Alta/Media/Futura» son relativas al bloque de productos y nutrición (§109.9) y no cambian las generales. Los bloques 18–19 (15/12/2026, análisis en `RECIPE_SHARING.md`) tienen prioridad media/futura: van durante la beta, tras abrir B1, y no desplazan 6, 7 ni el piloto. Cada fila es una o varias PR independientes.
 
 Orden acordado con Aída el 27/11/2026: no ampliar la PR #3; terminar y validar lo que está en curso; después 4d y 4e, cada uno en su PR con pruebas. El menú semanal va a continuación (antes estaba previsto justo después del recetario; queda detrás de 4d–4e salvo que Aída indique otra cosa).
 
