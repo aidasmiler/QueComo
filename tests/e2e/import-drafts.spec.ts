@@ -13,14 +13,18 @@ test.describe('save to review later (real backend)', () => {
     await page.getByRole('button', { name: 'Crear hogar' }).click();
     await expect(page).toHaveURL(/\/$/);
 
-    // Save the link right away: nothing is extracted, the draft is pending.
+    // A pasted link is recognised on its own: it is saved as a draft and read from the web.
     await page.goto('/recipes/new');
-    await page.getByRole('button', { name: 'Pegar enlace' }).click();
-    await page.getByLabel('Enlace de la receta').fill('https://www.example.com/lentejas');
-    await page.getByRole('button', { name: 'Guardar enlace' }).click();
-    await expect(page).toHaveURL(/\/recipes$/);
+    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
+    await page
+      .getByRole('textbox', { name: 'Texto de la receta', exact: true })
+      .fill('Mira esta receta https://www.example.com/lentejas');
+    await expect(page.getByText(/Es un enlace de www\.example\.com/)).toBeVisible();
+    await page.getByRole('button', { name: 'Importar receta' }).click();
+    await expect(page).toHaveURL(/\/recipes\/drafts\/[0-9a-f-]{36}/);
+    await expect(page.getByRole('heading', { name: 'Receta por revisar' })).toBeVisible();
+    await page.goto('/recipes');
     await expect(page.getByText('Por revisar (1)')).toBeVisible();
-    await expect(page.getByText('Pendiente de importar')).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
     // Come back later (fresh load) and paste the text into the draft.
@@ -39,7 +43,7 @@ test.describe('save to review later (real backend)', () => {
     await page.reload();
     await expect(page.getByLabel('Título')).toHaveValue('Lentejas de casa');
     // Reopened: the «Formulario rellenado…» notice belongs to the moment of importing.
-    await expect(page.getByRole('button', { name: 'Entendido' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Cerrar aviso' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Pegar receta completa' }).click();
     await page
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })
@@ -64,11 +68,13 @@ test.describe('save to review later (real backend)', () => {
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto('/recipes/new');
-    await page.getByRole('button', { name: 'Pegar receta completa' }).click();
+    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page
       .getByRole('textbox', { name: 'Texto de la receta', exact: true })
       .fill('Bizcocho\n\nIngredientes:\n1 yogur\n3 huevos');
-    await page.getByRole('button', { name: 'Guardar para revisar después' }).click();
+    await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
+    // An imported recipe is not thrown away on leaving: it waits in «Por revisar».
+    await page.getByRole('button', { name: 'Seguir más tarde' }).click();
     await expect(page.getByText('Necesita tu ayuda')).toBeVisible();
     await page.getByRole('link', { name: /Bizcocho/ }).click();
     await expect(page.getByText('Falta: pasos.')).toBeVisible();

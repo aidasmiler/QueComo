@@ -23,15 +23,15 @@ test.describe('recipes (real backend)', () => {
 
     await page.getByLabel('Título').fill('Arroz E2E');
     await page.getByLabel('Raciones', { exact: true }).fill('4');
-    // New recipes start with paste boxes: everything at once, then split into rows.
+    // New recipes start with paste boxes: everything at once; leaving the box splits it into rows.
     await page
       .getByLabel('Pega aquí los ingredientes')
       .fill('- 400 g de arroz\n2 cebollas\nSal al gusto');
-    await page.getByRole('button', { name: 'Separar en 3 filas' }).click();
+    await page.getByLabel('Pega aquí los ingredientes').blur();
     await expect(page.getByLabel('Ingrediente 3')).toHaveValue('Sal al gusto');
     await expect(page.getByText('400 g · arroz')).toBeVisible();
     await page.getByLabel('Pega aquí los pasos').fill('1. Cocer el arroz.\n2. Servir.');
-    await page.getByRole('button', { name: 'Separar en 2 filas' }).click();
+    await page.getByLabel('Pega aquí los pasos').blur();
     await expect(page.getByLabel('Paso 2')).toHaveValue('Servir.');
     await openDetails(page, 'times');
     await page.getByLabel('Activo (min)').fill('20');
