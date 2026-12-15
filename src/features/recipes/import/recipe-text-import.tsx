@@ -1,4 +1,4 @@
-import { ClipboardPaste, FileText, Link2, Mic, Square, Undo2, X } from 'lucide-react';
+import { ClipboardPaste, FileText, Link2, Mic, PenLine, Square, Undo2, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
-import type { ImportMethod, RecipeImportDraft, ReviewItem } from '@/domain/recipes/import/draft';
+import type { ImportMethod, RecipeImportDraft } from '@/domain/recipes/import/draft';
 import {
   MAX_IMPORT_TEXT,
   rulesTextParser,
@@ -15,28 +15,23 @@ import {
 import { normaliseSourceUrl } from '@/domain/recipes/source-url';
 import type { ImportTarget } from './apply-draft';
 import { findUrl, linkHost } from './import-drafts';
+import { reviewText } from './review-text';
 import { useDictation } from './use-dictation';
 
 /**
- * Entry point of §107: paste the whole recipe (or a link) or dictate it. Text and dictation go
- * through the same parser and fill the simplified form (nothing is saved here). With
- * `onSaveLink`, a pasted link is detected on its own: it is saved as a draft and read from the
- * web straight away, and any text pasted with it (a social post's caption) is parsed too.
+ * §107 inside a saved draft whose link could not be read: paste the recipe's text or dictate
+ * it, and it fills what is still missing (nothing the person corrected is changed).
  */
 export function TextImportEntry({
   onDraft,
-  onSaveLink,
-  saving = false,
   parser = rulesTextParser,
   title,
   body,
 }: {
   onDraft: (draft: RecipeImportDraft) => void;
-  onSaveLink?: (url: string, caption: RecipeImportDraft | null, importNow: boolean) => void;
-  saving?: boolean;
   parser?: RecipeTextParser;
-  title?: string;
-  body?: string;
+  title: string;
+  body: string;
 }) {
   const { t, i18n } = useTranslation('recipes');
   const [open, setOpen] = useState(false);
@@ -51,8 +46,6 @@ export function TextImportEntry({
     }),
   );
   const listening = dictation.status === 'listening';
-  const linkFound = method === 'text' && onSaveLink ? findUrl(text) : null;
-  const link = linkFound ? normaliseSourceUrl(linkFound) : null;
 
   const openWith = (next: ImportMethod) => {
     setMethod(next);
@@ -68,16 +61,6 @@ export function TextImportEntry({
 
   const apply = () => {
     dictation.stop();
-    if (link && linkFound && onSaveLink) {
-      // A post's caption pasted with the link fills the draft; a short note shared with it
-      // ("Mira esta receta") has no ingredients or steps and is left out, not taken as a title.
-      const extra = text.replace(linkFound, ' ').trim();
-      const parsed = extra ? parser.parse(extra, 'url') : null;
-      const caption = parsed && (parsed.ingredients.length || parsed.steps.length) ? parsed : null;
-      if (caption) caption.source.url = link;
-      onSaveLink(link, caption, true);
-      return;
-    }
     onDraft(parser.parse(text, method));
     setText('');
     setOpen(false);
@@ -89,15 +72,15 @@ export function TextImportEntry({
         <FileText aria-hidden="true" className="text-primary mt-0.5 size-5 shrink-0" />
         <div className="min-w-0">
           <h2 id="recipe-import-title" className="font-sans text-base font-semibold">
-            {title ?? t('import.entryTitle')}
+            {title}
           </h2>
-          <p className="text-fg-muted text-sm">{body ?? t('import.entryBody')}</p>
+          <p className="text-fg-muted text-sm">{body}</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={() => openWith('text')}>
           <ClipboardPaste aria-hidden="true" />
-          {onSaveLink ? t('import.pasteOrLink') : t('import.paste')}
+          {t('import.paste')}
         </Button>
         <Button type="button" variant="secondary" onClick={() => openWith('dictation')}>
           <Mic aria-hidden="true" />
@@ -108,28 +91,13 @@ export function TextImportEntry({
       <Dialog
         open={open}
         onOpenChange={close}
-        title={
-          method === 'dictation'
-            ? t('import.dictateTitle')
-            : onSaveLink
-              ? t('import.pasteOrLink')
-              : t('import.pasteTitle')
-        }
+        title={method === 'dictation' ? t('import.dictateTitle') : t('import.pasteTitle')}
         description={
-          method === 'dictation'
-            ? t('import.dictateDescription')
-            : onSaveLink
-              ? t('import.pasteOrLinkDescription')
-              : t('import.pasteDescription')
+          method === 'dictation' ? t('import.dictateDescription') : t('import.pasteDescription')
         }
         footer={
-          <Button
-            type="button"
-            disabled={text.trim() === '' || saving}
-            loading={saving}
-            onClick={apply}
-          >
-            {link ? t('import.importLink') : t('import.fill')}
+          <Button type="button" disabled={text.trim() === ''} onClick={apply}>
+            {t('import.fill')}
           </Button>
         }
       >
@@ -155,28 +123,137 @@ export function TextImportEntry({
           {listening && dictation.interim && (
             <p className="text-fg-muted text-sm italic">{dictation.interim}</p>
           )}
-          {link ? (
-            <p
-              id={hintId}
-              role="status"
-              className="bg-primary-soft text-fg flex items-start gap-2 rounded-md px-3 py-2 text-sm"
-            >
-              <Link2 aria-hidden="true" className="text-primary mt-0.5 size-4 shrink-0" />
-              {t('import.linkDetected', { host: linkHost(link) })}
-            </p>
-          ) : (
-            <p id={hintId} className="text-fg-muted text-sm">
-              {method === 'dictation'
-                ? t('import.dictateHint')
-                : onSaveLink
-                  ? t('import.pasteOrLinkHint')
-                  : t('import.pasteHint')}
-            </p>
-          )}
+          <p id={hintId} className="text-fg-muted text-sm">
+            {method === 'dictation' ? t('import.dictateHint') : t('import.pasteHint')}
+          </p>
           {method === 'dictation' && <p className="text-fg-muted text-xs">{t('import.privacy')}</p>}
         </div>
       </Dialog>
     </Card>
+  );
+}
+
+/**
+ * The «Nueva receta» screen (redesign A): one box for a pasted recipe, a link or a dictation,
+ * and one button. A link is saved and read from the web; text is ordered by the parser. Writing
+ * it by hand is the quiet alternative.
+ */
+export function RecipeEntryBox({
+  onDraft,
+  onSaveLink,
+  onManual,
+  onCancel,
+  busy = false,
+  parser = rulesTextParser,
+}: {
+  onDraft: (draft: RecipeImportDraft) => void;
+  onSaveLink: (url: string, caption: RecipeImportDraft | null, importNow: boolean) => void;
+  onManual: () => void;
+  onCancel: () => void;
+  busy?: boolean;
+  parser?: RecipeTextParser;
+}) {
+  const { t, i18n } = useTranslation(['recipes', 'common']);
+  const [method, setMethod] = useState<ImportMethod>('text');
+  const [text, setText] = useState('');
+  const textArea = useRef<HTMLTextAreaElement>(null);
+  const hintId = useId();
+  const dictation = useDictation(i18n.language, (words) =>
+    setText((current) => {
+      const joined = current && !/\s$/.test(current) ? `${current} ${words}` : current + words;
+      return joined.slice(0, MAX_IMPORT_TEXT);
+    }),
+  );
+  const listening = dictation.status === 'listening';
+  const linkFound = method === 'text' ? findUrl(text) : null;
+  const link = linkFound ? normaliseSourceUrl(linkFound) : null;
+
+  const dictate = () => {
+    setMethod('dictation');
+    // Started from the tap itself: browsers only ask for the microphone after a user gesture.
+    if (dictation.supported) dictation.start();
+  };
+
+  const submit = () => {
+    dictation.stop();
+    if (link && linkFound) {
+      // A post's caption pasted with the link fills the draft; a short note shared with it
+      // ("Mira esta receta") has no ingredients or steps and is left out, not taken as a title.
+      const extra = text.replace(linkFound, ' ').trim();
+      const parsed = extra ? parser.parse(extra, 'url') : null;
+      const caption = parsed && (parsed.ingredients.length || parsed.steps.length) ? parsed : null;
+      if (caption) caption.source.url = link;
+      onSaveLink(link, caption, true);
+      return;
+    }
+    onDraft(parser.parse(text, method));
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-fg-muted">{t('entry.lead')}</p>
+      <Card className="flex flex-col gap-3">
+        {method === 'dictation' && (
+          <DictationControls dictation={dictation} onFocusText={() => textArea.current?.focus()} />
+        )}
+        <Textarea
+          ref={textArea}
+          aria-label={t('import.textLabel')}
+          aria-describedby={hintId}
+          placeholder={
+            method === 'dictation' ? t('import.dictatePlaceholder') : t('entry.placeholder')
+          }
+          rows={8}
+          maxLength={MAX_IMPORT_TEXT}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        {listening && dictation.interim && (
+          <p className="text-fg-muted text-sm italic">{dictation.interim}</p>
+        )}
+        {link ? (
+          <p
+            id={hintId}
+            role="status"
+            className="bg-primary-soft text-fg flex items-start gap-2 rounded-md px-3 py-2 text-sm"
+          >
+            <Link2 aria-hidden="true" className="text-primary mt-0.5 size-4 shrink-0" />
+            {t('entry.linkDetected', { host: linkHost(link) })}
+          </p>
+        ) : (
+          <p id={hintId} className="text-fg-muted text-sm">
+            {method === 'dictation' ? t('import.dictateHint') : t('entry.hint')}
+          </p>
+        )}
+        {method === 'dictation' && <p className="text-fg-muted text-xs">{t('import.privacy')}</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          {method === 'text' && (
+            <Button type="button" variant="secondary" onClick={dictate}>
+              <Mic aria-hidden="true" />
+              {t('import.dictate')}
+            </Button>
+          )}
+          <Button
+            type="button"
+            className="ml-auto"
+            disabled={text.trim() === '' || busy}
+            loading={busy}
+            onClick={submit}
+          >
+            {t('entry.continue')}
+          </Button>
+        </div>
+      </Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button type="button" variant="ghost" onClick={onManual}>
+          <PenLine aria-hidden="true" />
+          {t('entry.manual')}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          {t('common:actions.cancel')}
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -340,30 +417,4 @@ export function ImportReview({
       )}
     </Card>
   );
-}
-
-type T = ReturnType<typeof useTranslation<'recipes'>>['t'];
-
-function reviewText(item: ReviewItem, t: T): string {
-  const number = (item.index ?? 0) + 1;
-  switch (item.field) {
-    case 'ingredients':
-      if (item.reason === 'missing') return t('import.review.noIngredients');
-      if (item.reason === 'merged') return t('import.review.ingredientMerged', { number });
-      if (item.reason === 'unclear') return t('import.review.ingredientUnclear', { number });
-      return t('import.review.ingredientApproximate', { number });
-    case 'steps':
-      if (item.reason === 'missing') return t('import.review.noSteps');
-      if (item.reason === 'guessed') return t('import.review.stepsNarrated');
-      if (item.reason === 'range') return t('import.review.stepRange', { number });
-      return t('import.review.stepApproximate', { number });
-    case 'title':
-      return item.reason === 'missing'
-        ? t('import.review.titleMissing')
-        : t('import.review.titleGuessed');
-    case 'servings':
-      return t('import.review.servingsRange');
-    default:
-      return t('import.review.timeApproximate');
-  }
 }

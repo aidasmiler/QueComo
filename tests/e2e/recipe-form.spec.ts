@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { backendEnabled, expectNoHorizontalOverflow, signUp, uniqueEmail } from './helpers';
+import {
+  backendEnabled,
+  expectNoHorizontalOverflow,
+  signUp,
+  uniqueEmail,
+  openManualForm,
+} from './helpers';
 
 /** A real 8×6 PNG, enough for the browser to decode, resize and re-encode. */
 const PNG = Buffer.from(
@@ -17,7 +23,7 @@ test.describe('simplified recipe form (real backend)', () => {
     await expect(page).toHaveURL(/\/$/);
 
     // Only the basics are on screen; the advanced fields wait behind "Añadir más detalles".
-    await page.goto('/recipes/new');
+    await openManualForm(page);
     const more = page.getByRole('button', { name: /^Añadir más detalles/ });
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByLabel('Activo (min)')).toBeHidden();
@@ -36,8 +42,9 @@ test.describe('simplified recipe form (real backend)', () => {
       )
       .toBe(true);
     await page.reload();
+    // Offered on the entry screen; recovering it goes straight to the form.
     await expect(page.getByText('Tienes una receta sin terminar')).toBeVisible();
-    await expect(page.getByLabel('Título')).toHaveValue('');
+    await expect(page.getByLabel('Texto de la receta')).toBeVisible();
     await page.getByRole('button', { name: 'Recuperar' }).click();
     await expect(page.getByLabel('Título')).toHaveValue('Tortilla E2E');
     await expect(page.getByLabel('Pega aquí los ingredientes')).toHaveValue(
@@ -87,16 +94,17 @@ test.describe('simplified recipe form (real backend)', () => {
 
     // Saving cleared the draft.
     await page.goto('/recipes/new');
-    await expect(page.getByLabel('Título')).toBeVisible();
+    await expect(page.getByLabel('Texto de la receta')).toBeVisible();
     await expect(page.getByText('Tienes una receta sin terminar')).toBeHidden();
 
     // "Salir sin guardar" discards the draft too.
+    await page.getByRole('button', { name: 'Prefiero escribirla a mano' }).click();
     await page.getByLabel('Título').fill('Borrador descartado E2E');
     await page.waitForTimeout(1000);
     await page.getByRole('button', { name: 'Cancelar' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Salir sin guardar' }).click();
     await page.goto('/recipes/new');
-    await expect(page.getByLabel('Título')).toBeVisible();
+    await expect(page.getByLabel('Texto de la receta')).toBeVisible();
     await expect(page.getByText('Tienes una receta sin terminar')).toBeHidden();
 
     // Editing an old recipe keeps its advanced data and shows it while closed.

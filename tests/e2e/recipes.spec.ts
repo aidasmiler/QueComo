@@ -20,6 +20,7 @@ test.describe('recipes (real backend)', () => {
     await page.goto('/recipes');
     await expect(page.getByText('Tu recetario está vacío')).toBeVisible();
     await page.getByRole('link', { name: 'Nueva receta' }).first().click();
+    await page.getByRole('button', { name: 'Prefiero escribirla a mano' }).click();
 
     await page.getByLabel('Título').fill('Arroz E2E');
     await page.getByLabel('Raciones', { exact: true }).fill('4');

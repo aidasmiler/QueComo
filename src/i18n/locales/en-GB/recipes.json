@@ -553,8 +553,6 @@
     "deleteConfirm_other": "Delete {{count}} recipes"
   },
   "import": {
-    "entryTitle": "Already written down, or would you rather dictate it?",
-    "entryBody": "Paste the whole recipe or dictate it and we'll fill in the form. You can review everything before saving.",
     "paste": "Paste full recipe",
     "dictate": "Dictate recipe",
     "pasteTitle": "Paste full recipe",
@@ -622,11 +620,6 @@
       "merged": "Check: several ingredients?",
       "unclear": "Check: amount"
     },
-    "pasteOrLink": "Paste recipe or link",
-    "pasteOrLinkDescription": "Paste the recipe text or a link to a website, TikTok or YouTube. We sort it out.",
-    "pasteOrLinkHint": "For an Instagram or TikTok post, paste the link and the post’s text too.",
-    "importLink": "Import recipe",
-    "linkDetected": "This is a link to {{host}}: we’ll read the recipe and keep it in Recipes › To review until you save it.",
     "closeNotice": "Close notice"
   },
   "drafts": {
@@ -700,5 +693,31 @@
       "gone": "The suggested photo is no longer available. You can save the recipe without a photo or pick another one.",
       "acceptPost": "Use the post thumbnail"
     }
+  },
+  "entry": {
+    "lead": "Paste the recipe or a link, or dictate it. We sort it out and you check it before saving.",
+    "placeholder": "Paste the whole recipe here, or a link from a website, TikTok or YouTube…",
+    "hint": "Text copied from WhatsApp or a website, a link or whatever you dictate all work. For Instagram or TikTok, paste the link and the post text too.",
+    "linkDetected": "Link from {{host}}: we will read the recipe. Until you save it, it waits in Recipes › To review.",
+    "continue": "Continue",
+    "manual": "I would rather type it myself"
+  },
+  "preview": {
+    "pageTitle": "Check the recipe",
+    "hint": "This is how it will look. Tap any line to change it.",
+    "hintMarked": "This is how it will look. Check what is marked: tap any line to change it.",
+    "editTitle": "Change the title",
+    "noTitle": "No title: tap to add one",
+    "servings_one": "{{count}} serving",
+    "servings_other": "{{count}} servings",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "noTime": "Time",
+    "noIngredients": "We could not find the ingredients.",
+    "noSteps": "We could not find the steps.",
+    "add": "Add them",
+    "editLine": "Change “{{line}}”",
+    "editStep": "Change step {{number}}",
+    "editAll": "Edit everything"
   }
 }

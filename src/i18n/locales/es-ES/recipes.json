@@ -553,8 +553,6 @@
     "deleteConfirm_other": "Eliminar {{count}} recetas"
   },
   "import": {
-    "entryTitle": "¿La tienes escrita o prefieres dictarla?",
-    "entryBody": "Pega la receta entera o díctala y rellenamos el formulario. Podrás revisarlo todo antes de guardar.",
     "paste": "Pegar receta completa",
     "dictate": "Dictar receta",
     "pasteTitle": "Pegar receta completa",
@@ -622,11 +620,6 @@
       "merged": "Revisa: ¿varios ingredientes?",
       "unclear": "Revisa: cantidad"
     },
-    "pasteOrLink": "Pegar receta o enlace",
-    "pasteOrLinkDescription": "Pega el texto de la receta o el enlace de una web, TikTok o YouTube. Lo ordenamos nosotros.",
-    "pasteOrLinkHint": "Si es una publicación de Instagram o TikTok, pega el enlace y también el texto de la publicación.",
-    "importLink": "Importar receta",
-    "linkDetected": "Es un enlace de {{host}}: leeremos la receta y la tendrás en Recetas › Por revisar hasta que la guardes.",
     "closeNotice": "Cerrar aviso"
   },
   "drafts": {
@@ -700,5 +693,31 @@
       "gone": "La foto sugerida ya no está disponible. Puedes guardar la receta sin foto o elegir otra.",
       "acceptPost": "Usar miniatura de la publicación"
     }
+  },
+  "entry": {
+    "lead": "Pega la receta o un enlace, o díctala. Nosotros la ordenamos y la revisas antes de guardarla.",
+    "placeholder": "Pega aquí la receta entera o el enlace de una web, TikTok o YouTube…",
+    "hint": "Sirve un texto copiado de WhatsApp o de una web, un enlace o lo que dictes. Si es de Instagram o TikTok, pega el enlace y también el texto de la publicación.",
+    "linkDetected": "Enlace de {{host}}: leeremos la receta. Mientras no la guardes, la tendrás en Recetas › Por revisar.",
+    "continue": "Continuar",
+    "manual": "Prefiero escribirla a mano"
+  },
+  "preview": {
+    "pageTitle": "Revisa la receta",
+    "hint": "Así quedará. Toca cualquier línea para cambiarla.",
+    "hintMarked": "Así quedará. Revisa lo marcado: toca cualquier línea para cambiarla.",
+    "editTitle": "Cambiar el título",
+    "noTitle": "Sin título: toca para escribirlo",
+    "servings_one": "{{count}} ración",
+    "servings_other": "{{count}} raciones",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "noTime": "Tiempo",
+    "noIngredients": "No hemos encontrado los ingredientes.",
+    "noSteps": "No hemos encontrado los pasos.",
+    "add": "Añadirlos",
+    "editLine": "Cambiar «{{line}}»",
+    "editStep": "Cambiar el paso {{number}}",
+    "editAll": "Editar todo"
   }
 }

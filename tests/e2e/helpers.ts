@@ -45,3 +45,9 @@ export async function openDetails(page: Page, section: keyof typeof DETAIL_SECTI
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
 }
+
+/** "Nueva receta" opens the single entry box; this goes on to the form, to type it by hand. */
+export async function openManualForm(page: Page) {
+  await page.goto('/recipes/new');
+  await page.getByRole('button', { name: 'Prefiero escribirla a mano' }).click();
+}
