@@ -392,8 +392,8 @@ function reasonText(t: T, r: Reason): string {
 }
 
 /**
- * Compact view for the basic form: what is already chosen and how many suggestions wait.
- * Reviewing them opens "Categorías y etiquetas" inside "Añadir más detalles".
+ * Compact view for the basic form: what is already chosen. Suggestions are not shown as a
+ * to-do here (they are optional); "Cambiar" opens "Categorías y etiquetas" in the details.
  */
 export function ClassificationSummary({
   control,
@@ -406,17 +406,9 @@ export function ClassificationSummary({
 }) {
   const { t } = useTranslation('recipes');
   const catalog = useCatalog();
-  const [categories, tagKeys, methods, optional] = useWatch({
-    control,
-    name: ['categories', 'tagKeys', 'methods', 'optionalUtensils'],
-  });
+  const [categories, tagKeys] = useWatch({ control, name: ['categories', 'tagKeys'] });
   if (!catalog.data || !api.ready) return null;
   const maps = catalog.data.maps;
-  const selection = { category: categories, tag: tagKeys };
-  const inEquipment = new Set<ItemKey>([...methods.flatMap((m) => m.utensils), ...optional]);
-  const waiting =
-    pendingSuggestions(api.suggestions, selection, api.decisions, { includeLow: false }).length +
-    pendingUtensils(api.suggestions, api.decisions, inEquipment, { includeLow: false }).length;
   const names = [
     ...categories.map((k) => maps.category.get(k)?.name),
     ...tagKeys.map((k) => maps.tag.get(k)?.name),
@@ -453,11 +445,6 @@ export function ClassificationSummary({
           </ul>
         ) : (
           <p className="text-fg-muted text-sm">{t('form.quickClass.none')}</p>
-        )}
-        {waiting > 0 && (
-          <p className="text-sm font-semibold">
-            {t('form.quickClass.pending', { count: waiting })}
-          </p>
         )}
       </div>
     </Card>

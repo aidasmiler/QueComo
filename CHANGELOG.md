@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Crear una receta pide menos decisiones (revisión UI/UX del 15/12): «Pegar receta o enlace» sustituye a «Pegar receta completa» y «Pegar enlace» y reconoce solo si lo pegado es un enlace («Importar receta») o un texto («Rellenar el formulario»); una nota corta compartida con el enlace («Mira esta receta») no se toma como título. Los ingredientes y pasos se escriben uno por línea y se separan solos al salir del recuadro, sin «Separar» ni «Añadir uno a uno»; la separación espera a que se levante el dedo para que la página no se mueva bajo el toque. Los diálogos ya no ofrecen «Guardar para revisar después»: tras pegar o dictar, «Seguir más tarde» en la barra inferior la deja en «Por revisar». El aviso tras rellenar ocupa menos (sin «Entendido», con cerrar, «Texto original» y «Deshacer»). La clasificación ya no muestra «N sugerencias por revisar» y su botón se llama «Cambiar». En el móvil, crear, editar y revisar una receta ocultan la barra de navegación inferior.
+
 ### Corregido
 
 - Importar desde una web: muchas webs de recetas (p. ej. blogs de WordPress) publican los datos estructurados solo con el título, la foto y los tiempos, y ponen los ingredientes y la preparación en el texto del artículo. Ahora, cuando faltan, se leen de los apartados «Ingredientes» y «Preparación» del artículo (con sus variantes y erratas, como «Ingredienes»), junto con las notas. Una web sin datos estructurados también se importa si su artículo tiene ingredientes y pasos. Requiere desplegar de nuevo `import-recipe-url` (ya desplegada en el proyecto de pruebas).

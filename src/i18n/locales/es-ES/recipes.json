@@ -100,7 +100,7 @@
     "photoUploaded": "Foto actualizada",
     "photoTooBig": "La imagen es demasiado grande. Prueba con otra.",
     "ingredients": "Ingredientes",
-    "ingredientsHint": "Escribe cada ingrediente como lo dirías: «400 g de arroz», «2 cebollas», «sal al gusto». Separamos la cantidad cuando es segura.",
+    "ingredientsHint": "Uno por línea, como lo dirías: «400 g de arroz», «sal al gusto».",
     "ingredientLine": "Ingrediente {{number}}",
     "addIngredient": "Añadir ingrediente",
     "pasteIngredients": "Pega aquí los ingredientes",
@@ -155,10 +155,6 @@
     "pasteIngredientsPlaceholder": "400 g de arroz\n2 cebollas\nSal al gusto",
     "pasteStepsPlaceholder": "1. Pica la cebolla.\n2. Sofríe 10 minutos.\n3. Añade el arroz.",
     "pasteMore": "Pegar más",
-    "split": "Separar",
-    "splitCount_one": "Separar en {{count}} fila",
-    "splitCount_other": "Separar en {{count}} filas",
-    "addOneByOne": "Añadir uno a uno",
     "autoTagsHint": "Etiquetas como «Rápida», «Fácil», «Sin horno» o «Air fryer» se calculan solas a partir de los tiempos, la dificultad y los utensilios.",
     "baseServingsShort": "Raciones",
     "baseServingsHintShort": "Las cantidades son para estas raciones.",
@@ -202,16 +198,14 @@
     },
     "timersHint": "Minutos de cada paso, para tener un temporizador a mano mientras cocinas.",
     "timersNeedSteps": "Escribe primero los pasos para poder añadirles temporizadores.",
-    "timersNeedSplit": "Pulsa «Separar» en los pasos para poder añadir un temporizador a cada uno.",
+    "timersNeedSplit": "Escribe los pasos (al salir del recuadro se separan) para poder añadir un temporizador a cada uno.",
     "timerFor": "Temporizador {{number}} (min)",
     "quickClass": {
       "title": "Clasificación",
-      "review": "Revisar y ajustar",
+      "review": "Cambiar",
       "chosen": "Categorías y etiquetas elegidas",
       "more": "y {{count}} más",
-      "none": "Escribe el título y los ingredientes y te sugeriremos categorías y etiquetas.",
-      "pending_one": "{{count}} sugerencia por revisar",
-      "pending_other": "{{count}} sugerencias por revisar"
+      "none": "Escribe el título y los ingredientes y te sugeriremos categorías y etiquetas."
     },
     "draft": {
       "title": "Tienes una receta sin terminar",
@@ -236,7 +230,8 @@
         "blocked": "La web de esa imagen no deja mostrarla desde otras apps. Prueba con otro enlace o usa «Subir foto».",
         "unreachable": "No se ha podido cargar la imagen. Comprueba el enlace o usa «Subir foto»."
       }
-    }
+    },
+    "stepsBoxHint": "Uno por línea, o numerados (1., 2.…). Al salir del cuadro los separamos."
   },
   "catalog": {
     "searchCategories": "Buscar categorías",
@@ -591,13 +586,9 @@
     },
     "reviewTitleText": "Formulario rellenado con tu texto",
     "reviewTitleDictation": "Formulario rellenado con tu dictado",
-    "filled": "Hemos rellenado: {{fields}}.",
-    "nothingFilled": "No hemos encontrado nada que rellenar. Revisa el texto original.",
     "kept": "No hemos cambiado lo que ya habías escrito en: {{fields}}.",
     "checkTitle": "Revisa especialmente:",
-    "reviewHint": "Revisa y corrige lo que haga falta. No se guarda nada hasta que pulses «Guardar receta».",
     "original": "Texto original",
-    "done": "Entendido",
     "undo": "Deshacer",
     "targets": {
       "title": "título",
@@ -630,23 +621,19 @@
       "range": "Revisa: intervalo",
       "merged": "Revisa: ¿varios ingredientes?",
       "unclear": "Revisa: cantidad"
-    }
+    },
+    "pasteOrLink": "Pegar receta o enlace",
+    "pasteOrLinkDescription": "Pega el texto de la receta o el enlace de una web, TikTok o YouTube. Lo ordenamos nosotros.",
+    "pasteOrLinkHint": "Si es una publicación de Instagram o TikTok, pega el enlace y también el texto de la publicación.",
+    "importLink": "Importar receta",
+    "linkDetected": "Es un enlace de {{host}}: leeremos la receta y la tendrás en Recetas › Por revisar hasta que la guardes.",
+    "closeNotice": "Cerrar aviso"
   },
   "drafts": {
-    "saveForLater": "Guardar para revisar después",
     "savedForLater": "Guardado en Recetas › Por revisar",
     "open": "Abrir",
-    "pasteLink": "Pegar enlace",
-    "linkTitle": "Guardar un enlace",
-    "linkDescription": "Guarda la receta tal como la encuentras y revísala otro día. No tienes que esperar a que se lea nada.",
-    "linkLabel": "Enlace de la receta",
-    "captionLabel": "Texto de la receta o pie de foto (opcional)",
-    "captionHint": "Si es una publicación de Instagram, TikTok o YouTube, pega aquí la descripción o el pie de foto y lo separamos en ingredientes y pasos.",
-    "linkHint": "El enlace queda en Recetas › Por revisar. Siempre conservamos el enlace original.",
-    "saveLink": "Guardar enlace",
     "reviewTitleLink": "Formulario rellenado con el texto del enlace",
     "reviewHint": "Revisa y corrige lo que haga falta. Puedes guardar la receta ahora o dejarla para revisarla otro día.",
-    "reviewHintSaved": "Revisa y corrige lo que haga falta. Tus cambios se guardan solos en el borrador; la receta solo se crea al pulsar «Guardar receta».",
     "pageTitle": "Receta por revisar",
     "panelTitle": "Borrador guardado",
     "status": {
@@ -701,7 +688,6 @@
     "import": "Importar",
     "retry": "Reintentar",
     "importing": "Leyendo la página…",
-    "saveAndImport": "Guardar e importar",
     "photo": {
       "accept": "Usar foto de la web",
       "suggested": "Foto sugerida {{origin}} ({{host}}). Úsala, cámbiala o quítala.",

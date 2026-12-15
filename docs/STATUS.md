@@ -1,6 +1,8 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-02 (Claude Code en la nube)._
+_Última actualización: 2026-12-15 (Claude Code en la nube)._
+
+**15/12 · Crear recetas más simple** (rama `claude/project-thread-auhqan`, sin migración): primera entrega de la revisión UI/UX (documento https://claude.ai/artifact/3th7Y4gRMknd3z7DdntmaY, maquetas https://claude.ai/artifact/74MBAUbzbVj8kaQRGzPZFB). Implementado y probado: `npm run check` ✔ (194 unitarias) y E2E completos con el Supabase de pruebas desde la nube ✔ (42/42, Pixel 7 y escritorio). Pendiente: validación de Aída en la Deploy Preview y en iPhone real. Siguiente propuesto: entrada única con revisión sobre la receta (PR A) y formulario a mano como una nota (PR B).
 
 ## Resumen
 
@@ -113,7 +115,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 - Bundle JS en un solo chunk: dividir por rutas cuando llegue el menú.
 - Al reducir raciones el nombre del ingrediente no cambia de número («1 cebollas»).
 - Netlify solo crea Deploy Previews para PR cuya base es `main`: una PR apilada sobre otra rama no tiene preview.
-- La nube de Claude Code no alcanza `*.supabase.co` ni las previews de Netlify: las pruebas con backend se ejecutan en CI.
+- La nube de Claude Code alcanza el Supabase de pruebas (`hbdcxaynxkaidqdsqdqv.supabase.co`) desde el 15/12: los E2E con backend se pueden ejecutar también en la nube (`E2E_BACKEND=1`). Las previews de Netlify siguen sin ser accesibles.
 - Los usuarios de prueba creados por E2E/integración no se borran automáticamente.
 - Límites actuales de los planes gratuitos (Netlify, Supabase, GitHub Actions) pendientes de verificar en sus páginas oficiales y documentar con cifras.
 
