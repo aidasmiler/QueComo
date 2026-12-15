@@ -21,11 +21,14 @@ test.describe('weekly menu and shared shopping list (real backend)', () => {
     await page.goto('/recipes/new');
     await page.getByLabel('Título').fill(title);
     await page.getByLabel('Raciones', { exact: true }).fill('2');
+    // Leaving a paste box splits it into rows.
     await page.getByLabel('Pega aquí los ingredientes').fill(ingredients);
+    await page.getByLabel('Pega aquí los ingredientes').blur();
     const lines = ingredients.split('\n').length;
-    await page.getByRole('button', { name: `Separar en ${lines} filas` }).click();
+    await expect(page.getByLabel(`Ingrediente ${lines}`)).toBeVisible();
     await page.getByLabel('Pega aquí los pasos').fill('1. Cocinar.\n2. Servir.');
-    await page.getByRole('button', { name: 'Separar en 2 filas' }).click();
+    await page.getByLabel('Pega aquí los pasos').blur();
+    await expect(page.getByLabel('Paso 2')).toHaveValue('Servir.');
     await page.getByRole('button', { name: 'Guardar receta' }).click();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   }
