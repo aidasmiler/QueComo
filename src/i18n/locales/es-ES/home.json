@@ -15,7 +15,13 @@
   },
   "recipesCard": {
     "title": "Tu recetario",
-    "body": "Guarda las recetas de casa y ajusta las cantidades a cuántos vais a comer. El menú semanal y la lista de la compra llegarán en las próximas entregas.",
+    "body": "Guarda las recetas de casa, ajusta las cantidades a cuántos vais a comer y añádelas al menú con un toque.",
     "action": "Ir a recetas"
+  },
+  "todayCard": {
+    "title": "Hoy en el menú",
+    "empty": "Aún no hay nada planificado para hoy.",
+    "plan": "Ver el menú",
+    "shopping": "Lista de la compra"
   }
 }

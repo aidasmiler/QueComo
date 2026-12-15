@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useActiveHousehold } from '@/features/households/active-household';
+import { TodayMenuCard } from '@/features/planner/today-card';
 import { useProfile } from '@/features/profile/hooks';
 import { formatDate } from '@/lib/utils/format';
 import { dayPart } from './greeting';
@@ -44,6 +45,7 @@ export function HomePage() {
       </section>
 
       <div className="grid gap-6 md:grid-cols-2">
+        <TodayMenuCard />
         {active && (
           <Card className="flex flex-col gap-4">
             <div className="flex items-center gap-3">

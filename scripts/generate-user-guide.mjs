@@ -13,6 +13,7 @@ const guides = {
   'GETTING_STARTED.md': ['gettingStarted'],
   'HOUSEHOLDS.md': ['households', 'invitations'],
   'RECIPES.md': ['recipes', 'servings', 'equipment', 'history', 'classification'],
+  'MENU_AND_SHOPPING.md': ['planner', 'shopping'],
   'INSTALLATION.md': ['install'],
   'SETTINGS.md': ['language'],
   'FAQ.md': ['faq'],

@@ -21,6 +21,9 @@ import { PreferencesPage } from '@/features/profile/preferences-page';
 import { RecipeDetailPage } from '@/features/recipes/recipe-detail-page';
 import { ImportDraftPage, RecipeFormPage } from '@/features/recipes/recipe-form-page';
 import { RecipesPage } from '@/features/recipes/recipes-page';
+import { PlannerPage } from '@/features/planner/planner-page';
+import { GenerateShoppingPage } from '@/features/shopping/generate-page';
+import { ShoppingPage } from '@/features/shopping/shopping-page';
 import { PrivacyPage } from '@/features/profile/privacy-page';
 import { ProfilePage } from '@/features/profile/profile-page';
 import { NotFoundScreen } from './error-screen';
@@ -61,6 +64,9 @@ export const router = createBrowserRouter([
                   { path: '/kitchen', element: <KitchenPage /> },
                   { path: '/recipes/:recipeId', element: <RecipeDetailPage /> },
                   { path: '/recipes/:recipeId/edit', element: <RecipeFormPage /> },
+                  { path: '/planner', element: <PlannerPage /> },
+                  { path: '/shopping', element: <ShoppingPage /> },
+                  { path: '/shopping/generate', element: <GenerateShoppingPage /> },
                   { path: '/profile', element: <ProfilePage /> },
                   { path: '/profile/edit', element: <EditProfilePage /> },
                   { path: '/profile/preferences', element: <PreferencesPage /> },
