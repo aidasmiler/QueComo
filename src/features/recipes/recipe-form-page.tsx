@@ -64,6 +64,7 @@ import {
 import { ImportReview, TextImportEntry } from './import/recipe-text-import';
 import { useDraftAutosave } from './import/use-draft-autosave';
 import { ClassificationSummary } from './recipe-classification';
+import { RecipeHouseholdNotice, RecipeHouseholdScope } from './recipe-household';
 import { ClassificationContext, useRecipeClassification } from './recipe-classification-state';
 import { clearDraft, readDraft, writeDraft, type RecipeDraft } from './recipe-drafts';
 import { RecipeDetails } from './recipe-form-details';
@@ -145,7 +146,11 @@ function EditRecipe({ recipeId }: { recipeId: string }) {
   if (recipe.isPending) return <Skeleton className="h-96 w-full" />;
   if (recipe.isError) return <Alert tone="error">{errorMessage(recipe.error)}</Alert>;
   if (!recipe.data) return <Alert tone="error">{errorMessage(null)}</Alert>;
-  return <RecipeForm recipe={recipe.data} />;
+  return (
+    <RecipeHouseholdScope householdId={recipe.data.household_id}>
+      <RecipeForm recipe={recipe.data} />
+    </RecipeHouseholdScope>
+  );
 }
 
 interface DraftSettings {
@@ -711,6 +716,7 @@ function RecipeForm({
       <PageHeader
         title={recipe ? t('form.editTitle') : saved ? t('drafts.pageTitle') : t('form.newTitle')}
       />
+      {recipe && <RecipeHouseholdNotice householdId={recipe.household_id} />}
       <form
         onSubmit={(event) => void form.handleSubmit(submit, onInvalid)(event)}
         noValidate

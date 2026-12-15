@@ -700,5 +700,9 @@
       "gone": "The suggested photo is no longer available. You can save the recipe without a photo or pick another one.",
       "acceptPost": "Use the post thumbnail"
     }
+  },
+  "household": {
+    "otherNotice": "This recipe belongs to “{{name}}”, not “{{active}}”. Its menu, kitchen and categories are those of “{{name}}”.",
+    "switchTo": "Switch to {{name}}"
   }
 }

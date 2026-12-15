@@ -174,6 +174,7 @@ const LINE = new RegExp(
   String.raw`^\s*${NUMBER_PATTERN}\s*([a-zA-Zñáéíóú.]+)?\s*(?:de\s+|of\s+)?(.*)$`,
   'i',
 );
+const AFTER_NUMBER = new RegExp(String.raw`^\s*${NUMBER_PATTERN}\s*(.*)$`, 'i');
 
 /** "Hinojo 2 bulbos", "Lomos de atún 250g": the amount written after the name (some web pages). */
 const TRAILING = new RegExp(
@@ -228,7 +229,8 @@ export function parseIngredientLine(line: string): ParsedIngredient {
 
   // Written-out or dictated amounts ("media cebolla", "dos cucharadas y media") become digits
   // only for reading the line; the original text is what gets stored and shown.
-  const match = LINE.exec(normaliseSpokenAmount(originalText).text);
+  const text = normaliseSpokenAmount(originalText).text;
+  const match = LINE.exec(text);
   if (!match) return parseTrailing(originalText) ?? { ...fallback, scalable: false };
   const quantity = parseNumber(match[1] ?? '');
   if (quantity === null || quantity <= 0) return { ...fallback, scalable: false };
@@ -237,7 +239,8 @@ export function parseIngredientLine(line: string): ParsedIngredient {
   const rest = (match[3] ?? '').trim();
   const unit = unitOf(maybeUnit);
   const isUnit = unit !== null;
-  const name = isUnit ? rest : [match[2], match[3]].filter(Boolean).join(' ').trim();
+  // Without a unit the whole rest is the name: "2 muslos de pollo" keeps its "de".
+  const name = isUnit ? rest : (AFTER_NUMBER.exec(text)?.[2] ?? '').trim();
   if (!name) return { ...fallback, scalable: false };
   return {
     originalText,

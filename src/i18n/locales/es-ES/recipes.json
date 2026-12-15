@@ -700,5 +700,9 @@
       "gone": "La foto sugerida ya no está disponible. Puedes guardar la receta sin foto o elegir otra.",
       "acceptPost": "Usar miniatura de la publicación"
     }
+  },
+  "household": {
+    "otherNotice": "Esta receta es de «{{name}}», no de «{{active}}». Su menú, su cocina y sus categorías son los de «{{name}}».",
+    "switchTo": "Cambiar a {{name}}"
   }
 }
