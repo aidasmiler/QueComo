@@ -112,6 +112,8 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Notion
 
+Actualizado el 15/12/2026: funcionalidad «Recetas compartidas entre hogares y varios hogares por persona (18)» (Backlog, prioridad media) y decisión «Compartir recetas entre hogares» (Propuesta, ADR 0006).
+
 Actualizado el 01/12/2026 (noche): ficha de entrega «PR #8 · Crear recetas pegando el texto completo o dictándolas» (En revisión, CI correcto, relacionada con Recetario) y estado/próximo paso del dashboard.
 
 Actualizado el 01/12/2026: ficha de entrega «PR #6 · Formulario de recetas simplificado» (En revisión, CI correcto, relacionada con Recetario) y estado/próximo paso del dashboard. Notion no permite consultas SQL en el plan actual: las fichas se localizan con la búsqueda.
