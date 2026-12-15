@@ -23,6 +23,7 @@ export const LIMITS = {
   maxImageBytes: 8 * 1024 * 1024,
   maxJsonLdBlocks: 12,
   maxJsonLdChars: 400_000,
+  maxOutlineChars: 60_000,
 } as const;
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
@@ -200,6 +201,12 @@ export interface PageData {
   finalUrl: string;
   jsonLd: string[];
   meta: Record<string, string>;
+  /**
+   * The main content as plain lines: "# " before a heading and "- " before a list item. Many blogs
+   * publish a Schema.org/Recipe without ingredients or steps (or none at all) and only show them in
+   * the article; the app reads them from here (src/domain/recipes/import/page-outline.ts).
+   */
+  outline: string;
 }
 
 const META_KEYS = new Set([
@@ -215,6 +222,94 @@ const META_KEYS = new Set([
   'article:author',
   'description',
 ]);
+
+const NAMED_ENTITIES: Record<string, string> = {
+  nbsp: '\u00a0',
+  frac12: '½',
+  frac14: '¼',
+  frac34: '¾',
+  deg: 'º',
+  ordm: 'º',
+  ordf: 'ª',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  laquo: '«',
+  raquo: '»',
+  rsquo: '’',
+  lsquo: '‘',
+  ldquo: '“',
+  rdquo: '”',
+  ntilde: 'ñ',
+  Ntilde: 'Ñ',
+  aacute: 'á',
+  eacute: 'é',
+  iacute: 'í',
+  oacute: 'ó',
+  uacute: 'ú',
+  Aacute: 'Á',
+  Eacute: 'É',
+  Iacute: 'Í',
+  Oacute: 'Ó',
+  Uacute: 'Ú',
+  uuml: 'ü',
+  ccedil: 'ç',
+  agrave: 'à',
+  egrave: 'è',
+  ograve: 'ò',
+  iexcl: '¡',
+  iquest: '¿',
+};
+
+function decodeText(value: string): string {
+  return decodeAttribute(
+    value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (whole, code: string) => {
+      const point = code.startsWith('#x')
+        ? parseInt(code.slice(2), 16)
+        : code.startsWith('#')
+          ? parseInt(code.slice(1), 10)
+          : null;
+      if (point !== null) return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : '';
+      return NAMED_ENTITIES[code] ?? whole;
+    }),
+  );
+}
+
+/** Elements that never hold the recipe: removed with their content before reading the text. */
+const NOISE =
+  /<(script|style|noscript|template|svg|iframe|form|nav|aside|header|footer|figure|select|button)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+
+/**
+ * The page's main content (the longest <article>, else <main>, else <body>) as plain lines:
+ * headings as "# text", list items as "- text", one line per paragraph or <br>.
+ */
+export function extractOutline(html: string): string {
+  const clean = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(NOISE, ' ');
+  const regions = (tag: string) =>
+    [...clean.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}\\s*>`, 'gi'))].map(
+      (m) => m[1] ?? '',
+    );
+  const longest = (list: string[]) =>
+    list.reduce<string | null>((a, b) => (a === null || b.length > a.length ? b : a), null);
+  const region =
+    longest(regions('article')) ?? longest(regions('main')) ?? regions('body')[0] ?? clean;
+  const text = region
+    .replace(/<h[1-6]\b[^>]*>/gi, '\n# ')
+    .replace(/<\/h[1-6]\s*>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '\n- ')
+    .replace(/<br\s*\/?>|<\/?(p|div|li|ul|ol|tr|table|section|dd|dt|blockquote)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ');
+  const lines: string[] = [];
+  let size = 0;
+  for (const raw of decodeText(text).split('\n')) {
+    const line = raw.replace(/\s+/g, ' ').trim();
+    if (!line || line === '-' || line === '#') continue;
+    size += line.length + 1;
+    if (size > LIMITS.maxOutlineChars) break;
+    lines.push(line);
+  }
+  return lines.join('\n');
+}
 
 function decodeAttribute(value: string): string {
   return value
@@ -250,8 +345,15 @@ export function extractPage(html: string, finalUrl: string): PageData {
     if (META_KEYS.has(key) && content && !(key in meta)) meta[key] = content.slice(0, 2000);
   }
   const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
-  if (title) meta.title = decodeAttribute(title.trim()).slice(0, 300);
-  return { finalUrl, jsonLd, meta };
+  if (title) meta.title = decodeText(title.trim()).slice(0, 300);
+  const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i.exec(html)?.[1];
+  const h1Text = h1
+    ? decodeText(h1.replace(/<[^>]+>/g, ' '))
+        .replace(/\s+/g, ' ')
+        .trim()
+    : '';
+  if (h1Text) meta.h1 = h1Text.slice(0, 300);
+  return { finalUrl, jsonLd, meta, outline: extractOutline(html) };
 }
 
 // --- HTTP handler ----------------------------------------------------------------------------

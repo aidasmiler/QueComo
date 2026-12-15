@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Crear una receta pide menos decisiones (revisión UI/UX del 15/12): «Pegar receta o enlace» sustituye a «Pegar receta completa» y «Pegar enlace» y reconoce solo si lo pegado es un enlace («Importar receta») o un texto («Rellenar el formulario»); una nota corta compartida con el enlace («Mira esta receta») no se toma como título. Los ingredientes y pasos se escriben uno por línea y se separan solos al salir del recuadro, sin «Separar» ni «Añadir uno a uno»; la separación espera a que se levante el dedo para que la página no se mueva bajo el toque. Los diálogos ya no ofrecen «Guardar para revisar después»: tras pegar o dictar, «Seguir más tarde» en la barra inferior la deja en «Por revisar». El aviso tras rellenar ocupa menos (sin «Entendido», con cerrar, «Texto original» y «Deshacer»). La clasificación ya no muestra «N sugerencias por revisar» y su botón se llama «Cambiar». En el móvil, crear, editar y revisar una receta ocultan la barra de navegación inferior.
+
+### Corregido
+
+- Importar desde una web: muchas webs de recetas (p. ej. blogs de WordPress) publican los datos estructurados solo con el título, la foto y los tiempos, y ponen los ingredientes y la preparación en el texto del artículo. Ahora, cuando faltan, se leen de los apartados «Ingredientes» y «Preparación» del artículo (con sus variantes y erratas, como «Ingredienes»), junto con las notas. Una web sin datos estructurados también se importa si su artículo tiene ingredientes y pasos. Requiere desplegar de nuevo `import-recipe-url` (ya desplegada en el proyecto de pruebas).
+- Importar desde una web (caso Lékué): los pasos numerados ya no incluyen los enlaces a otras recetas que la web pone al final; la descripción ya no arrastra estilos CSS; el tiempo total suma preparación y cocción aunque una de las dos sea 0; y los ingredientes con la cantidad detrás del nombre («Hinojo 2 bulbos», «Lomos de atún 250g», «Puerro ½ ud») se leen con cantidad y se escalan.
+
 ### Añadido
 
 - Varios hogares (18a): una receta usa siempre su propio hogar. Al abrirla desde un enlace o tras cambiar de hogar, su cocina, sus categorías y «Añadir al menú» son los de su hogar, y un aviso dice «Esta receta es de «Pareja», no de «Familia»» con el botón «Cambiar a Pareja». Si cambias de hogar con una receta abierta, vuelves al recetario del nuevo hogar.

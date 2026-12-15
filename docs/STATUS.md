@@ -2,6 +2,8 @@
 
 _Última actualización: 2026-12-15 (Claude Code en la nube)._
 
+**15/12 · Crear recetas más simple** (rama `claude/project-thread-auhqan`, sin migración): primera entrega de la revisión UI/UX (documento https://claude.ai/artifact/3th7Y4gRMknd3z7DdntmaY, maquetas https://claude.ai/artifact/74MBAUbzbVj8kaQRGzPZFB). Implementado y probado: `npm run check` ✔ (194 unitarias) y E2E completos con el Supabase de pruebas desde la nube ✔ (42/42, Pixel 7 y escritorio). Pendiente: validación de Aída en la Deploy Preview y en iPhone real. Siguiente propuesto: entrada única con revisión sobre la receta (PR A) y formulario a mano como una nota (PR B).
+
 ## Resumen
 
 PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catálogos, equipamiento e historial**), PR #4 (**clasificación inteligente**) y PR #5 (**restricciones alimentarias en el recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. **Formulario de recetas simplificado** (§106, PR #6, integrada en `main` el 01/12, rama `claude/project-thread-gcgzsl`, ADR 0009): sin migración; CI completo en verde. En revisión: **texto completo y dictado por voz** (§107, PR #8, rama `claude/project-thread-83o0uf`, ADR 0010): sin migración. En revisión, apilada sobre la #8: **guardar recetas para revisar después** (P0, rama `claude/project-thread-wy2f4c`, ADR 0011): **requiere la migración `20261202120000_recipe_import_drafts.sql`**. Siguen P1 (importar desde una web con Schema.org/Recipe y foto, con una Edge Function) y P2 (enlaces de TikTok/YouTube por oEmbed).
@@ -38,6 +40,15 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 - E2E `tests/e2e/multi-household.spec.ts` contra el proyecto de pruebas, en Pixel 7 y escritorio ✔: una persona en «Pareja» (con microondas) y «Familia» (solo horno); la receta de Pareja abierta con Familia activo dice «Puedo prepararla», muestra el aviso, se añade al menú de Pareja y se edita sin error; «Cambiar a Pareja» quita el aviso; cambiar de hogar con la receta abierta vuelve al recetario. Sin el arreglo, la misma prueba falla (usa la cocina de Familia).
 - Capturas en `docs/screenshots/multi-household/`.
+
+### 2026-12-15 · recetas web cuyo JSON-LD no trae ingredientes ni pasos (rama `claude/project-thread-6peimk`)
+
+- Fallo real (Aída): Factor Gastronòmic, pizza de burrata y tomate seco: se importaban título, foto y tiempos, pero no ingredientes ni pasos (solo están en el artículo). Ver adenda del ADR 0012.
+- `npm run check` ✔ (unit 199; 5 nuevas en `web-import.test.ts` con una página sintética de la misma forma, incluida la errata «Ingredienes»).
+- Función `import-recipe-url` v3 desplegada en el proyecto de pruebas (incluye también el oEmbed de la PR #11, que ya estaba desplegado) y llamada de verdad con una sesión de prueba: devuelve el esquema del artículo con 6 ingredientes y 8 pasos de esa receta.
+- Segundo caso (Aída, 15:27): Lékué, atún al hinojo. Se importaba, pero con 4 «pasos» que eran enlaces a otras recetas, CSS en la descripción, sin tiempo y con todos los ingredientes «sin cantidad». Corregido en `schema-org.ts` y `quantity.ts` (cantidad detrás del nombre); `npm run check` ✔ (201 unitarias). Recorrido real de la app compilada contra el proyecto de pruebas (Chromium móvil, función desplegada): 7 pasos, 10 min, 2 raciones y los 6 ingredientes con cantidad salvo «Sal al gusto». La foto no se pudo ver desde la nube (lekue.com bloqueado por la red del entorno).
+- Regresión: las 5 webs reales ya importadas antes en pruebas (BBC Good Food, Directo al Paladar ×2, Sabores y Momentos, La Ragazza col Mattarello) dan exactamente el mismo borrador con el código de `main` y con el de esta rama (comparación automática con la función desplegada).
+- Pendiente: validación de Aída en la preview.
 
 ### 2026-12-15 · menú semanal y lista de la compra (nube Linux, Chromium de Playwright, Supabase de pruebas)
 
@@ -121,7 +132,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 - Bundle JS en un solo chunk: dividir por rutas cuando llegue el menú.
 - Al reducir raciones el nombre del ingrediente no cambia de número («1 cebollas»).
 - Netlify solo crea Deploy Previews para PR cuya base es `main`: una PR apilada sobre otra rama no tiene preview.
-- La nube de Claude Code no alcanza `*.supabase.co` ni las previews de Netlify: las pruebas con backend se ejecutan en CI.
+- La nube de Claude Code alcanza el Supabase de pruebas (`hbdcxaynxkaidqdsqdqv.supabase.co`) desde el 15/12: los E2E con backend se pueden ejecutar también en la nube (`E2E_BACKEND=1`). Las previews de Netlify siguen sin ser accesibles.
 - Los usuarios de prueba creados por E2E/integración no se borran automáticamente.
 - Límites actuales de los planes gratuitos (Netlify, Supabase, GitHub Actions) pendientes de verificar en sus páginas oficiales y documentar con cifras.
 

@@ -100,7 +100,7 @@
     "photoUploaded": "Photo updated",
     "photoTooBig": "The image is too large. Try another one.",
     "ingredients": "Ingredients",
-    "ingredientsHint": "Write each ingredient as you'd say it: “400 g rice”, “2 onions”, “salt to taste”. We split out the quantity when it's safe.",
+    "ingredientsHint": "One per line, as you’d say it: “400 g rice”, “salt to taste”.",
     "ingredientLine": "Ingredient {{number}}",
     "addIngredient": "Add ingredient",
     "pasteIngredients": "Paste the ingredients here",
@@ -155,10 +155,6 @@
     "pasteIngredientsPlaceholder": "400 g rice\n2 onions\nSalt to taste",
     "pasteStepsPlaceholder": "1. Chop the onion.\n2. Fry for 10 minutes.\n3. Add the rice.",
     "pasteMore": "Paste more",
-    "split": "Split",
-    "splitCount_one": "Split into {{count}} row",
-    "splitCount_other": "Split into {{count}} rows",
-    "addOneByOne": "Add one by one",
     "autoTagsHint": "Tags such as “Quick”, “Easy”, “No oven” or “Air fryer” are worked out from the times, difficulty and utensils.",
     "baseServingsShort": "Servings",
     "baseServingsHintShort": "Quantities are for these servings.",
@@ -202,16 +198,14 @@
     },
     "timersHint": "Minutes for each step, so you have a timer at hand while cooking.",
     "timersNeedSteps": "Write the steps first to add timers to them.",
-    "timersNeedSplit": "Press “Split” on the steps to add a timer to each one.",
+    "timersNeedSplit": "Write the steps (they are split when you leave the box) to add a timer to each one.",
     "timerFor": "Timer {{number}} (min)",
     "quickClass": {
       "title": "Classification",
-      "review": "Review and adjust",
+      "review": "Change",
       "chosen": "Chosen categories and tags",
       "more": "and {{count}} more",
-      "none": "Type the title and ingredients and we will suggest categories and tags.",
-      "pending_one": "{{count}} suggestion to review",
-      "pending_other": "{{count}} suggestions to review"
+      "none": "Type the title and ingredients and we will suggest categories and tags."
     },
     "draft": {
       "title": "You have an unfinished recipe",
@@ -236,7 +230,8 @@
         "blocked": "The site hosting that image does not allow showing it in other apps. Try another link or use “Upload photo”.",
         "unreachable": "The image could not be loaded. Check the link or use “Upload photo”."
       }
-    }
+    },
+    "stepsBoxHint": "One per line, or numbered (1., 2.…). We split them when you leave the box."
   },
   "catalog": {
     "searchCategories": "Search categories",
@@ -591,13 +586,9 @@
     },
     "reviewTitleText": "Form filled in from your text",
     "reviewTitleDictation": "Form filled in from your dictation",
-    "filled": "We filled in: {{fields}}.",
-    "nothingFilled": "We didn't find anything to fill in. Check the original text.",
     "kept": "We didn't change what you had already written in: {{fields}}.",
     "checkTitle": "Please check:",
-    "reviewHint": "Review and correct anything you need. Nothing is saved until you tap “Save recipe”.",
     "original": "Original text",
-    "done": "Got it",
     "undo": "Undo",
     "targets": {
       "title": "title",
@@ -630,23 +621,19 @@
       "range": "Check: range",
       "merged": "Check: several ingredients?",
       "unclear": "Check: amount"
-    }
+    },
+    "pasteOrLink": "Paste recipe or link",
+    "pasteOrLinkDescription": "Paste the recipe text or a link to a website, TikTok or YouTube. We sort it out.",
+    "pasteOrLinkHint": "For an Instagram or TikTok post, paste the link and the post’s text too.",
+    "importLink": "Import recipe",
+    "linkDetected": "This is a link to {{host}}: we’ll read the recipe and keep it in Recipes › To review until you save it.",
+    "closeNotice": "Close notice"
   },
   "drafts": {
-    "saveForLater": "Save to review later",
     "savedForLater": "Saved in Recipes › To review",
     "open": "Open",
-    "pasteLink": "Paste link",
-    "linkTitle": "Save a link",
-    "linkDescription": "Save the recipe as you find it and review it another day. You don't have to wait for anything to be read.",
-    "linkLabel": "Recipe link",
-    "captionLabel": "Recipe text or caption (optional)",
-    "captionHint": "For an Instagram, TikTok or YouTube post, paste the description or caption here and we'll split it into ingredients and steps.",
-    "linkHint": "The link goes to Recipes › To review. We always keep the original link.",
-    "saveLink": "Save link",
     "reviewTitleLink": "Form filled with the text from the link",
     "reviewHint": "Check and fix anything you need. You can save the recipe now or leave it to review another day.",
-    "reviewHintSaved": "Check and fix anything you need. Your changes are saved to the draft automatically; the recipe is only created when you tap “Save recipe”.",
     "pageTitle": "Recipe to review",
     "panelTitle": "Saved draft",
     "status": {
@@ -701,7 +688,6 @@
     "import": "Import",
     "retry": "Try again",
     "importing": "Reading the page…",
-    "saveAndImport": "Save and import",
     "photo": {
       "accept": "Use photo from the web",
       "suggested": "Suggested photo {{origin}} ({{host}}). Use it, change it or remove it.",
