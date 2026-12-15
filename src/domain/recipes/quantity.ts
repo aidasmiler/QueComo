@@ -123,6 +123,19 @@ const UNIT_ALIASES: Record<string, string> = {
   pounds: 'lb',
 };
 
+/** Words that only say "units": "½ ud", "2 unidades" → a plain count, without a unit. */
+const COUNT_WORDS = new Set([
+  'ud',
+  'uds',
+  'u',
+  'unidad',
+  'unidades',
+  'unit',
+  'units',
+  'pieza',
+  'piezas',
+]);
+
 function unitOf(word: string): string | null {
   const lower = word.toLowerCase();
   if ((UNITS as readonly string[]).includes(lower)) return lower;
@@ -162,6 +175,40 @@ const LINE = new RegExp(
   'i',
 );
 
+/** "Hinojo 2 bulbos", "Lomos de atún 250g": the amount written after the name (some web pages). */
+const TRAILING = new RegExp(
+  String.raw`^(?<name>\p{L}[^\d½⅓⅔¼¾⅕⅛]*?)\s+${NUMBER_PATTERN}\s*(?<word>[a-zA-Zñáéíóú]+)?\.?\s*$`,
+  'iu',
+);
+
+const lowerFirst = (text: string) => text.charAt(0).toLocaleLowerCase() + text.slice(1);
+
+function parseTrailing(originalText: string): ParsedIngredient | null {
+  const match = TRAILING.exec(originalText);
+  const head = match?.groups?.name
+    ?.trim()
+    .replace(/[,:;-]$/, '')
+    .trim();
+  const quantity = match ? parseNumber(match[2] ?? '') : null;
+  if (!match || !head || /\s(de|of)$/i.test(head) || quantity === null || quantity <= 0)
+    return null;
+  const word = match.groups?.word ?? '';
+  // "Cuece la pasta durante 10 minutos": a sentence with a time, not an ingredient.
+  if (
+    head.split(/\s+/).length > 6 ||
+    /^(min|mins|minutos?|minutes?|h|horas?|hours?|seg|segundos?|seconds?|grados?|degrees?)$/i.test(
+      word,
+    )
+  )
+    return null;
+  const unit = word ? unitOf(word) : null;
+  const name =
+    !word || unit !== null || COUNT_WORDS.has(word.toLowerCase())
+      ? head
+      : `${word} de ${lowerFirst(head)}`;
+  return { originalText, name, quantity, unit, scalable: true };
+}
+
 /**
  * Splits an ingredient line into quantity, unit and name, keeping the original text.
  * "400 g de arroz" → 400, "g", "arroz". "2 cebollas" → 2, null, "cebollas". "Sal al gusto" → not
@@ -182,7 +229,7 @@ export function parseIngredientLine(line: string): ParsedIngredient {
   // Written-out or dictated amounts ("media cebolla", "dos cucharadas y media") become digits
   // only for reading the line; the original text is what gets stored and shown.
   const match = LINE.exec(normaliseSpokenAmount(originalText).text);
-  if (!match) return { ...fallback, scalable: false };
+  if (!match) return parseTrailing(originalText) ?? { ...fallback, scalable: false };
   const quantity = parseNumber(match[1] ?? '');
   if (quantity === null || quantity <= 0) return { ...fallback, scalable: false };
 

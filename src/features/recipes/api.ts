@@ -358,6 +358,7 @@ export async function fetchRecipePage(url: string): Promise<PageData> {
     finalUrl: typeof result.finalUrl === 'string' ? result.finalUrl : url,
     jsonLd: result.jsonLd.filter((b): b is string => typeof b === 'string'),
     meta: (result.meta ?? {}) as Record<string, string>,
+    outline: typeof result.outline === 'string' ? result.outline : '',
   };
 }
 
