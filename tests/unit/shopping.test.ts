@@ -66,6 +66,8 @@ describe('names and units', () => {
     expect(normaliseName('nueces')).toBe(normaliseName('nuez'));
     expect(normaliseName('Cebolla (grande), picada')).toBe(normaliseName('cebolla'));
     expect(normaliseName('arroz')).toBe('arroz');
+    expect(normaliseName('Sal al gusto')).toBe('sal');
+    expect(normaliseName('pimienta c.s.')).toBe('pimienta');
     expect(normaliseName('tomate triturado')).not.toBe(normaliseName('tomate'));
     expect(normaliseName('leche de avena')).not.toBe(normaliseName('leche de vaca'));
   });
@@ -144,7 +146,7 @@ describe('generateShoppingItems (§10.1 examples)', () => {
         ['harina', 200, 'g'],
         ['leche de vaca', 200, 'ml'],
         ['tomate fresco', 1, null],
-        ['sal', null, null],
+        ['sal al gusto', null, null],
         ['perejil', 1, 'ramita', { optional: true }],
       ]),
     ],
@@ -262,5 +264,15 @@ describe('itemNotice (§10.3)', () => {
     expect(itemNotice({ ...base, status: 'bought', sources: [] })).toEqual({
       kind: 'not_in_menu',
     });
+  });
+});
+
+describe('unitLabel', () => {
+  it('pluralises counted units but never symbols', async () => {
+    const { unitLabel } = await import('@/domain/shopping/units');
+    expect(unitLabel('diente', 4)).toBe('dientes');
+    expect(unitLabel('cucharada', 1)).toBe('cucharada');
+    expect(unitLabel('cucharada', 1.5)).toBe('cucharadas');
+    expect(unitLabel('g', 700)).toBe('g');
   });
 });

@@ -6,10 +6,15 @@
  * "leche de avena", stay apart. Nothing is merged because names merely look alike.
  */
 
+/** Amount words that are not part of the product ("sal al gusto" is just "sal"). */
+const QUALITATIVE =
+  /(?:^|\s)(?:al gusto|a gusto|c\.?\s?s\.?|cantidad (?:suficiente|necesaria)|to taste|as needed)(?=\s|$|[.,;])/gi;
+
 /** "Cebolla (grande), picada" → "Cebolla". Keeps accents and case for display. */
 export function cleanName(name: string): string {
   return name
     .replace(/\([^)]*\)/g, ' ')
+    .replace(QUALITATIVE, ' ')
     .split(/[,;]/)[0]!
     .replace(/\s+/g, ' ')
     .trim();

@@ -71,6 +71,16 @@ const OTHER: Record<string, string> = {
   slices: 'slice',
 };
 
+const PLURAL: Record<string, string> = {};
+for (const [alias, singular] of Object.entries(OTHER)) {
+  if (alias.startsWith(singular)) PLURAL[singular] = alias; // skips abbreviations ("cdas")
+}
+
+/** "diente" → "dientes" when the amount isn't one; symbols ("g", "ml") never change. */
+export function unitLabel(unit: string, quantity: number): string {
+  return quantity === 1 ? unit : (PLURAL[unit] ?? unit);
+}
+
 export function canonicalUnit(unit: string | null | undefined): CanonicalUnit {
   const key = (unit ?? '').trim().toLowerCase().replace(/\.$/, '');
   if (!key || PLAIN.has(key)) return { family: 'count', unit: null, factor: 1 };

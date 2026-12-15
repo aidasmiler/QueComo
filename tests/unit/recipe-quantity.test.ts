@@ -42,6 +42,11 @@ describe('parseIngredientLine', () => {
       unit: null,
       name: 'cebollas',
     });
+    expect(parseIngredientLine('2 muslos de pollo')).toMatchObject({
+      quantity: 2,
+      unit: null,
+      name: 'muslos de pollo',
+    });
     expect(parseIngredientLine('1/2 cucharadita de comino')).toMatchObject({
       quantity: 0.5,
       unit: 'cucharadita',

@@ -93,6 +93,8 @@
     "confirm_other": "Crear la lista con {{count}} productos",
     "confirmUpdate_one": "Actualizar la lista ({{count}} producto)",
     "confirmUpdate_other": "Actualizar la lista ({{count}} productos)",
-    "done": "Lista lista: {{added}} nuevos, {{updated}} actualizados"
+    "created_one": "Lista creada con {{count}} producto",
+    "created_other": "Lista creada con {{count}} productos",
+    "updated": "Lista actualizada: {{added}} añadidos, {{updated}} cambiados"
   }
 }

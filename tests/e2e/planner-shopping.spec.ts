@@ -5,6 +5,18 @@ import { backendEnabled, expectNoHorizontalOverflow, signUp, uniqueEmail } from 
 test.describe('weekly menu and shared shopping list (real backend)', () => {
   test.skip(!backendEnabled, 'Set E2E_BACKEND=1 to run against the test Supabase project');
 
+  // Today's "Añadir" button for a meal: the day view on phones, today's cell in the week grid.
+  const todayLabel = new Intl.DateTimeFormat('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date());
+  const addTo = (page: Page, meal: string) =>
+    page
+      .getByRole('button', { name: new RegExp(`^Añadir a ${meal}( · ${todayLabel})?$`) })
+      .filter({ visible: true })
+      .first();
+
   async function createRecipe(page: Page, title: string, ingredients: string) {
     await page.goto('/recipes/new');
     await page.getByLabel('Título').fill(title);
@@ -41,21 +53,16 @@ test.describe('weekly menu and shared shopping list (real backend)', () => {
     // Planner: today's lunch gets the second recipe in two taps, plus a free-text note.
     await owner.goto('/planner');
     await expect(owner.getByText('Arroz con verduras').filter({ visible: true })).toBeVisible();
-    await owner
-      .getByRole('button', { name: /^Añadir a Comida/ })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await addTo(owner, 'Comida').click();
     await owner.getByRole('button', { name: /Tortilla/ }).click();
     await expect(owner.getByText('«Tortilla» añadido al menú')).toBeVisible();
-    await owner
-      .getByRole('button', { name: /^Añadir a Merienda/ })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await addTo(owner, 'Merienda').click();
     await owner.getByRole('searchbox').fill('Fruta');
     await owner.getByRole('button', { name: 'Añadir «Fruta» como nota' }).click();
-    await expect(owner.getByText('Fruta').filter({ visible: true })).toBeVisible();
+    await expect(owner.getByText('«Fruta» añadido al menú')).toBeVisible();
+    await expect(
+      owner.getByRole('button', { name: 'Fruta' }).filter({ visible: true }),
+    ).toBeVisible();
     await expectNoHorizontalOverflow(owner);
 
     // Shopping: generated from the menu, amounts added within the same unit family.
@@ -89,21 +96,16 @@ test.describe('weekly menu and shared shopping list (real backend)', () => {
     await expect(member).toHaveURL(/\/$/);
     await member.goto('/shopping');
     await member.getByRole('checkbox', { name: 'Marcar «Arroz» como comprado' }).click();
-    await expect(
-      member.getByRole('checkbox', { name: 'Devolver «Arroz» a la lista' }),
-    ).toBeVisible();
+    await expect(member.getByRole('button', { name: /1 comprado o en casa/ })).toBeVisible();
 
     await owner.goto('/shopping');
     await expect(owner.getByRole('button', { name: /1 comprado o en casa/ })).toBeVisible();
 
     // The menu grows: regenerating keeps the purchase and says what is missing; no duplicates.
     await owner.goto('/planner');
-    await owner
-      .getByRole('button', { name: /^Añadir a Desayuno/ })
-      .filter({ visible: true })
-      .first()
-      .click();
+    await addTo(owner, 'Desayuno').click();
     await owner.getByRole('button', { name: /Arroz con verduras/ }).click();
+    await expect(owner.getByText('«Arroz con verduras» añadido al menú')).toBeVisible();
     await owner.goto('/shopping');
     await owner.getByRole('button', { name: 'Actualizar desde el menú' }).click();
     await owner.getByRole('button', { name: /Actualizar la lista/ }).click();

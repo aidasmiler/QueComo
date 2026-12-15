@@ -111,7 +111,11 @@ function GenerateForm({ list, week }: { list: ShoppingList | null; week: string 
         excluded: relevant,
         items: result.items,
       });
-      toast.show(t('generate.done', { added: summary.added, updated: summary.updated }));
+      toast.show(
+        list
+          ? t('generate.updated', { added: summary.added, updated: summary.updated })
+          : t('generate.created', { count: summary.added }),
+      );
       void navigate(`/shopping?list=${target.id}`);
     } catch (error) {
       toast.show(errorMessage(error), 'error');

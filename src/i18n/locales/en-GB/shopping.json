@@ -93,6 +93,8 @@
     "confirm_other": "Create the list with {{count}} items",
     "confirmUpdate_one": "Update the list ({{count}} item)",
     "confirmUpdate_other": "Update the list ({{count}} items)",
-    "done": "List ready: {{added}} new, {{updated}} updated"
+    "created_one": "List created with {{count}} item",
+    "created_other": "List created with {{count}} items",
+    "updated": "List updated: {{added}} added, {{updated}} changed"
   }
 }
