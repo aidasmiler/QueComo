@@ -4,6 +4,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Crear una receta pide menos decisiones (revisión UI/UX del 15/12): «Pegar receta o enlace» sustituye a «Pegar receta completa» y «Pegar enlace» y reconoce solo si lo pegado es un enlace («Importar receta») o un texto («Rellenar el formulario»); una nota corta compartida con el enlace («Mira esta receta») no se toma como título. Los ingredientes y pasos se escriben uno por línea y se separan solos al salir del recuadro, sin «Separar» ni «Añadir uno a uno»; la separación espera a que se levante el dedo para que la página no se mueva bajo el toque. Los diálogos ya no ofrecen «Guardar para revisar después»: tras pegar o dictar, «Seguir más tarde» en la barra inferior la deja en «Por revisar». El aviso tras rellenar ocupa menos (sin «Entendido», con cerrar, «Texto original» y «Deshacer»). La clasificación ya no muestra «N sugerencias por revisar» y su botón se llama «Cambiar». En el móvil, crear, editar y revisar una receta ocultan la barra de navegación inferior.
+
 ### Añadido
 
 - Fotos de receta por enlace (ADR 0014): «Usar foto de la web» en una receta importada y «Usar enlace de imagen» junto a «Subir foto» en Nueva receta, Editar receta y borradores. La foto se muestra directamente desde su dirección HTTPS, sin copiarla a Storage; la elección se conserva en el borrador. Si el enlace es una página web, el servidor bloquea la imagen o no responde, se explica y se puede corregir o subir una foto. Si deja de cargar, la receta muestra el marcador de «sin foto» y se puede sustituir. «Subir foto» ofrece cámara y galería en iPhone y Android. Requiere la migración `20261202220000_recipe_photo_url.sql` (añade `photo_url`; `photo_source_url` queda obsoleta).

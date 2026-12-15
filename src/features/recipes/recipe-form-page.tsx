@@ -489,10 +489,6 @@ function RecipeForm({
       toast.show(errorMessage(e), 'error');
     }
   };
-  const saveTextForLater = (next: RecipeImportDraft) => {
-    const state = importInto(form.getValues(), next);
-    void saveForLater(state.after, state, next.source.method, next.source.originalText);
-  };
   const saveLinkForLater = (url: string, caption: RecipeImportDraft | null, importNow: boolean) => {
     const current = form.getValues();
     const base = current.sourceUrl.trim() ? current : { ...current, sourceUrl: url };
@@ -749,18 +745,13 @@ function RecipeForm({
           (imported && showReview ? (
             <ImportReview
               draft={imported.draft}
-              filled={imported.filled}
               kept={imported.kept}
               onUndo={saved ? undefined : undoImport}
-              onClose={() => (saved ? setShowReview(false) : setImported(null))}
-              onSaveForLater={saved ? undefined : saveReviewedForLater}
-              saving={createDraft.isPending}
-              hint={saved ? t('drafts.reviewHintSaved') : undefined}
+              onClose={() => setShowReview(false)}
             />
           ) : (
             <TextImportEntry
               onDraft={applyImport}
-              onSaveForLater={saved ? undefined : saveTextForLater}
               onSaveLink={saved ? undefined : saveLinkForLater}
               saving={createDraft.isPending}
               title={saved ? t('drafts.pasteTitle') : undefined}
@@ -863,15 +854,12 @@ function RecipeForm({
               name="ingredientsPaste"
               control={form.control}
               label={t('form.pasteIngredients')}
-              hint={t('form.pasteHint')}
               placeholder={t('form.pasteIngredientsPlaceholder')}
               split={splitIngredientLines}
               onSplit={(lines) => {
                 ingredients.replace(lines.map((text) => ({ text, optional: false })));
                 form.setValue('ingredientsPaste', '');
               }}
-              manualLabel={t('form.addOneByOne')}
-              onManual={() => ingredients.append({ text: '', optional: false })}
             />
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -944,15 +932,13 @@ function RecipeForm({
               name="stepsPaste"
               control={form.control}
               label={t('form.pasteSteps')}
-              hint={t('form.pasteStepsHint')}
+              hint={t('form.stepsBoxHint')}
               placeholder={t('form.pasteStepsPlaceholder')}
               split={splitSteps}
               onSplit={(bodies) => {
                 steps.replace(bodies.map((body) => ({ body, timer: '' })));
                 form.setValue('stepsPaste', '');
               }}
-              manualLabel={t('form.addOneByOne')}
-              onManual={() => steps.append({ body: '', timer: '' })}
             />
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -994,7 +980,7 @@ function RecipeForm({
           errorSections={errorSections}
         />
 
-        <div className="bg-bg/95 border-border/70 pb-safe fixed inset-x-0 bottom-16 z-20 border-t px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
+        <div className="bg-bg/95 border-border/70 pb-safe fixed inset-x-0 bottom-0 z-20 border-t px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mx-auto flex max-w-5xl justify-end gap-2">
             {saved ? (
               <Button
@@ -1006,6 +992,16 @@ function RecipeForm({
                     void navigate('/recipes');
                   });
                 }}
+              >
+                {t('drafts.later')}
+              </Button>
+            ) : !recipe && imported ? (
+              // An imported recipe is not thrown away on leaving: it waits in «Por revisar».
+              <Button
+                type="button"
+                variant="ghost"
+                loading={createDraft.isPending}
+                onClick={saveReviewedForLater}
               >
                 {t('drafts.later')}
               </Button>
@@ -1160,7 +1156,11 @@ function RowActions({
   );
 }
 
-/** Inline paste box shown while a list is empty: paste everything, then split into rows. */
+/**
+ * Box shown while a list is empty: type or paste everything, one per line. When the person
+ * leaves the box, the lines become rows on their own (no «Separar» step to discover); saving
+ * also takes the text still in the box. Switching to another app does not count as leaving.
+ */
 function BulkEntry({
   name,
   control,
@@ -1169,47 +1169,66 @@ function BulkEntry({
   placeholder,
   split,
   onSplit,
-  manualLabel,
-  onManual,
 }: {
   name: 'ingredientsPaste' | 'stepsPaste';
   control: Control<RecipeFormValues>;
   label: string;
-  hint: string;
+  hint?: string;
   placeholder: string;
   split: (text: string) => string[];
   onSplit: (items: string[]) => void;
-  manualLabel: string;
-  onManual: () => void;
 }) {
-  const { t } = useTranslation('recipes');
   const { field } = useController({ control, name });
-  const items = split(field.value);
   const id = `${name}-hint`;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <Textarea
         aria-label={label}
-        aria-describedby={id}
+        aria-describedby={hint ? id : undefined}
         placeholder={placeholder}
-        rows={8}
+        rows={6}
         {...field}
+        onBlur={() => {
+          field.onBlur();
+          if (!document.hasFocus()) return;
+          const items = split(field.value);
+          if (items.length) afterPointerRelease(() => onSplit(items));
+        }}
       />
-      <p id={id} className="text-fg-muted text-sm">
-        {hint}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" disabled={items.length === 0} onClick={() => onSplit(items)}>
-          <ClipboardPaste aria-hidden="true" />
-          {items.length ? t('form.splitCount', { count: items.length }) : t('form.split')}
-        </Button>
-        <Button type="button" variant="ghost" onClick={onManual}>
-          <Plus aria-hidden="true" />
-          {manualLabel}
-        </Button>
-      </div>
+      {hint && (
+        <p id={id} className="text-fg-muted text-sm">
+          {hint}
+        </p>
+      )}
     </div>
   );
+}
+
+let pointerDown = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => (pointerDown = true), true);
+  document.addEventListener('pointerup', () => (pointerDown = false), true);
+  document.addEventListener('pointercancel', () => (pointerDown = false), true);
+}
+
+/**
+ * Runs `fn` once the tap that moved the focus away has finished. Turning a text box into rows
+ * changes the page's height: doing it while the finger is still down would move whatever the
+ * person was tapping (another field, «Añadir más detalles») from under the finger.
+ */
+function afterPointerRelease(fn: () => void) {
+  if (!pointerDown) {
+    fn();
+    return;
+  }
+  const done = () => {
+    window.removeEventListener('pointerup', done, true);
+    window.removeEventListener('pointercancel', done, true);
+    // After the click that follows pointerup has been dispatched.
+    window.setTimeout(fn, 0);
+  };
+  window.addEventListener('pointerup', done, true);
+  window.addEventListener('pointercancel', done, true);
 }
 
 function PasteList({
