@@ -239,7 +239,7 @@ Total de la parte privada (18a–18e): unas 5 PR pequeñas; 18b–18d dan ya la 
 ## 11. Lugar en el roadmap
 
 - **No desplaza** 6 (menú), 7 (compra) ni la preparación del piloto (P1–P7). No bloquea la validación de B1.
-- **18a**: propuesta de adelantarla como endurecimiento del piloto, porque Aída (y probablemente otras personas del piloto) estará en dos hogares y hoy puede ver una receta de un hogar con el catálogo del otro. Es pequeña y sin migración. **Pendiente de decisión.**
+- **18a**: propuesta de adelantarla como endurecimiento del piloto, porque Aída (y probablemente otras personas del piloto) estará en dos hogares y hoy puede ver una receta de un hogar con el catálogo del otro. Es pequeña y sin migración. **Decidido por Aída el 15/12: sí, después de la PR #13.**
 - **18b–18d** (compartir): prioridad **media**, durante la beta, cuando B1 esté abierto y menú y compra integrados. Encaja antes de ampliar a B2 (más familias = más hogares). Su orden respecto a la despensa (14a–14d) se decide con el uso del piloto.
 - **18e** (variantes): después de 18d, cuando se haya usado compartir.
 - **19** (biblioteca pública): «Más adelante», sin fecha.

@@ -90,7 +90,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Decisiones pendientes
 
-- **Varios hogares y recetas compartidas (15/12, análisis sin código)**: ver `docs/RECIPE_SHARING.md` y ADR 0006 (ampliación). Decisiones D1–D8 pendientes; la principal (D1) es adelantar 18a, una PR pequeña sin migración que evita ver o editar una receta de un hogar con el catálogo, la cocina o el menú de otro hogar de la misma persona. 18b–18d (compartir) quedan con prioridad media durante la beta; no desplazan menú, compra ni piloto.
+- **Varios hogares y recetas compartidas (15/12, análisis sin código)**: ver `docs/RECIPE_SHARING.md` y ADR 0006 (ampliación). D1 decidida por Aída (15/12): 18a se adelanta al piloto B1 como PR pequeña sin migración, después de la PR #13 (evita ver o editar una receta de un hogar con el catálogo, la cocina o el menú de otro hogar de la misma persona). D2–D8 pendientes. 18b–18d (compartir) quedan con prioridad media durante la beta; no desplazan menú, compra ni piloto.
 - Proveedor SMTP gratuito para la beta familiar (p. ej. Brevo o Resend en plan gratuito): necesario para confirmar correos y recuperar contraseñas de personas fuera de la organización de Supabase.
 - Protección de `main` en GitHub (puede no estar disponible en repos privados Free).
 - Producción: cuándo crear el segundo proyecto Supabase y cuándo quitar el _Netlify team login_ del contexto de producción.
@@ -98,7 +98,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Problemas conocidos
 
-- Con varios hogares, el detalle y la edición de una receta usan el catálogo y la cocina del hogar activo aunque la receta sea de otro hogar de la persona (categorías, etiquetas y utensilios propios salen como desconocidos; elegir uno al editar da error). Sin fuga de datos (la RLS lo impide). Corrección propuesta: 18a.
+- Con varios hogares, el detalle y la edición de una receta usan el catálogo y la cocina del hogar activo aunque la receta sea de otro hogar de la persona (categorías, etiquetas y utensilios propios salen como desconocidos; elegir uno al editar da error). Sin fuga de datos (la RLS lo impide). Corrección: 18a, adelantada al piloto B1 (D1).
 - PGlite aborta en los `RAISE` de plpgsql: en `db:verify` los casos denegados por excepción (nombre duplicado, equipamiento sin métodos) se confirman por el aborto, no por el código `QC_*`; el código exacto lo comprueban las pruebas de integración.
 - Las estimaciones de tiempo se calculan en el cliente con todos los registros del hogar.
 
