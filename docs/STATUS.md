@@ -34,6 +34,11 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Pruebas ejecutadas
 
+### 2026-12-15 · varios hogares (18a, encima de la PR #13)
+
+- E2E `tests/e2e/multi-household.spec.ts` contra el proyecto de pruebas, en Pixel 7 y escritorio ✔: una persona en «Pareja» (con microondas) y «Familia» (solo horno); la receta de Pareja abierta con Familia activo dice «Puedo prepararla», muestra el aviso, se añade al menú de Pareja y se edita sin error; «Cambiar a Pareja» quita el aviso; cambiar de hogar con la receta abierta vuelve al recetario. Sin el arreglo, la misma prueba falla (usa la cocina de Familia).
+- Capturas en `docs/screenshots/multi-household/`.
+
 ### 2026-12-15 · menú semanal y lista de la compra (nube Linux, Chromium de Playwright, Supabase de pruebas)
 
 - `npm run check` ✔ · `npm run db:verify` ✔ (incluye `db-verify-meal-plan.mjs`) · `npm run build` ✔.

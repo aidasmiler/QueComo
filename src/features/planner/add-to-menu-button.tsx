@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/toast';
 import { today, type MealSlot } from '@/domain/planner/week';
 import { errorMessage } from '@/lib/supabase/errors';
 import { longDay } from './format';
-import { useAddEntries, useHouseholdId } from './hooks';
+import { useAddEntries } from './hooks';
 import { ServingsStepper, SlotPicker } from './slot-picker';
 
 /** "Añadir al menú" from a recipe: pick a day and meal, keep the servings being viewed. */
@@ -15,11 +15,10 @@ export function AddToMenuButton({
   recipe,
   servings: initialServings,
 }: {
-  recipe: { id: string; title: string; archived_at: string | null };
+  recipe: { id: string; household_id: string; title: string; archived_at: string | null };
   servings: number;
 }) {
   const { t, i18n } = useTranslation(['planner', 'common']);
-  const householdId = useHouseholdId();
   const add = useAddEntries();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -35,7 +34,8 @@ export function AddToMenuButton({
     try {
       await add.mutateAsync([
         {
-          household_id: householdId,
+          // Always the recipe's own household: a menu can only hold recipes of its household.
+          household_id: recipe.household_id,
           plan_date: target.date,
           meal_slot: target.slot,
           kind: 'recipe',

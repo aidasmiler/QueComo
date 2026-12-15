@@ -10,6 +10,8 @@ interface ActiveHouseholdState {
 }
 
 const ActiveHouseholdContext = createContext<ActiveHouseholdState | null>(null);
+/** The household the person chose in the switcher, unaffected by any HouseholdScope. */
+const SelectedHouseholdContext = createContext<MyHousehold | null>(null);
 
 const storageKey = (userId: string) => `qc.activeHousehold.${userId}`;
 
@@ -57,8 +59,37 @@ export function ActiveHouseholdProvider({
     [households, active, setActiveId],
   );
   return (
+    <SelectedHouseholdContext.Provider value={active}>
+      <ActiveHouseholdContext.Provider value={value}>{children}</ActiveHouseholdContext.Provider>
+    </SelectedHouseholdContext.Provider>
+  );
+}
+
+/**
+ * Makes everything inside work with the given household (catalog, kitchen, menu…) instead of the
+ * one chosen in the switcher. Used by screens that show something of a known household, such as a
+ * recipe opened from a link while another household is active. Outside the person's households it
+ * changes nothing: the server would not have returned that data anyway.
+ */
+export function HouseholdScope({
+  householdId,
+  children,
+}: {
+  householdId: string;
+  children: ReactNode;
+}) {
+  const parent = useActiveHousehold();
+  const scoped = parent.households.find((h) => h.id === householdId);
+  const value = useMemo(() => (scoped ? { ...parent, active: scoped } : parent), [parent, scoped]);
+  return (
     <ActiveHouseholdContext.Provider value={value}>{children}</ActiveHouseholdContext.Provider>
   );
+}
+
+/** The household chosen in the switcher, even inside a HouseholdScope. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSelectedHousehold() {
+  return useContext(SelectedHouseholdContext);
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

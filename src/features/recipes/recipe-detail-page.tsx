@@ -40,6 +40,7 @@ import {
 } from './hooks';
 import { DietNotice } from './diet-badge';
 import { useRecipeInsights } from './insights';
+import { RecipeHouseholdNotice, RecipeHouseholdScope } from './recipe-household';
 import {
   CookHistory,
   EquipmentCard,
@@ -75,7 +76,11 @@ export function RecipeDetailPage() {
       </>
     );
   }
-  return <RecipeView recipe={recipe.data} />;
+  return (
+    <RecipeHouseholdScope householdId={recipe.data.household_id} leaveOnSwitch>
+      <RecipeView recipe={recipe.data} />
+    </RecipeHouseholdScope>
+  );
 }
 
 function RecipeView({ recipe }: { recipe: RecipeDetail }) {
@@ -121,6 +126,8 @@ function RecipeView({ recipe }: { recipe: RecipeDetail }) {
   return (
     <article className="flex flex-col gap-6">
       <PageHeader title={recipe.title} backTo="/recipes" />
+
+      <RecipeHouseholdNotice householdId={recipe.household_id} />
 
       {recipe.archived_at && <Alert tone="warning">{t('detail.archivedBanner')}</Alert>}
       {restrictions.length > 0 && insight && <DietNotice verdict={insight.diet} />}
