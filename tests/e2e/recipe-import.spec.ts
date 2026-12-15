@@ -75,7 +75,7 @@ test.describe('full text and dictation (real backend)', () => {
     // Paste the whole recipe: the simplified form gets filled, nothing is saved yet.
     await page.goto('/recipes/new');
     await page.getByLabel('Título').fill('Mi título');
-    await page.getByRole('button', { name: 'Pegar receta completa' }).click();
+    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page
       .getByLabel('Texto de la receta')
       .fill(
@@ -103,7 +103,7 @@ test.describe('full text and dictation (real backend)', () => {
 
     // Again on a clean title, then save.
     await page.getByLabel('Título').fill('');
-    await page.getByRole('button', { name: 'Pegar receta completa' }).click();
+    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page
       .getByLabel('Texto de la receta')
       .fill(
@@ -169,7 +169,7 @@ test.describe('full text and dictation (real backend)', () => {
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto('/recipes/new');
-    await page.getByRole('button', { name: 'Pegar receta completa' }).click();
+    await page.getByRole('button', { name: 'Pegar receta o enlace' }).click();
     await page.getByLabel('Texto de la receta').fill(NARRATED);
     await page.getByRole('button', { name: 'Rellenar el formulario' }).click();
     await expectNarratedRecipe(page);

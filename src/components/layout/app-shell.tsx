@@ -1,6 +1,6 @@
 import { BookOpen, House, UserRound, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useMatch } from 'react-router';
 import { env } from '@/lib/env';
 import { cn } from '@/lib/utils/cn';
 import { ConnectionBanner } from './connection-banner';
@@ -31,8 +31,20 @@ function EnvBadge() {
   );
 }
 
+/**
+ * Creating or editing a recipe is a focused task: the bottom bar would sit under the form's own
+ * "Guardar" bar and take 15 % of a phone screen, so it is hidden there (the side menu stays).
+ */
+function useTaskScreen() {
+  const creating = useMatch('/recipes/new');
+  const editing = useMatch('/recipes/:recipeId/edit');
+  const reviewing = useMatch('/recipes/drafts/:draftId');
+  return Boolean(creating ?? editing ?? reviewing);
+}
+
 export function AppShell() {
   const { t } = useTranslation();
+  const taskScreen = useTaskScreen();
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="border-border/70 bg-surface sticky top-0 hidden h-dvh flex-col gap-8 border-r px-5 py-6 lg:flex">
@@ -73,11 +85,15 @@ export function AppShell() {
         </header>
         <main
           id="main"
-          className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12"
+          className={cn(
+            'mx-auto w-full max-w-5xl flex-1 px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12',
+            taskScreen ? 'pb-8' : 'pb-28',
+          )}
         >
           <Outlet />
         </main>
         <nav
+          hidden={taskScreen}
           aria-label={t('nav.main')}
           className="border-border/70 bg-surface/95 pb-safe fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur lg:hidden"
         >

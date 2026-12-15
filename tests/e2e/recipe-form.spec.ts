@@ -48,7 +48,7 @@ test.describe('simplified recipe form (real backend)', () => {
     await page
       .getByLabel('Pega aquí los pasos')
       .fill('1. Freír las patatas.\n2. Cuajar con el huevo.');
-    await page.getByRole('button', { name: 'Separar en 2 filas' }).click();
+    await page.getByLabel('Pega aquí los pasos').blur();
     await more.click();
     await page.getByRole('button', { name: /^Notas, fuente y autoría/ }).click();
     await page.getByLabel('Enlace').fill('no es un enlace');
