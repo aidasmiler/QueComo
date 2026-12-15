@@ -36,6 +36,7 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 - `npm run check` ✔ (unit 199; 5 nuevas en `web-import.test.ts` con una página sintética de la misma forma, incluida la errata «Ingredienes»).
 - Función `import-recipe-url` v3 desplegada en el proyecto de pruebas (incluye también el oEmbed de la PR #11, que ya estaba desplegado) y llamada de verdad con una sesión de prueba: devuelve el esquema del artículo con 6 ingredientes y 8 pasos de esa receta.
 - Segundo caso (Aída, 15:27): Lékué, atún al hinojo. Se importaba, pero con 4 «pasos» que eran enlaces a otras recetas, CSS en la descripción, sin tiempo y con todos los ingredientes «sin cantidad». Corregido en `schema-org.ts` y `quantity.ts` (cantidad detrás del nombre); `npm run check` ✔ (201 unitarias). Recorrido real de la app compilada contra el proyecto de pruebas (Chromium móvil, función desplegada): 7 pasos, 10 min, 2 raciones y los 6 ingredientes con cantidad salvo «Sal al gusto». La foto no se pudo ver desde la nube (lekue.com bloqueado por la red del entorno).
+- Regresión: las 5 webs reales ya importadas antes en pruebas (BBC Good Food, Directo al Paladar ×2, Sabores y Momentos, La Ragazza col Mattarello) dan exactamente el mismo borrador con el código de y con el de esta rama (comparación automática con la función desplegada).
 - Pendiente: validación de Aída en la preview.
 
 ### 2026-12-02 · importar desde una web (P1)
