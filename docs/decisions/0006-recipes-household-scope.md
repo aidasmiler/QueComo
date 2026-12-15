@@ -46,7 +46,7 @@ Comprobado en el código: la pertenencia ya es N:M y el hogar activo se elige po
 
 ### Decisiones pendientes de Aída
 
-- D1. Adelantar 18a (robustez con varios hogares, sin migración) al endurecimiento del piloto B1.
+- ~~D1. Adelantar 18a al endurecimiento del piloto B1.~~ **Decidido por Aída el 15/12: sí**, como PR pequeña sin migración después de la PR #13.
 - D2. Recetas compartidas integradas en el recetario habitual (recomendado) o en una sección aparte.
 - D3. Favorita por persona y receta, válida en todos sus hogares (recomendado), o por persona y hogar.
 - D4. Quién ve «Compartida con…» en el origen: todos sus miembros (recomendado) o solo quien la compartió.
