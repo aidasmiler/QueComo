@@ -30,6 +30,13 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 
 ## Pruebas ejecutadas
 
+### 2026-12-15 · recetas web cuyo JSON-LD no trae ingredientes ni pasos (rama `claude/project-thread-6peimk`)
+
+- Fallo real (Aída): Factor Gastronòmic, pizza de burrata y tomate seco: se importaban título, foto y tiempos, pero no ingredientes ni pasos (solo están en el artículo). Ver adenda del ADR 0012.
+- `npm run check` ✔ (unit 199; 5 nuevas en `web-import.test.ts` con una página sintética de la misma forma, incluida la errata «Ingredienes»).
+- Función `import-recipe-url` v3 desplegada en el proyecto de pruebas (incluye también el oEmbed de la PR #11, que ya estaba desplegado) y llamada de verdad con una sesión de prueba: devuelve el esquema del artículo con 6 ingredientes y 8 pasos de esa receta.
+- Pendiente: validación de Aída en la preview.
+
 ### 2026-12-02 · importar desde una web (P1)
 
 - `npm run check` ✔ (189 unitarias) · `npm run db:verify` ✔ · E2E públicos ✔.

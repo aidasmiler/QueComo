@@ -288,3 +288,154 @@ describe('import-recipe-url function: destinations', () => {
     expect(await res.json()).toEqual({ error: 'not_image' });
   });
 });
+
+/**
+ * Real case (2026-12-15, factorgastronomic.com): a WordPress blog whose Schema.org/Recipe has the
+ * name, photo, yield and times but no ingredients or steps; those are only in the article, under
+ * an <h2> with a typo ("Ingredienes"), as a <p> with <br> and an <ol>. Synthetic text, same shape.
+ */
+const BLOG_HTML = `<!doctype html><html><head>
+<title>Pizza de higos y queso azul, receta paso a paso - Blog de cocina</title>
+<meta property="og:site_name" content="Blog de cocina">
+<meta property="og:title" content="Pizza de higos y queso azul, receta paso a paso">
+<meta name="description" content="Una pizza dulce y salada.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Pizza de higos y queso azul","image":"https://blog.example/wp-content/uploads/2024/10/pizza-higos.jpg","prepTime":"PT5M","totalTime":"PT15M","recipeYield":"1","author":{"@type":"Person","name":"Pau"},"nutrition":{"@type":"NutritionInformation"}}</script>
+<style>.x{color:red}</style></head><body>
+<header><nav><ul><li><a href="/">Ingredientes de temporada</a></li><li>Recetas</li></ul></nav></header>
+<main><article class="post"><h1 class="post-title">Pizza de higos y queso azul</h1>
+<p>Una introducción larga sobre la pizza que no es parte de la receta.</p>
+<div class="ad"><script>window.ads=1</script></div>
+<h2>Ingredienes para una pizza individual</h2>
+<p>225 g de <a href="/masa">masa de pizza</a><br>
+4 higos&nbsp;maduros<br>
+60 g de queso azul<br>
+Miel (al gusto)</p>
+<h2>Notas:</h2>
+<p>Se puede usar gorgonzola.</p>
+<h2>Preparaci&oacute;n de la pizza de higos</h2>
+<ol>
+<li>Precalentar el horno a 250 &ordm;C.</li>
+<li>Estirar la masa y repartir el queso.</li>
+<li>Hornear durante 8-10 minutos.</li>
+<li>A&ntilde;adir los higos y la miel.</li>
+</ol>
+<h3>Si te ha gustado esta receta</h3>
+<p>Prueba también la pizza tropical.</p>
+</article>
+<article class="related"><h3>Entradas relacionadas</h3></article></main>
+<footer><p>Ingredientes: aviso legal</p></footer>
+<form><p>Comenta</p></form></body></html>`;
+
+describe('recipes shown in the article (Schema.org without ingredients or steps)', () => {
+  it('the function sends the article as an outline, without menus, ads or comments', () => {
+    const data = extractPage(BLOG_HTML, 'https://blog.example/pizza');
+    expect(data.meta.h1).toBe('Pizza de higos y queso azul');
+    expect(data.outline).toContain(
+      '# Ingredienes para una pizza individual\n225 g de masa de pizza',
+    );
+    expect(data.outline).toContain('4 higos maduros');
+    expect(data.outline).toContain('- Precalentar el horno a 250 ºC.');
+    expect(data.outline).toContain('# Preparación de la pizza de higos');
+    expect(data.outline).not.toMatch(/ads=|aviso legal|Comenta|temporada|color:red/);
+  });
+
+  it('fills ingredients, steps and notes from the article and keeps the structured data', () => {
+    const data = extractPage(BLOG_HTML, 'https://blog.example/pizza');
+    const result = draftFromPage(data, 'https://blog.example/pizza');
+    expect(result.found).toBe(true);
+    expect(result.partial).toBe(false);
+    expect(result.draft.title).toBe('Pizza de higos y queso azul');
+    expect(result.draft.servings).toBe(1);
+    expect(result.draft.totalMinutes).toBe(15);
+    expect(result.draft.source.author).toBe('Pau');
+    expect(result.draft.ingredients.map((i) => i.text)).toEqual([
+      '225 g de masa de pizza',
+      '4 higos maduros',
+      '60 g de queso azul',
+      'Miel (al gusto)',
+    ]);
+    expect(result.draft.steps.map((s) => s.body)).toEqual([
+      'Precalentar el horno a 250 ºC.',
+      'Estirar la masa y repartir el queso.',
+      'Hornear durante 8-10 minutos.',
+      'Añadir los higos y la miel.',
+    ]);
+    expect(result.draft.review).toContainEqual({ field: 'steps', reason: 'range', index: 2 });
+    expect(result.draft.notes).toBe('Se puede usar gorgonzola.');
+    expect(result.draft.description).toBe('Una pizza dulce y salada.');
+    expect(result.photo).toEqual({
+      url: 'https://blog.example/wp-content/uploads/2024/10/pizza-higos.jpg',
+      origin: 'recipe',
+    });
+  });
+
+  it('structured ingredients and steps win over the article', () => {
+    const result = draftFromPage(
+      { ...page([FULL]), outline: '# Ingredientes\n1 cosa\n2 cosas\n# Preparación\n- Otra cosa.' },
+      URL_,
+    );
+    expect(result.draft.ingredients.map((i) => i.text)).toContain('300 g de lentejas');
+    expect(result.draft.steps.map((s) => s.body)).not.toContain('Otra cosa.');
+    expect(result.draft.notes).toBeNull();
+  });
+
+  it('a page with no structured data is read from its article when it has both parts', () => {
+    const outline = [
+      '# Tortilla de patatas',
+      'Mi abuela la hacía así.',
+      'Ingredientes:',
+      '- 4 huevos',
+      '- 500 g de patatas',
+      '- Sal',
+      '# Cómo se hace',
+      'Pela y corta las patatas.',
+      'Fríelas 20 minutos a fuego medio.',
+      'Bate los huevos y mezcla.',
+    ].join('\n');
+    const result = draftFromPage(
+      {
+        finalUrl: URL_,
+        jsonLd: [],
+        meta: {
+          h1: 'Tortilla de patatas',
+          'og:site_name': 'Recetas',
+          title: 'Tortilla de patatas | Recetas',
+          'og:image': '/uploads/2026/tortilla.jpg',
+        },
+        outline,
+      },
+      URL_,
+    );
+    expect(result.found).toBe(true);
+    expect(result.draft.title).toBe('Tortilla de patatas');
+    expect(result.draft.ingredients.map((i) => i.text)).toEqual([
+      '4 huevos',
+      '500 g de patatas',
+      'Sal',
+    ]);
+    expect(result.draft.steps).toEqual([
+      { body: 'Pela y corta las patatas.', timerMinutes: null },
+      { body: 'Fríelas 20 minutos a fuego medio.', timerMinutes: 20 },
+      { body: 'Bate los huevos y mezcla.', timerMinutes: null },
+    ]);
+    expect(result.photo).toEqual({
+      url: 'https://www.recetas.example/uploads/2026/tortilla.jpg',
+      origin: 'page',
+    });
+  });
+
+  it('an ordinary article that only mentions ingredients is still not a recipe', () => {
+    const result = draftFromPage(
+      {
+        finalUrl: URL_,
+        jsonLd: [],
+        meta: { h1: 'Los mejores restaurantes de Madrid' },
+        outline:
+          '# Los mejores restaurantes de Madrid\nLos ingredientes de temporada mandan.\n# Ingredientes de calidad\nEl mercado es clave.',
+      },
+      URL_,
+    );
+    expect(result.found).toBe(false);
+    expect(result.draft.title).toBeNull();
+  });
+});

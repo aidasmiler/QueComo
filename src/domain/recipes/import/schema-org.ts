@@ -1,4 +1,5 @@
 import { emptyImportDraft, type RecipeImportDraft } from './draft';
+import { recipeFromOutline } from './page-outline';
 
 /**
  * Schema.org/Recipe (JSON-LD) → common recipe draft (§107.5, ADR 0012). Pure: it receives what the
@@ -9,6 +10,8 @@ export interface PageData {
   finalUrl: string;
   jsonLd: string[];
   meta: Record<string, string>;
+  /** Visible article as an outline (see page-outline.ts); absent from older function versions. */
+  outline?: string;
 }
 
 export type PhotoOrigin = 'recipe' | 'page';
@@ -234,18 +237,60 @@ export function plausibleDishImage(raw: string, base: string): string | null {
   return url;
 }
 
-/** Builds the draft from what the page offered. Missing parts stay empty (to complete later). */
+/** "Pizza de burrata, receta paso a paso | Blog" → "Pizza de burrata, receta paso a paso". */
+function pageTitle(meta: Record<string, string>): string | null {
+  const site = meta['og:site_name']?.trim();
+  const candidates = [meta.h1, meta['og:title'], meta.title];
+  for (const raw of candidates) {
+    let title = cleanText(raw, 300);
+    if (!title) continue;
+    if (site && title.length > site.length) {
+      title = title.replace(new RegExp(`\\s*[|·–—-]\\s*${escapeRegExp(site)}\\s*$`, 'i'), '');
+    }
+    title = title.trim().slice(0, 120);
+    if (title) return title;
+  }
+  return null;
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function photoFrom(recipe: Node | null, page: PageData, base: string): PhotoSuggestion | null {
+  const recipeImage = recipe ? imageUrl(recipe.image, base) : null;
+  if (recipeImage) return { url: recipeImage, origin: 'recipe' };
+  const og =
+    page.meta['og:image'] ?? page.meta['og:image:secure_url'] ?? page.meta['twitter:image'];
+  const ogUrl = og ? plausibleDishImage(og, base) : null;
+  return ogUrl ? { url: ogUrl, origin: 'page' } : null;
+}
+
+/**
+ * Builds the draft from what the page offered: Schema.org/Recipe first, and the visible article
+ * for the ingredients or steps the structured data leaves out. Missing parts stay empty.
+ */
 export function draftFromPage(page: PageData, requestedUrl: string): WebImport {
   const base = page.finalUrl || requestedUrl;
   const draft = emptyImportDraft('url', null);
   draft.source.url = requestedUrl;
   const recipe = findRecipe(page.jsonLd);
+  const article = recipeFromOutline(page.outline);
 
-  let photo: PhotoSuggestion | null = null;
   if (!recipe) {
-    // Without a recipe we don't know what the page shows: no title, no photo.
-    draft.review.push({ field: 'title', reason: 'missing' });
-    return { draft, found: false, partial: true, photo: null };
+    // No structured data: only an article with both ingredients and steps counts as a recipe.
+    // Otherwise we don't know what the page shows: no title, no photo.
+    if (article.ingredients.length < 2 || !article.steps.length) {
+      draft.review.push({ field: 'title', reason: 'missing' });
+      return { draft, found: false, partial: true, photo: null };
+    }
+    draft.title = pageTitle(page.meta);
+    if (!draft.title) draft.review.push({ field: 'title', reason: 'missing' });
+    draft.description = cleanText(page.meta['og:description'] ?? page.meta.description, 2000);
+    draft.ingredients = article.ingredients.map((text) => ({ text }));
+    draft.steps = article.steps;
+    draft.notes = article.notes;
+    draft.review.push(...article.review);
+    draft.source.author = cleanText(page.meta.author ?? page.meta['article:author'], 120);
+    return { draft, found: true, partial: false, photo: photoFrom(null, page, base) };
   }
 
   const title = cleanText(recipe.name ?? recipe.headline, 120);
@@ -266,26 +311,32 @@ export function draftFromPage(page: PageData, requestedUrl: string): WebImport {
     .filter((text): text is string => Boolean(text))
     .slice(0, 200)
     .map((text) => ({ text }));
+  let usedArticle = false;
+  if (!draft.ingredients.length && article.ingredients.length) {
+    draft.ingredients = article.ingredients.map((text) => ({ text }));
+    usedArticle = true;
+  }
   if (!draft.ingredients.length) draft.review.push({ field: 'ingredients', reason: 'missing' });
 
   draft.steps = steps(recipe.recipeInstructions).map((body) => ({ body, timerMinutes: null }));
+  if (!draft.steps.length && article.steps.length) {
+    draft.steps = article.steps;
+    draft.review.push(...article.review);
+    usedArticle = true;
+  }
   if (!draft.steps.length) draft.review.push({ field: 'steps', reason: 'missing' });
+  // The article's notes only come along when the recipe itself was read from the article.
+  if (usedArticle) {
+    draft.notes = article.notes;
+    draft.description ??= cleanText(page.meta.description ?? page.meta['og:description'], 2000);
+  }
 
   draft.source.author = personName(recipe.author) ?? cleanText(page.meta.author, 120);
-
-  const recipeImage = imageUrl(recipe.image, base);
-  if (recipeImage) photo = { url: recipeImage, origin: 'recipe' };
-  else {
-    const og =
-      page.meta['og:image'] ?? page.meta['og:image:secure_url'] ?? page.meta['twitter:image'];
-    const ogUrl = og ? plausibleDishImage(og, base) : null;
-    if (ogUrl) photo = { url: ogUrl, origin: 'page' };
-  }
 
   return {
     draft,
     found: true,
     partial: !draft.ingredients.length || !draft.steps.length,
-    photo,
+    photo: photoFrom(recipe, page, base),
   };
 }

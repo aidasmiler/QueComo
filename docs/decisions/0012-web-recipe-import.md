@@ -22,3 +22,13 @@ Con «Pegar enlace» el enlace ya se guarda como borrador pendiente (ADR 0011). 
 - Hay que desplegar la función en el proyecto de pruebas (y en producción cuando exista) y aplicar la migración.
 - Webs que bloquean robots, exigen JavaScript o están detrás de un muro de pago no se pueden leer: el borrador queda con el enlace para pegar el texto.
 - La heurística de `og:image` puede descartar alguna foto válida; se prefiere eso a sugerir un logo.
+
+## Adenda 2026-12-15: recetas que solo están en el artículo
+
+Caso real: una receta de Factor Gastronòmic se importaba sin ingredientes ni pasos porque su `Recipe` (JSON-LD) solo trae nombre, foto, raciones y tiempos; los ingredientes están en un `<p>` con `<br>` bajo «Ingredienes para…» (sic) y los pasos en un `<ol>` bajo «Preparación de…». Es un patrón habitual en blogs.
+
+- La función devuelve también `outline`: el contenido principal (el `<article>` más largo, si no `<main>`, si no `<body>`), sin menús, cabeceras, pies, formularios, scripts ni figuras, como líneas de texto («# » delante de los títulos y «- » delante de los elementos de lista; máximo 60 000 caracteres) y el `<h1>` en `meta.h1`. Sigue sin guardar nada.
+- La app (`src/domain/recipes/import/page-outline.ts`, puro) busca el apartado de ingredientes (por la raíz «ingredie…», «lo que necesitas»…) y el de preparación («Preparación», «Elaboración», «Modo de preparación», «Cómo se hace», «Pasos», «Instructions»…), tanto en títulos como en líneas cortas tipo «Ingredientes:». Si la preparación es una lista, cada elemento es un paso; si no, cada párrafo. Los pasos con un único tiempo llevan temporizador y los intervalos se marcan para revisar.
+- **Los datos estructurados mandan**: el artículo solo rellena ingredientes o pasos que falten en el JSON-LD; sus notas se añaden solo si se usó el artículo.
+- **Sin JSON-LD**: se considera receta solo si el artículo tiene al menos 2 ingredientes y 1 paso; el título sale del `<h1>` (o `og:title` sin el nombre del sitio) y la foto de `og:image` con la misma heurística. Si no, se mantiene el punto 4 (solo el enlace, sin título).
+- Compatibilidad: si la función desplegada es anterior y no envía `outline`, la app funciona como antes.
