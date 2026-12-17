@@ -3846,3 +3846,35 @@ Los ingredientes de una receta podrán asociarse a alimentos genéricos, product
 - **Futura:** objetivos personales; registro del consumo real; OCR de etiquetas; recomendaciones de menús por objetivos; histórico de precios; integración con aplicaciones de salud. También BEDCA (tras revisar sus condiciones) y actualización de productos.
 
 Principios transversales: mínimas interacciones, nutrición siempre opcional, coste mínimo, mobile-first, reutilización y sin sobreingeniería.
+
+## 114. Actividad física y planificación de comidas
+
+_Añadida el 17/12/2026 a petición de Aída. Numeración: §110–112 llegan con la PR #12 y §113 con el análisis de recetas compartidas. ADR 0017._
+
+### 114.1 Objetivo y límites
+
+QuéComo tiene en cuenta los entrenamientos habituales de cada persona y sus cambios puntuales para proponer una distribución de comidas más adecuada. No es una app de entrenamiento ni de nutrición deportiva: no calcula calorías quemadas, no inventa necesidades calóricas, no impone cantidades de macronutrientes, no modifica el menú creado ni elimina comidas al cambiar un entrenamiento. La actividad es una variable más junto a objetivos, preferencias y restricciones.
+
+### 114.2 Rutina habitual (Perfil → Actividad física)
+
+Cada actividad recurrente tiene nombre, tipo (gimnasio/fuerza, running, cardio, fútbol y deportes de equipo, natación, ciclismo, yoga y movilidad, otra), días de la semana, hora de inicio y de fin (o «la hora cambia»), intensidad (baja, moderada, alta) y notas opcionales. Varias actividades, también el mismo día. Se pueden editar, pausar, reanudar y eliminar. Formulario corto y mobile-first: tipos, días e intensidad con botones; horas con el selector nativo; notas plegadas. Horarios de comida habituales opcionales (desayuno, comida, merienda, cena); si no se configuran, 08:30, 14:00, 17:30 y 21:00.
+
+### 114.3 Cambios puntuales
+
+Desde el menú, sin ir al perfil: añadir una actividad puntual (varias por día), cancelar una sesión («No voy este día»), cambiar su hora o su día (hasta 7 días), su tipo, duración o intensidad, y volver a lo habitual. Los cambios afectan solo a esa fecha; la rutina no cambia. Una sesión cancelada no condiciona la planificación; una movida no cuenta dos veces. Las semanas pasadas conservan lo que ocurrió: editar una rutina con sesiones pasadas crea una versión nueva desde hoy, y las excepciones futuras siguen a la rutina si su día sigue existiendo (si no, una cancelación se descarta y un cambio queda como actividad puntual).
+
+### 114.4 Integración con el menú semanal
+
+La actividad es una fuente independiente: no es una receta ni un elemento del menú ni de la compra. Cada día del menú muestra sus actividades con horario y tipo, diferenciando habituales de puntuales/cambiadas/canceladas; la tira de días marca los días con entrenamiento; en escritorio, una fila «Actividad» encabeza la semana.
+
+### 114.5 Guía de comidas
+
+Antes del entrenamiento: según el tiempo hasta la sesión, algo ligero (< 1 h), una comida con energía sin pasarse (1–3 h) o un tentempié si no hay comida en las 3 h previas a una sesión exigente. Después: comida de recuperación (primera comida en 3 h) o cena rápida y realista si se termina después de la hora de cena. Diferencia fuerza (proteína), resistencia (hidratos y algo de proteína), deportes de equipo (ambos e hidratación) y movilidad o intensidad baja (nada especial); la intensidad alta o ≥ 75 min marca la sesión como exigente. Días de descanso: menú equilibrado habitual, sin ajustes. Cada sugerencia explica brevemente el porqué con horas reales y ofrece ideas del recetario (por etiquetas existentes) que solo se añaden si la persona las toca.
+
+### 114.6 Privacidad y datos
+
+La rutina, sus cambios y los horarios de comida son personales: solo su dueña o dueño los ve, aunque comparta hogar y menú. Se sincronizan entre sus dispositivos. Sin conexión se consulta lo último cargado y los cambios avisan de que necesitan conexión, como el resto del menú hasta el bloque 8.
+
+### 114.7 Criterios de aceptación
+
+Configurar la rutina una vez; verla en la planificación semanal; cancelar, mover o añadir sesiones fácilmente; la rutina habitual intacta tras cambios puntuales; sugerencias de comidas adaptadas a los entrenamientos previstos; compartir el menú del hogar sin compartir los datos deportivos.

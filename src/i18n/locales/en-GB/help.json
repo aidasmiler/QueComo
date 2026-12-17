@@ -61,6 +61,17 @@
         "If a recipe is deleted from the recipe book, the dish stays on the menu as a record but no longer adds anything to the shopping list."
       ]
     },
+    "activity": {
+      "title": "Physical activity and the menu",
+      "body": [
+        "In Profile → Physical activity you note your usual workouts: type (gym, running, football…), days, start and end time (or “the time changes”, for matches), intensity and, if you like, notes. You can have several activities, even on the same day.",
+        "Your activity is yours only: people in your household share the menu but don't see your workouts.",
+        "In the Menu, each day shows your activities with their times. Usual ones look normal; one-off, changed or cancelled ones have a dashed border and a label.",
+        "Tap an activity in the menu to change that day only: “I'm not going this day”, “Change this day only” (time, day, type, duration or intensity) or “Back to usual”. “Activity” adds a one-off session. Your routine for other weeks doesn't change.",
+        "Before and after training, the affected meals show a short suggestion (for example, “Before Football: a meal with energy, not too much”). Tap “See why” for the explanation and ideas from your recipes you can add with one tap. QuéComo never changes your menu on its own or counts calories.",
+        "Suggestions use your meal times (Profile → Physical activity → Your meal times). If you edit or delete an activity, past weeks stay as they were."
+      ]
+    },
     "shopping": {
       "title": "Shopping list",
       "body": [

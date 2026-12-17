@@ -61,6 +61,17 @@
         "Si se elimina una receta del recetario, el plato se queda en el menú como recuerdo pero ya no añade nada a la compra."
       ]
     },
+    "activity": {
+      "title": "Actividad física y menú",
+      "body": [
+        "En Perfil → Actividad física apuntas tus entrenamientos habituales: tipo (gimnasio, running, fútbol…), días, hora de inicio y fin (o «la hora cambia», para partidos), intensidad y, si quieres, notas. Puedes tener varias actividades, incluso el mismo día.",
+        "Tu actividad es solo tuya: las personas de tu hogar comparten el menú, pero no ven tus entrenamientos.",
+        "En el Menú, cada día muestra tus actividades con su horario. Las habituales aparecen normales; las puntuales, cambiadas o canceladas, con borde discontinuo y una etiqueta.",
+        "Toca una actividad del menú para cambiar solo ese día: «No voy este día», «Cambiar solo este día» (hora, día, tipo, duración o intensidad) o «Volver a lo habitual». Con «Actividad» añades una sesión puntual. Tu rutina de las demás semanas no cambia.",
+        "Antes y después de entrenar, las comidas afectadas muestran una sugerencia breve (por ejemplo, «Antes de Fútbol: una comida con energía, sin pasarse»). Toca «Ver por qué» para la explicación e ideas de tu recetario que puedes añadir con un toque. QuéComo nunca cambia tu menú por su cuenta ni calcula calorías.",
+        "Las sugerencias usan tus horarios de comida (Perfil → Actividad física → Tus horarios de comida). Si editas o eliminas una actividad, las semanas pasadas se conservan como fueron."
+      ]
+    },
     "shopping": {
       "title": "Lista de la compra",
       "body": [

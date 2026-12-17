@@ -15,6 +15,7 @@ Sin sprints: orden por dependencias. La priorización funcional viva está en No
 | 6a  | Productos del hogar mínimos (nombre + campos opcionales en «más detalles», utensilios con tres estados) y búsqueda común recetas/productos                               | P0                  | 4d         | Durante la beta               |
 | 6   | Menú semanal con elementos de varios tipos (receta, producto, alimento, texto, sobra, fuera de casa), varios por momento, creación de producto sin salir del plan (§108) | P0                  | 6a         | En revisión (recetas y notas) |
 | 7   | Lista de compra según el tipo de elemento (ingredientes escalados, envases de producto, agrupación, procedencia, comprado/en casa, Realtime)                             | P0                  | 6          | En revisión                   |
+| 6b  | Actividad física personal: rutina, cambios puntuales y guía de comidas en el menú (§114, ADR 0017)                                                                       | P1                  | 6          | En revisión                   |
 | 7a  | Modelo nutricional + cálculo de kcal y macros por cantidad, ración y envase (dominio puro, datos manuales)                                                               | Alta (bloque §109)  | 6a         | Pendiente                     |
 | 7b  | Open Food Facts por código escrito y por nombre/marca (Edge Function, caché, atribución ODbL)                                                                            | Alta (bloque §109)  | 6a, 7a     | Pendiente                     |
 | 7c  | Escaneo con cámara (BarcodeDetector + ZXing)                                                                                                                             | Alta (bloque §109)  | 7b         | Pendiente                     |
@@ -42,3 +43,5 @@ Orden acordado con Aída el 27/11/2026: no ampliar la PR #3; terminar y validar 
 Ver `docs/STATUS.md` → «Decisiones pendientes».
 
 Decisión de Aída del 10/12/2026: para la beta familiar, el menú admite recetas y texto libre y la lista admite productos sueltos; los productos del hogar (6a) se añaden durante la beta (ADR 0016).
+
+Petición de Aída del 17/12/2026: actividad física en el menú (6b). Va en su propia PR apilada sobre la #13 (el menú solo existe allí) y se integra después de ella; no forma parte de los criterios de la beta B1.
