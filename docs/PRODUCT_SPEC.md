@@ -3878,3 +3878,17 @@ La rutina, sus cambios y los horarios de comida son personales: solo su dueña o
 ### 114.7 Criterios de aceptación
 
 Configurar la rutina una vez; verla en la planificación semanal; cancelar, mover o añadir sesiones fácilmente; la rutina habitual intacta tras cambios puntuales; sugerencias de comidas adaptadas a los entrenamientos previstos; compartir el menú del hogar sin compartir los datos deportivos.
+
+### 114.8 Siguiente fase propuesta: receta y ración en un toque (6c)
+
+_Propuesta del 18/12/2026, que Aída pidió apuntar en el roadmap; **no implementada**. Se decide tras usar la 6b con datos reales._
+
+Mismos límites que §114.1: sin peso, sin calorías, sin macros, y nada cambia en el menú sin un toque de la persona. Cada sugerencia sigue diciendo «por qué».
+
+1. **Receta sugerida en un toque.** Si el momento con una pauta de antes o después de entrenar está vacío, la pauta muestra la mejor idea del recetario («¿Pongo Pollo al curry?») con un botón que la añade con sus raciones habituales. Si ya hay algo planificado, solo se muestran las ideas, como hoy. Orden: etiquetas que encajan con el enfoque (proteína para fuerza, comida con hidratos para resistencia, tentempié antes), luego lo cocinado hace más tiempo y lo rápido si la hora aprieta.
+2. **Ración un poco mayor, como propuesta.** En días exigentes, junto a la receta planificada para después de entrenar: «Hoy entrenas fuerte: ¿añades media ración?». Tramos orientativos sin números de energía: suave, movilidad o moderada de menos de 75 min → nada; moderada de 75 min o más, o alta de menos de 90 min → «+½ ración»; alta de 90 min o más → «+1 ración». Se deshace desde el aviso.
+3. **Privacidad.** Las raciones son del plato del hogar (`meal_plan_entries.servings`) y escalan la lista de la compra: el resto del hogar verá el cambio de raciones, nunca el entrenamiento ni el motivo. El aviso lo dice antes de aplicarlo. Raciones por persona («quién come qué») sería otro modelo de datos y queda fuera.
+
+Criterios: un toque para añadir la receta o la media ración, deshacer en un toque, ningún cambio automático, explicación visible, la lista de la compra refleja las raciones nuevas, nada de la actividad visible para el hogar. Técnicamente: solo frontend y dominio puro (`ideasFor` y un `portionHint` nuevo), sin migración, porque `servings` ya admite decimales y se puede editar.
+
+Decisiones abiertas para Aída: (D1) los tramos de ración; (D2) ración compartida del plato frente a raciones por persona en el futuro; (D3) si la receta sugerida aparece también en la vista de escritorio.
