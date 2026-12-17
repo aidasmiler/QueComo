@@ -18,3 +18,5 @@ Formato breve: contexto, decisión, consecuencias. Solo decisiones relevantes. L
 | [0011](0011-recipe-import-drafts.md) | Borradores de importación guardados para revisar después | Propuesta |
 | [0012](0012-web-recipe-import.md) | Importar recetas desde una web (Schema.org/Recipe) y sugerir su foto | Propuesta |
 | [0014](0014-external-recipe-photos.md) | Portadas de receta desde una URL externa, sin copia en Storage | Propuesta |
+| [0016](0016-meal-plan-and-shopping.md) | Menú semanal y lista de la compra compartida | Propuesta |
+| [0017](0017-personal-activity-routine.md) | Rutina de actividad física personal, excepciones por fecha y guía de comidas | Propuesta |

@@ -17,5 +17,17 @@ export const queryKeys = {
   kitchen: (householdId: string) => ['kitchen', householdId] as const,
   cookTimes: (householdId: string) => ['cook-times', householdId] as const,
   cookLogs: (recipeId: string) => ['cook-logs', recipeId] as const,
+  mealPlan: (householdId: string, from: string, to: string) =>
+    ['meal-plan', householdId, from, to] as const,
+  mealPlanAll: (householdId: string) => ['meal-plan', householdId] as const,
+  shoppingLists: (householdId: string) => ['shopping-lists', householdId] as const,
+  shoppingItems: (listId: string) => ['shopping-items', listId] as const,
+  shoppingItemsAll: ['shopping-items'] as const,
+  shoppingRecipes: (ids: string) => ['shopping-recipes', ids] as const,
   dietaryPreferences: (userId: string) => ['dietary-preferences', userId] as const,
+  activityRoutines: (userId: string) => ['activity', userId, 'routines'] as const,
+  activityOverrides: (userId: string, from: string, to: string) =>
+    ['activity', userId, 'overrides', from, to] as const,
+  activityAll: (userId: string) => ['activity', userId] as const,
+  mealTimes: (userId: string) => ['activity', userId, 'meal-times'] as const,
 };

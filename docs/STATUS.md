@@ -1,12 +1,16 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-15 (Claude Code en la nube)._
+_Última actualización: 2026-12-17 (Claude Code en la nube)._
+
+**17/12 · Actividad física y menú** (6b, §114, ADR 0017; rama `claude/project-thread-z0xrvo`, apilada sobre la PR #13 porque el menú solo existe allí; se integra después de la #13). Implementado: rutina personal en Perfil → Actividad física, cambios de un día desde el menú, guía de comidas antes/después de entrenar y horarios de comida. Migración `20261217120000_activity_routines.sql` (solo tablas y funciones nuevas, RLS por persona). Probado: `npm run check` ✔ (21 unitarias nuevas del dominio), `db-verify-activity.mjs` en PGlite ✔. Migración aplicada en pruebas por Aída (17/12). Contra el backend de pruebas: integración 27/27 ✔ y E2E de actividad 2/2 ✔. Pendiente: validación de Aída en la preview e integrar después de la #13.
 
 **15/12 · Crear recetas más simple** (rama `claude/project-thread-auhqan`, sin migración): primera entrega de la revisión UI/UX (documento https://claude.ai/artifact/3th7Y4gRMknd3z7DdntmaY, maquetas https://claude.ai/artifact/74MBAUbzbVj8kaQRGzPZFB). Implementado y probado: `npm run check` ✔ (194 unitarias) y E2E completos con el Supabase de pruebas desde la nube ✔ (42/42, Pixel 7 y escritorio). Pendiente: validación de Aída en la Deploy Preview y en iPhone real. Siguiente propuesto: entrada única con revisión sobre la receta (PR A) y formulario a mano como una nota (PR B).
 
 ## Resumen
 
-PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catálogos, equipamiento e historial**), PR #4 (**clasificación inteligente**) y PR #5 (**restricciones alimentarias en el recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. **Formulario de recetas simplificado** (§106, PR #6, integrada en `main` el 01/12, rama `claude/project-thread-gcgzsl`, ADR 0009): sin migración; CI completo en verde. En revisión: **texto completo y dictado por voz** (§107, PR #8, rama `claude/project-thread-83o0uf`, ADR 0010): sin migración. En revisión, apilada sobre la #8: **guardar recetas para revisar después** (P0, rama `claude/project-thread-wy2f4c`, ADR 0011): **requiere la migración `20261202120000_recipe_import_drafts.sql`**. Siguen P1 (importar desde una web con Schema.org/Recipe y foto, con una Edge Function) y P2 (enlaces de TikTok/YouTube por oEmbed). Aún no hay menú ni compra.
+PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catálogos, equipamiento e historial**), PR #4 (**clasificación inteligente**) y PR #5 (**restricciones alimentarias en el recetario**) **integradas en `main`** (27/11 y 01/12) con aprobación de Aída. **Formulario de recetas simplificado** (§106, PR #6, integrada en `main` el 01/12, rama `claude/project-thread-gcgzsl`, ADR 0009): sin migración; CI completo en verde. En revisión: **texto completo y dictado por voz** (§107, PR #8, rama `claude/project-thread-83o0uf`, ADR 0010): sin migración. En revisión, apilada sobre la #8: **guardar recetas para revisar después** (P0, rama `claude/project-thread-wy2f4c`, ADR 0011): **requiere la migración `20261202120000_recipe_import_drafts.sql`**. Siguen P1 (importar desde una web con Schema.org/Recipe y foto, con una Edge Function) y P2 (enlaces de TikTok/YouTube por oEmbed).
+
+**15/12 · Menú semanal y lista de la compra compartida** (núcleo de la beta B1, rama `claude/project-thread-rx31jb`, ADR 0016): el menú admite recetas y notas de texto libre (decisión de Aída del 10/12; los productos del hogar, 6a, llegan durante la beta). La lista se genera desde el menú con cantidades escaladas y sumadas, admite productos sueltos, se comparte en tiempo real y conserva lo marcado al regenerarla. **Migración `20261210120000_meal_plan_and_shopping.sql` aplicada en pruebas el 15/12** (Aída, SQL Editor) y comprobada (3 tablas, 12 políticas, Realtime y `sync_shopping_list`).
 
 ## Leyenda
 
@@ -28,7 +32,9 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 | 4f · Texto completo y dictado (§107)                  | Sí (`claude/project-thread-83o0uf`, PR #8 → `main`)              | Unit (39 nuevas: cantidades y tiempos hablados, analizador es/en, aplicar sin pisar, proveedor de voz simulado), app con backend y voz simulados; E2E con backend en CI ✔ (incluye `recipe-import.spec.ts`)                                                      | Sin preview propia (apilada)          | No       |
 | 4g · Guardar para revisar después (P0)                | Sí (`claude/project-thread-wy2f4c`, apilada sobre PR #8)         | Unit (11 nuevas: reintento sin pisar ni duplicar, estados, formulario guardado), `db:verify` de borradores en PGlite (22 comprobaciones), recorrido en Chromium móvil con backend simulado ✔; integración y E2E con backend escritos, pendientes de la migración | Sin preview propia (apilada)          | No       |
 | 4h · Importar desde una web y fotos por enlace (P1)   | Sí (`claude/project-thread-wy2f4c-web`, PR #10, ADR 0012 y 0014) | Unit (16 + 4 de fotos por enlace), `db:verify` de portadas externas (10), función probada contra el proyecto de pruebas, recorrido en móvil con Supabase simulado (18 comprobaciones de fotos) ✔                                                                 | Preview PR #10; función desplegada    | No       |
-| 6–8, 11                                               | No                                                               | —                                                                                                                                                                                                                                                                | —                                     | —        |
+| 6 · Menú semanal (recetas y notas)                    | Sí (`claude/project-thread-rx31jb`)                              | Unit, `db:verify` (15 casos denegados), E2E con backend de pruebas ✔ (móvil y escritorio)                                                                                                                                                                        | Preview de su PR                      | No       |
+| 7 · Lista de la compra compartida                     | Sí (`claude/project-thread-rx31jb`)                              | Unit (18 de compra), `db:verify`, E2E con backend de pruebas ✔ (dos personas, regenerar conservando lo comprado)                                                                                                                                                 | Preview de su PR                      | No       |
+| 8, 11                                                 | No                                                               | —                                                                                                                                                                                                                                                                | —                                     | —        |
 
 ## Pruebas ejecutadas
 
@@ -40,6 +46,14 @@ PR #1 (base + cuentas + hogares + perfil), PR #2 (**recetario**), PR #3 (**catá
 - Segundo caso (Aída, 15:27): Lékué, atún al hinojo. Se importaba, pero con 4 «pasos» que eran enlaces a otras recetas, CSS en la descripción, sin tiempo y con todos los ingredientes «sin cantidad». Corregido en `schema-org.ts` y `quantity.ts` (cantidad detrás del nombre); `npm run check` ✔ (201 unitarias). Recorrido real de la app compilada contra el proyecto de pruebas (Chromium móvil, función desplegada): 7 pasos, 10 min, 2 raciones y los 6 ingredientes con cantidad salvo «Sal al gusto». La foto no se pudo ver desde la nube (lekue.com bloqueado por la red del entorno).
 - Regresión: las 5 webs reales ya importadas antes en pruebas (BBC Good Food, Directo al Paladar ×2, Sabores y Momentos, La Ragazza col Mattarello) dan exactamente el mismo borrador con el código de `main` y con el de esta rama (comparación automática con la función desplegada).
 - Pendiente: validación de Aída en la preview.
+
+### 2026-12-15 · menú semanal y lista de la compra (nube Linux, Chromium de Playwright, Supabase de pruebas)
+
+- `npm run check` ✔ · `npm run db:verify` ✔ (incluye `db-verify-meal-plan.mjs`) · `npm run build` ✔.
+- E2E `tests/e2e/planner-shopping.spec.ts` contra el proyecto de pruebas, en Pixel 7 y escritorio ✔: añadir desde la receta con raciones, nota de texto, generar la lista (cantidades sumadas, «Sal» sin cantidad unida), producto suelto «2 l de leche», segunda persona invitada que marca, cambiar el menú y regenerar («faltan 200 g», sin duplicar).
+- Recorrido con capturas en `docs/screenshots/planner-shopping/` y comprobación de que lo que marca otra persona aparece sin recargar.
+- Encontrado y corregido: «2 muslos de pollo» se guardaba como «muslos pollo» (el lector de ingredientes perdía el «de» cuando no había unidad); «Sal al gusto» no se unía a «Sal».
+- No probado: Safari/iOS real, dos móviles físicos.
 
 ### 2026-12-02 · importar desde una web (P1)
 
@@ -126,6 +140,8 @@ Actualizado el 01/12/2026 (noche): ficha de entrega «PR #8 · Crear recetas peg
 Actualizado el 01/12/2026: ficha de entrega «PR #6 · Formulario de recetas simplificado» (En revisión, CI correcto, relacionada con Recetario) y estado/próximo paso del dashboard. Notion no permite consultas SQL en el plan actual: las fichas se localizan con la búsqueda.
 
 ## Siguiente acción concreta
+
+**15/12:** Aída prueba la PR del menú semanal y la lista de la compra en su preview (pasos en la PR), idealmente con dos móviles. Pendiente para la beta B1: activar el hook de solo invitados (PR #12), estado de conexión y guardado (P5), exportar y borrar la cuenta (P3), proyecto de producción y SMTP.
 
 Aída revisa y valida la PR #6 (formulario simplificado, §106) y después la PR de texto completo y dictado (§107), apilada sobre la #6: su preview existirá cuando la #6 se integre en `main` (o probando la rama en local). Probar el dictado en el móvil real (Chrome Android y Safari iOS, también con la app instalada). Después el bloque de productos/menú/compra (6a → 6 → 7 → 7a–7c del roadmap).
 

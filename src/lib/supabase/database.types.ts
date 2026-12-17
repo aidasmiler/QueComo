@@ -127,6 +127,198 @@ export type Database = {
           },
         ];
       };
+      activity_routines: {
+        Row: {
+          activity_type: string;
+          created_at: string;
+          duration_minutes: number | null;
+          id: string;
+          intensity: string;
+          name: string;
+          notes: string | null;
+          paused_from: string | null;
+          start_time: string | null;
+          updated_at: string;
+          user_id: string;
+          valid_from: string;
+          valid_to: string | null;
+          weekdays: number[];
+        };
+        Insert: {
+          activity_type: string;
+          duration_minutes?: number | null;
+          intensity?: string;
+          name: string;
+          notes?: string | null;
+          paused_from?: string | null;
+          start_time?: string | null;
+          valid_from: string;
+          weekdays: number[];
+        };
+        Update: {
+          paused_from?: string | null;
+        };
+        Relationships: [];
+      };
+      activity_overrides: {
+        Row: {
+          activity_type: string | null;
+          created_at: string;
+          duration_minutes: number | null;
+          id: string;
+          intensity: string | null;
+          name: string | null;
+          notes: string | null;
+          occurrence_date: string | null;
+          plan_date: string;
+          routine_id: string | null;
+          start_time: string | null;
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          activity_type?: string | null;
+          duration_minutes?: number | null;
+          intensity?: string | null;
+          name?: string | null;
+          notes?: string | null;
+          occurrence_date?: string | null;
+          plan_date: string;
+          routine_id?: string | null;
+          start_time?: string | null;
+          status: string;
+        };
+        Update: {
+          activity_type?: string | null;
+          duration_minutes?: number | null;
+          intensity?: string | null;
+          name?: string | null;
+          notes?: string | null;
+          plan_date?: string;
+          start_time?: string | null;
+          status?: string;
+        };
+        Relationships: [];
+      };
+      user_meal_times: {
+        Row: {
+          breakfast: string | null;
+          dinner: string | null;
+          lunch: string | null;
+          snack: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          breakfast?: string | null;
+          dinner?: string | null;
+          lunch?: string | null;
+          snack?: string | null;
+        };
+        Update: {
+          breakfast?: string | null;
+          dinner?: string | null;
+          lunch?: string | null;
+          snack?: string | null;
+        };
+        Relationships: [];
+      };
+      meal_plan_entries: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          household_id: string;
+          id: string;
+          kind: string;
+          meal_slot: string;
+          notes: string | null;
+          plan_date: string;
+          position: number;
+          recipe_id: string | null;
+          servings: number | null;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          household_id: string;
+          kind: string;
+          meal_slot: string;
+          notes?: string | null;
+          plan_date: string;
+          position?: number;
+          recipe_id?: string | null;
+          servings?: number | null;
+          title: string;
+        };
+        Update: {
+          meal_slot?: string;
+          notes?: string | null;
+          plan_date?: string;
+          position?: number;
+          servings?: number | null;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      shopping_lists: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          date_from: string | null;
+          date_to: string | null;
+          excluded_entry_ids: string[];
+          generated_at: string | null;
+          household_id: string;
+          id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: { household_id: string; title: string };
+        Update: { archived_at?: string | null; title?: string };
+        Relationships: [];
+      };
+      shopping_list_items: {
+        Row: {
+          category: string;
+          created_at: string;
+          edited: boolean;
+          generated_quantity: number | null;
+          household_id: string;
+          id: string;
+          list_id: string;
+          merge_key: string | null;
+          name: string;
+          note: string | null;
+          origin: string;
+          quantity: number | null;
+          sources: Json;
+          status: string;
+          unit: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          category?: string;
+          household_id: string;
+          list_id: string;
+          name: string;
+          note?: string | null;
+          quantity?: number | null;
+          unit?: string | null;
+        };
+        Update: {
+          category?: string;
+          edited?: boolean;
+          name?: string;
+          note?: string | null;
+          quantity?: number | null;
+          status?: string;
+          unit?: string | null;
+        };
+        Relationships: [];
+      };
       recipe_import_drafts: {
         Row: {
           attempts: number;
@@ -375,6 +567,35 @@ export type Database = {
       save_recipe: { Args: { p_recipe: Json }; Returns: string };
       revoke_household_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       shares_household_with: { Args: { p_user_id: string }; Returns: boolean };
+      save_activity_routine: {
+        Args: {
+          p_id: string | null;
+          p_today: string;
+          p_name: string;
+          p_activity_type: string;
+          p_weekdays: number[];
+          p_start_time: string | null;
+          p_duration_minutes: number | null;
+          p_intensity: string;
+          p_notes: string | null;
+          p_paused?: boolean;
+        };
+        Returns: string;
+      };
+      end_activity_routine: {
+        Args: { p_id: string; p_today: string };
+        Returns: undefined;
+      };
+      sync_shopping_list: {
+        Args: {
+          p_list_id: string;
+          p_date_from: string;
+          p_date_to: string;
+          p_excluded: string[];
+          p_items: Json;
+        };
+        Returns: Json;
+      };
       transfer_household_ownership: {
         Args: { p_household_id: string; p_new_owner: string };
         Returns: undefined;

@@ -1,0 +1,132 @@
+{
+  "title": "Actividad física",
+  "intro": "Tus entrenamientos habituales. QuéComo los usa para sugerir qué comer antes y después, sin cambiar tu menú.",
+  "privacy": "Solo tú ves tu actividad. Las personas de tu hogar ven el menú, pero no tus entrenamientos.",
+  "profileDetail": "Rutina de entrenamiento",
+  "empty": {
+    "title": "Aún no has añadido actividades",
+    "body": "Por ejemplo: fútbol los lunes y miércoles de 20:00 a 21:30, o gimnasio los martes y jueves por la tarde."
+  },
+  "add": "Añadir actividad",
+  "addOnce": "Añadir actividad puntual",
+  "edit": "Editar actividad",
+  "paused": "En pausa",
+  "pause": "Pausar",
+  "resume": "Reanudar",
+  "pausedToast": "Actividad en pausa. No se tendrá en cuenta hasta que la reanudes.",
+  "resumedToast": "Actividad reanudada.",
+  "savedToast": "Actividad guardada.",
+  "deleteTitle": "¿Eliminar «{{name}}»?",
+  "deleteBody": "Dejará de aparecer desde hoy. Las semanas pasadas se conservan tal como fueron.",
+  "deletedToast": "Actividad eliminada.",
+  "variableTime": "Hora variable",
+  "timeRange": "{{start}}–{{end}}",
+  "fromTime": "Desde las {{start}}",
+  "minutes": "{{count}} min",
+  "everyDay": "Todos los días",
+  "types": {
+    "strength": "Gimnasio / fuerza",
+    "running": "Running",
+    "cardio": "Cardio",
+    "team_sport": "Fútbol y deportes de equipo",
+    "swimming": "Natación",
+    "cycling": "Ciclismo",
+    "yoga_mobility": "Yoga y movilidad",
+    "other": "Otra"
+  },
+  "intensity": {
+    "label": "Intensidad",
+    "low": "Baja",
+    "moderate": "Moderada",
+    "high": "Alta"
+  },
+  "form": {
+    "type": "Tipo",
+    "name": "Nombre",
+    "namePlaceholder": "Ej.: {{example}}",
+    "nameHint": "Si lo dejas vacío, se usa el tipo.",
+    "days": "Días",
+    "date": "Día",
+    "start": "Empieza",
+    "end": "Termina",
+    "variable": "La hora cambia (ej.: partidos)",
+    "notes": "Notas",
+    "notesPlaceholder": "Opcional",
+    "save": "Guardar",
+    "saveOnce": "Guardar solo este día",
+    "errors": {
+      "days": "Elige al menos un día.",
+      "start": "Indica la hora de inicio o marca que la hora cambia.",
+      "end": "La hora de fin debe ser posterior a la de inicio (máximo 10 h).",
+      "name": "Máximo 60 caracteres.",
+      "date": "Elige un día de la semana anterior o siguiente."
+    }
+  },
+  "mealTimes": {
+    "title": "Tus horarios de comida",
+    "intro": "Sirven para colocar las sugerencias antes y después de entrenar. Si no los cambias, se usan horarios habituales en España.",
+    "save": "Guardar horarios",
+    "saved": "Horarios guardados."
+  },
+  "planner": {
+    "label": "Actividad del día",
+    "none": "Sin entrenamientos",
+    "rest": "Día de descanso: menú equilibrado de siempre, sin ajustes especiales.",
+    "light": "Actividad suave: no hace falta cambiar nada en las comidas.",
+    "addOnce": "Actividad",
+    "discover": "¿Entrenas? Añade tu actividad",
+    "untimed": "{{name}} con hora variable: cuando sepas la hora, indícala para ajustar las comidas.",
+    "routine": "Habitual",
+    "extra": "Puntual",
+    "changed": "Cambiada",
+    "moved": "Movida desde el {{day}}",
+    "cancelled": "No vas",
+    "rowLabel": "Actividad"
+  },
+  "session": {
+    "notGoing": "No voy este día",
+    "going": "Sí voy, como siempre",
+    "change": "Cambiar solo este día",
+    "restore": "Volver a lo habitual",
+    "delete": "Eliminar esta actividad",
+    "editRoutine": "Editar la rutina",
+    "cancelledToast": "Anotado: no vas. Las sugerencias de comida se actualizan.",
+    "restoredToast": "Vuelve a ser como siempre.",
+    "changedToast": "Cambiado solo para este día.",
+    "addedToast": "Actividad añadida solo para este día.",
+    "deletedToast": "Actividad eliminada.",
+    "routineNote": "Los cambios de aquí solo afectan a este día. Tu rutina habitual no cambia.",
+    "isCancelled": "Has indicado que este día no vas."
+  },
+  "hint": {
+    "pre_light": "Antes de {{name}}: algo ligero y fácil de digerir",
+    "pre_energy": "Antes de {{name}}: una comida con energía, sin pasarse",
+    "pre_snack": "Antes de {{name}}: un tentempié 1–2 h antes",
+    "post": "Después de {{name}}: comida de recuperación",
+    "post_late": "Después de {{name}}: cena rápida y realista",
+    "why": {
+      "pre_light": "Empiezas a las {{start}} y esta comida es a las {{meal}}, menos de una hora antes. Mejor algo ligero (fruta, yogur, una tostada) y evitar platos pesados o muy grasos.",
+      "pre_energy": "Empiezas a las {{start}}, {{gap}} después de esta comida. Es buen momento para hidratos (pan, pasta, arroz, fruta) y una ración moderada, sin fritos ni platos muy pesados.",
+      "pre_snack": "Empiezas a las {{start}} y la comida anterior queda a más de 3 h. Para una sesión exigente, un tentempié 1–2 h antes ayuda a llegar con energía.",
+      "post": "Terminas a las {{end}} y esta comida es {{gap}} después. Buena ocasión para recuperar.",
+      "post_late": "Terminas hacia las {{end}}, después de tu hora habitual de cena. Mejor algo rápido de preparar o dejado listo antes, para no cenar demasiado tarde."
+    },
+    "focus": {
+      "strength": "En fuerza conviene que lleve proteína (huevos, legumbres, carne, pescado, lácteos) y algo de hidratos.",
+      "endurance": "Tras una sesión de resistencia, prioriza hidratos para reponer y algo de proteína.",
+      "team": "En deportes de equipo, combina hidratos y proteína, y bebe agua.",
+      "general": "Combina hidratos y proteína en cantidades normales.",
+      "mobility": "No hace falta nada especial."
+    },
+    "demanding": "Es una sesión larga o intensa, así que conviene tenerlo más en cuenta.",
+    "note": "Es una orientación general, no una pauta nutricional. No calcula calorías ni cambia tu menú.",
+    "ideas": "Ideas de tu recetario",
+    "noIdeas": "No hay recetas con esas características en tu recetario.",
+    "addIdea": "Añadir «{{title}}» a {{meal}}",
+    "ideaAdded": "Añadido al menú.",
+    "show": "Ver por qué",
+    "hide": "Ocultar"
+  },
+  "durationShort": "{{hours}} h {{minutes}} min",
+  "durationHours": "{{count}} h"
+}

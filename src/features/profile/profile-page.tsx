@@ -1,4 +1,5 @@
 import {
+  Activity,
   CookingPot,
   Download,
   HelpCircle,
@@ -23,7 +24,7 @@ import { supabase } from '@/lib/supabase/client';
 import { useChangeLocale, useProfile } from './hooks';
 
 export function ProfilePage() {
-  const { t, i18n } = useTranslation(['profile', 'auth', 'households', 'recipes']);
+  const { t, i18n } = useTranslation(['profile', 'auth', 'households', 'recipes', 'activity']);
   const user = useCurrentUser();
   const profile = useProfile();
   const { households } = useActiveHousehold();
@@ -61,6 +62,12 @@ export function ProfilePage() {
       <ListGroup title={t('sections.account')}>
         <ListRow to="/profile/edit" icon={UserRound} label={t('editProfile')} />
         <ListRow to="/profile/preferences" icon={Salad} label={t('preferences')} />
+        <ListRow
+          to="/profile/activity"
+          icon={Activity}
+          label={t('activity:title')}
+          detail={t('activity:profileDetail')}
+        />
       </ListGroup>
 
       <ListGroup title={t('sections.households')}>
