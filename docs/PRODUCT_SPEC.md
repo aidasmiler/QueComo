@@ -3892,3 +3892,30 @@ Mismos límites que §114.1: sin peso, sin calorías, sin macros, y nada cambia 
 Criterios: un toque para añadir la receta o la media ración, deshacer en un toque, ningún cambio automático, explicación visible, la lista de la compra refleja las raciones nuevas, nada de la actividad visible para el hogar. Técnicamente: solo frontend y dominio puro (`ideasFor` y un `portionHint` nuevo), sin migración, porque `servings` ya admite decimales y se puede editar.
 
 Decisiones abiertas para Aída: (D1) los tramos de ración; (D2) ración compartida del plato frente a raciones por persona en el futuro; (D3) si la receta sugerida aparece también en la vista de escritorio.
+
+## 115. Objetivos personales opcionales (futuro)
+
+_Propuesta del 18/12/2026 a petición de Aída; **no implementada**. Concreta el «objetivos personales / menús por objetivos» de §109.9 (Futura) y la fila 13 del roadmap. Depende de 7a y 12 (nutrición de productos y recetas) y de 6b/6c._
+
+### 115.1 Qué es
+
+En Perfil → «Mi objetivo», totalmente opcional, nunca en el registro y se puede quitar en cualquier momento: comer más equilibrado, perder peso, ganar masa muscular, tonificar, mantenerme, rendir más en mi deporte o «sin objetivo» (por defecto).
+
+### 115.2 Dos niveles
+
+1. **Sin números (por defecto al elegir objetivo).** El objetivo solo cambia el orden de las recetas sugeridas y el tono de la guía de actividad: más proteína después de entrenar para ganar masa, cenas más ligeras y verdura para perder peso, sin sugerir «+½ ración» en días moderados si el objetivo es perder peso. No pide peso ni muestra calorías.
+2. **Con números (opt-in explícito).** Peso, altura, edad, sexo y nivel de actividad para estimar la energía diaria (Mifflin-St Jeor por factor de actividad) y un rango, no una cifra: déficit moderado (aprox. 10–20 %) para perder peso, superávit pequeño para ganar masa, proteína orientativa por kilo. Con la nutrición de recetas (7a, 12) el menú suma la estimación del día y la compara con el rango; al planificar, sugiere recetas que encajan con lo que queda del día. Nunca cambia el menú solo.
+
+### 115.3 Salud y seguridad
+
+Estimaciones con margen de error, mostradas como rangos. Suelo de seguridad: nunca proponer por debajo de la estimación basal. Nivel con números solo para mayores de 18; aviso de consultar a un profesional en embarazo, lactancia, enfermedades o trastornos de la conducta alimentaria. Sin alimentos «prohibidos», rachas ni mensajes de culpa; opción «ocultar números» en cualquier momento. Texto claro de que no es consejo médico.
+
+### 115.4 Privacidad
+
+Peso y objetivo son datos de salud (categoría especial del RGPD, art. 9): consentimiento explícito al activar el nivel con números, tabla personal sin `household_id` como la actividad (§114.6), nunca visibles para el hogar, fuera de cualquier analítica, y se exportan y borran con la cuenta (P3).
+
+### 115.5 Hogar
+
+El menú es compartido. Mientras no exista «quién come qué» (decisión D2 de §114.8), la estimación supone una ración por persona de cada plato del menú.
+
+Decisiones abiertas para Aída: lista final de objetivos; si existe el nivel con números o solo el sin números; edad mínima; si se ofrece desde el principio de la beta o tras la nutrición de recetas.

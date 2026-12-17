@@ -45,4 +45,4 @@ Ver `docs/STATUS.md` → «Decisiones pendientes».
 
 Decisión de Aída del 10/12/2026: para la beta familiar, el menú admite recetas y texto libre y la lista admite productos sueltos; los productos del hogar (6a) se añaden durante la beta (ADR 0016).
 
-Petición de Aída del 17/12/2026: actividad física en el menú (6b). Va en su propia PR apilada sobre la #13 (el menú solo existe allí) y se integra después de ella; no forma parte de los criterios de la beta B1. El 18/12 Aída pidió apuntar la siguiente fase (6c, §114.8): sugerir receta y media ración en un toque, sin calcular nada; se decide tras usar la 6b.
+Petición de Aída del 17/12/2026: actividad física en el menú (6b). Va en su propia PR apilada sobre la #13 (el menú solo existe allí) y se integra después de ella; no forma parte de los criterios de la beta B1. El 18/12 Aída pidió apuntar la siguiente fase (6c, §114.8): sugerir receta y media ración en un toque, sin calcular nada; se decide tras usar la 6b. También pidió objetivos personales opcionales (perder peso, ganar masa, tonificar…) con sugerencias de recetas para déficit o superávit: se concretan en §115 dentro de la fila 13, después de 7a y 12.
