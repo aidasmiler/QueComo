@@ -45,6 +45,12 @@ async function addRoutine(
   await expect(dialog).toBeHidden();
 }
 
+// The desktop week grid is in the DOM (hidden) on phones too, so only visible matches count.
+const txt = (page: Page, ...args: Parameters<Page['getByText']>) =>
+  page.getByText(...args).filter({ visible: true });
+const role = (page: Page, ...args: Parameters<Page['getByRole']>) =>
+  page.getByRole(...args).filter({ visible: true });
+
 const chip = (page: Page, name: RegExp) =>
   page.getByTestId('activity-chip').filter({ hasText: name }).filter({ visible: true });
 
@@ -58,13 +64,13 @@ test.describe('physical activity and the weekly menu (real backend)', () => {
     const me = await ctx.newPage();
     await signUp(me, 'Deporte E2E', email);
     await me.getByLabel('Nombre del hogar').fill('Casa deporte');
-    await me.getByRole('button', { name: 'Crear hogar' }).click();
+    await role(me, 'button', { name: 'Crear hogar' }).click();
     await expect(me).toHaveURL(/\/$/);
 
     // 1–2 · Routine with several activities, days and times.
     await me.goto('/profile');
-    await me.getByRole('link', { name: /Actividad física/ }).click();
-    await expect(me.getByText('Solo tú ves tu actividad', { exact: false })).toBeVisible();
+    await role(me, 'link', { name: /Actividad física/ }).click();
+    await expect(txt(me, 'Solo tú ves tu actividad', { exact: false })).toBeVisible();
     await addRoutine(me, {
       type: 'Fútbol y deportes de equipo',
       name: 'Fútbol',
@@ -81,8 +87,8 @@ test.describe('physical activity and the weekly menu (real backend)', () => {
       end: '19:30',
       intensity: 'Moderada',
     });
-    await expect(me.getByText(/lun, mié · 20:00–21:30 · Alta/)).toBeVisible();
-    await expect(me.getByText(/mar, jue · 18:00–19:30 · Moderada/)).toBeVisible();
+    await expect(txt(me, /lun, mié · 20:00–21:30 · Alta/)).toBeVisible();
+    await expect(txt(me, /mar, jue · 18:00–19:30 · Moderada/)).toBeVisible();
     await expectNoHorizontalOverflow(me);
 
     const [mon, tue, wed, thu, , sat] = [0, 1, 2, 3, 4, 5].map(nextWeek);
@@ -93,62 +99,60 @@ test.describe('physical activity and the weekly menu (real backend)', () => {
       .getByRole('button', { name: /^Añadir a Cena/ })
       .first()
       .click();
-    await me.getByRole('searchbox').fill('Pasta con atún');
-    await me.getByRole('button', { name: 'Añadir «Pasta con atún» como nota' }).click();
-    await expect(me.getByText('«Pasta con atún» añadido al menú')).toBeVisible();
+    await role(me, 'searchbox').fill('Pasta con atún');
+    await role(me, 'button', { name: 'Añadir «Pasta con atún» como nota' }).click();
+    await expect(txt(me, '«Pasta con atún» añadido al menú')).toBeVisible();
 
     // 10 · The menu shows the activity and places guidance on the right meals.
     await me.goto(`/planner?day=${mon}`);
     await expect(chip(me, /Fútbol.*20:00–21:30/)).toBeVisible();
-    await expect(
-      me.getByText('Antes de Fútbol: una comida con energía, sin pasarse'),
-    ).toBeVisible();
-    await expect(me.getByText('Después de Fútbol: cena rápida y realista')).toBeVisible();
-    await me.getByRole('button', { name: /Antes de Fútbol/ }).click();
-    await expect(me.getByText(/Empiezas a las 20:00, 2 h 30 min después/)).toBeVisible();
+    await expect(txt(me, 'Antes de Fútbol: una comida con energía, sin pasarse')).toBeVisible();
+    await expect(txt(me, 'Después de Fútbol: cena rápida y realista')).toBeVisible();
+    await role(me, 'button', { name: /Antes de Fútbol/ }).click();
+    await expect(txt(me, /Empiezas a las 20:00, 2 h 30 min después/)).toBeVisible();
     await me.goto(`/planner?day=${nextWeek(4)}`);
-    await expect(me.getByText(/Día de descanso/)).toBeVisible();
+    await expect(txt(me, /Día de descanso/)).toBeVisible();
 
     // 4 + 11 · Cancel Thursday's gym: marked, and its advice disappears; the dish stays.
     await me.goto(`/planner?day=${thu}`);
-    await expect(me.getByText('Después de Gimnasio: comida de recuperación')).toBeVisible();
+    await expect(txt(me, 'Después de Gimnasio: comida de recuperación')).toBeVisible();
     await chip(me, /Gimnasio/).click();
-    await me.getByRole('button', { name: 'No voy este día' }).click();
-    await expect(me.getByText(/Anotado: no vas/)).toBeVisible();
+    await role(me, 'button', { name: 'No voy este día' }).click();
+    await expect(txt(me, /Anotado: no vas/)).toBeVisible();
     await expect(chip(me, /Gimnasio.*No vas/)).toBeVisible();
-    await expect(me.getByText('Después de Gimnasio: comida de recuperación')).toHaveCount(0);
-    await expect(me.getByRole('button', { name: 'Pasta con atún' })).toBeVisible();
+    await expect(txt(me, 'Después de Gimnasio: comida de recuperación')).toHaveCount(0);
+    await expect(role(me, 'button', { name: 'Pasta con atún' })).toBeVisible();
 
     // 5 · Move Wednesday's football to 18:00 for that day only.
     await me.goto(`/planner?day=${wed}`);
     await chip(me, /Fútbol/).click();
-    await me.getByRole('button', { name: 'Cambiar solo este día' }).click();
+    await role(me, 'button', { name: 'Cambiar solo este día' }).click();
     await me.getByLabel('Empieza').fill('18:00');
     await me.getByLabel('Termina').fill('19:30');
-    await me.getByRole('button', { name: 'Guardar solo este día' }).click();
-    await expect(me.getByText('Cambiado solo para este día.')).toBeVisible();
+    await role(me, 'button', { name: 'Guardar solo este día' }).click();
+    await expect(txt(me, 'Cambiado solo para este día.')).toBeVisible();
     await expect(chip(me, /Fútbol.*18:00–19:30.*Cambiada/)).toBeVisible();
     await expect(chip(me, /20:00/)).toHaveCount(0);
 
     // 6 · Lower Tuesday's intensity for that day only.
     await me.goto(`/planner?day=${tue}`);
     await chip(me, /Gimnasio/).click();
-    await me.getByRole('button', { name: 'Cambiar solo este día' }).click();
-    await me.getByRole('button', { name: 'Baja', exact: true }).click();
-    await me.getByRole('button', { name: 'Guardar solo este día' }).click();
+    await role(me, 'button', { name: 'Cambiar solo este día' }).click();
+    await role(me, 'button', { name: 'Baja', exact: true }).click();
+    await role(me, 'button', { name: 'Guardar solo este día' }).click();
     await expect(chip(me, /Gimnasio.*Baja/)).toBeVisible();
-    await expect(me.getByText(/Actividad suave/)).toBeVisible();
+    await expect(txt(me, /Actividad suave/)).toBeVisible();
 
     // 3 · A one-off match on Saturday.
     await me.goto(`/planner?day=${sat}`);
-    await me.getByRole('button', { name: 'Actividad', exact: true }).click();
-    const dialog = me.getByRole('dialog');
+    await role(me, 'button', { name: 'Actividad', exact: true }).click();
+    const dialog = role(me, 'dialog');
     await dialog.getByRole('button', { name: 'Fútbol y deportes de equipo' }).click();
     await dialog.getByLabel('Nombre').fill('Partido');
     await dialog.getByLabel('Empieza').fill('11:00');
     await dialog.getByLabel('Termina').fill('12:30');
     await dialog.getByRole('button', { name: 'Alta', exact: true }).click();
-    await me.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await role(me, 'button', { name: 'Guardar', exact: true }).click();
     await expect(chip(me, /Partido.*11:00–12:30.*Puntual/)).toBeVisible();
 
     // 7–9 · The following week is untouched, with no duplicates; going back keeps the changes.
@@ -159,47 +163,49 @@ test.describe('physical activity and the weekly menu (real backend)', () => {
     await expect(chip(me, /Fútbol.*20:00–21:30/)).toHaveCount(1);
     await me.goto(`/planner?day=${thu}`);
     await expect(chip(me, /Gimnasio.*No vas/)).toBeVisible();
-    await expect(me.getByRole('button', { name: 'Pasta con atún' })).toBeVisible();
+    await expect(role(me, 'button', { name: 'Pasta con atún' })).toBeVisible();
 
     // 14 · Same person on a second device sees the same changes.
     const other = await (await browser.newContext({ ...testInfo.project.use })).newPage();
     await other.goto('/login');
     await other.getByLabel('Correo electrónico').fill(email);
     await other.getByLabel('Contraseña').fill(PASSWORD);
-    await other.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await role(other, 'button', { name: 'Iniciar sesión' }).click();
     await expect(other).toHaveURL(/\/$/);
     await other.goto(`/planner?day=${wed}`);
     await expect(chip(other, /Fútbol.*18:00–19:30.*Cambiada/)).toBeVisible();
     // A change on this device reaches the first one (Realtime or refetch on focus).
     await chip(other, /Fútbol/).click();
-    await other.getByRole('button', { name: 'Volver a lo habitual' }).click();
+    await role(other, 'button', { name: 'Volver a lo habitual' }).click();
+    await expect(chip(other, /Fútbol.*20:00–21:30/)).toBeVisible();
     await me.goto(`/planner?day=${wed}`);
     await expect(chip(me, /Fútbol.*20:00–21:30/)).toBeVisible();
 
     // 13 · A household mate shares the menu but never sees the routine.
     await me.goto('/households');
-    await me.getByRole('link', { name: /Casa deporte/ }).click();
-    await me.getByRole('button', { name: 'Invitar a alguien' }).click();
-    const inviteUrl = await me.getByRole('textbox', { name: 'Enlace de invitación' }).inputValue();
-    await me.getByRole('button', { name: 'Cerrar' }).first().click();
+    await role(me, 'link', { name: /Casa deporte/ }).click();
+    await role(me, 'button', { name: 'Invitar a alguien' }).click();
+    const inviteUrl = await role(me, 'textbox', { name: 'Enlace de invitación' }).inputValue();
+    await role(me, 'button', { name: 'Cerrar' }).first().click();
     const mate = await (await browser.newContext({ ...testInfo.project.use })).newPage();
     await mate.goto(new URL(inviteUrl).pathname);
-    await mate.getByRole('link', { name: 'Crear cuenta' }).click();
+    await role(mate, 'link', { name: 'Crear cuenta' }).click();
     await signUp(mate, 'Pareja deporte', uniqueEmail('activity-mate'));
-    await mate.getByRole('button', { name: 'Unirme al hogar' }).click();
+    await role(mate, 'button', { name: 'Unirme al hogar' }).click();
     await expect(mate).toHaveURL(/\/$/);
     await mate.goto(`/planner?day=${thu}`);
-    await expect(mate.getByRole('button', { name: 'Pasta con atún' })).toBeVisible();
+    await expect(role(mate, 'button', { name: 'Pasta con atún' })).toBeVisible();
     await expect(mate.getByTestId('activity-chip')).toHaveCount(0);
     await expect(mate.getByTestId('meal-hint')).toHaveCount(0);
     await mate.goto('/profile/activity');
-    await expect(mate.getByText('Aún no has añadido actividades')).toBeVisible();
+    await expect(txt(mate, 'Aún no has añadido actividades')).toBeVisible();
 
     // 16 · English.
     await me.goto('/profile');
     await me.getByLabel('Idioma', { exact: true }).selectOption('en-GB');
+    await expect(txt(me, 'Language updated')).toBeVisible();
     await me.goto(`/planner?day=${mon}`);
-    await expect(me.getByText('Before Fútbol: a meal with energy, not too much')).toBeVisible();
+    await expect(txt(me, 'Before Fútbol: a meal with energy, not too much')).toBeVisible();
     await expectNoHorizontalOverflow(me);
   });
 
