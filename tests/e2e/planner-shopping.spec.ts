@@ -6,7 +6,9 @@ test.describe('weekly menu and shared shopping list (real backend)', () => {
   test.skip(!backendEnabled, 'Set E2E_BACKEND=1 to run against the test Supabase project');
 
   // Today's "Añadir" button for a meal: the day view on phones, today's cell in the week grid.
+  // Same time zone as the browser (playwright.config): between 23:00 and 00:00 UTC the dates differ.
   const todayLabel = new Intl.DateTimeFormat('es-ES', {
+    timeZone: 'Europe/Madrid',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
