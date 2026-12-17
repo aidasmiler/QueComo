@@ -13,7 +13,7 @@ import { queryKeys } from '@/lib/query/keys';
 import * as api from './api';
 
 /** Keeps the person's activity data live across their own devices (never other people's). */
-function useActivityRealtime(userId: string) {
+export function useActivityRealtime(userId: string) {
   useRealtimeInvalidate(
     'activity',
     ['activity_routines', 'activity_overrides', 'user_meal_times'],
@@ -23,9 +23,9 @@ function useActivityRealtime(userId: string) {
   );
 }
 
+/** Routine versions. Realtime is subscribed once per screen (useWeekActivity, the profile page). */
 export function useRoutines() {
   const user = useCurrentUser();
-  useActivityRealtime(user.id);
   return useQuery({
     queryKey: queryKeys.activityRoutines(user.id),
     queryFn: () => api.fetchRoutines(user.id),
@@ -67,6 +67,7 @@ export interface WeekActivity {
 export function useWeekActivity(monday: string): WeekActivity {
   const user = useCurrentUser();
   const sunday = addDays(monday, 6);
+  useActivityRealtime(user.id);
   const routines = useRoutines();
   const mealTimes = useMealTimes();
   const overrides = useQuery({

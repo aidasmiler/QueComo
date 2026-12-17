@@ -2,6 +2,7 @@ import { Lightbulb, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
 import type { IdeaTag, MealHint } from '@/domain/activity/guidance';
 import type { MealSlot } from '@/domain/planner/week';
@@ -115,7 +116,17 @@ function HintLine({
           </span>
         )}
       </button>
-      {open && <HintDetails hint={hint} date={date} slot={slot} nextPosition={nextPosition} />}
+      {open && !compact && (
+        <HintDetails hint={hint} date={date} slot={slot} nextPosition={nextPosition} />
+      )}
+      {/* The week grid's cells are narrow: the explanation opens in a dialog there. */}
+      {compact && (
+        <Dialog open={open} onOpenChange={setOpen} title={title}>
+          <div className="text-sm">
+            <HintDetails hint={hint} date={date} slot={slot} nextPosition={nextPosition} />
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

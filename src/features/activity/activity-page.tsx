@@ -18,7 +18,9 @@ import { ActivityForm, type ActivityFormResult } from './activity-form';
 import type { RoutineInput, RoutineRow } from './api';
 import { ACTIVITY_ICONS, formatWeekdays, timeRange } from './format';
 import { blankValues, routineValues } from './form-values';
+import { useCurrentUser } from '@/features/auth/auth-context';
 import {
+  useActivityRealtime,
   useCurrentRoutines,
   useEndRoutine,
   useMealTimes,
@@ -40,6 +42,8 @@ const toInput = (r: ActivityFormResult, paused: boolean): RoutineInput => ({
 /** Profile → Physical activity: the person's usual routine and meal times (§114.2). */
 export function ActivityPage() {
   const { t } = useTranslation(['activity', 'common']);
+  const user = useCurrentUser();
+  useActivityRealtime(user.id);
   const routines = useCurrentRoutines();
   const [editing, setEditing] = useState<RoutineRow | 'new' | null>(null);
   const now = todayIso();
