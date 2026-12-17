@@ -60,14 +60,12 @@ describe.skipIf(!enabled)('activity routines (test project)', () => {
 
   it('one change per session, on a real session only', async () => {
     const tomorrow = addDays(now, 1);
-    const first = await a.client
-      .from('activity_overrides')
-      .insert({
-        status: 'cancelled',
-        routine_id: routineId,
-        occurrence_date: tomorrow,
-        plan_date: tomorrow,
-      });
+    const first = await a.client.from('activity_overrides').insert({
+      status: 'cancelled',
+      routine_id: routineId,
+      occurrence_date: tomorrow,
+      plan_date: tomorrow,
+    });
     expect(first.error).toBeNull();
     const second = await a.client.from('activity_overrides').insert({
       status: 'changed',
