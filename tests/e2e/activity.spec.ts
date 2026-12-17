@@ -59,6 +59,8 @@ test.describe('physical activity and the weekly menu (real backend)', () => {
 
   test('routine, one-day changes, guidance, privacy and sync', async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name !== 'mobile-chromium', 'Day view flow; desktop checked below');
+    // Three sessions (two devices and a household mate) against the real backend.
+    test.setTimeout(120_000);
     const email = uniqueEmail('activity');
     const ctx = await browser.newContext({ ...testInfo.project.use });
     const me = await ctx.newPage();

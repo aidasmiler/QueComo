@@ -36,6 +36,8 @@ test.describe('weekly menu and shared shopping list (real backend)', () => {
   test('plan two recipes and a note, generate the list, share it and regenerate safely', async ({
     browser,
   }) => {
+    // Three people, two recipes and a shared list against the real backend: longer than the default.
+    test.setTimeout(120_000);
     const owner = await (await browser.newContext()).newPage();
     await signUp(owner, 'Menú E2E', uniqueEmail('menu-owner'));
     await owner.getByLabel('Nombre del hogar').fill('Casa menú');
