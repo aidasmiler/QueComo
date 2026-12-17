@@ -1,0 +1,132 @@
+{
+  "title": "Physical activity",
+  "intro": "Your usual workouts. QuéComo uses them to suggest what to eat before and after, without changing your menu.",
+  "privacy": "Only you can see your activity. People in your household see the menu, not your workouts.",
+  "profileDetail": "Training routine",
+  "empty": {
+    "title": "No activities yet",
+    "body": "For example: football on Mondays and Wednesdays from 20:00 to 21:30, or the gym on Tuesday and Thursday afternoons."
+  },
+  "add": "Add activity",
+  "addOnce": "Add a one-off activity",
+  "edit": "Edit activity",
+  "paused": "Paused",
+  "pause": "Pause",
+  "resume": "Resume",
+  "pausedToast": "Activity paused. It won't be taken into account until you resume it.",
+  "resumedToast": "Activity resumed.",
+  "savedToast": "Activity saved.",
+  "deleteTitle": "Delete “{{name}}”?",
+  "deleteBody": "It will disappear from today on. Past weeks stay as they were.",
+  "deletedToast": "Activity deleted.",
+  "variableTime": "Time varies",
+  "timeRange": "{{start}}–{{end}}",
+  "fromTime": "From {{start}}",
+  "minutes": "{{count}} min",
+  "everyDay": "Every day",
+  "types": {
+    "strength": "Gym / strength",
+    "running": "Running",
+    "cardio": "Cardio",
+    "team_sport": "Football and team sports",
+    "swimming": "Swimming",
+    "cycling": "Cycling",
+    "yoga_mobility": "Yoga and mobility",
+    "other": "Other"
+  },
+  "intensity": {
+    "label": "Intensity",
+    "low": "Low",
+    "moderate": "Moderate",
+    "high": "High"
+  },
+  "form": {
+    "type": "Type",
+    "name": "Name",
+    "namePlaceholder": "E.g. {{example}}",
+    "nameHint": "Leave it empty to use the type.",
+    "days": "Days",
+    "date": "Day",
+    "start": "Starts",
+    "end": "Ends",
+    "variable": "The time changes (e.g. matches)",
+    "notes": "Notes",
+    "notesPlaceholder": "Optional",
+    "save": "Save",
+    "saveOnce": "Save for this day only",
+    "errors": {
+      "days": "Choose at least one day.",
+      "start": "Enter a start time or mark that the time changes.",
+      "end": "The end time must be after the start time (10 h at most).",
+      "name": "60 characters at most.",
+      "date": "Choose a day within a week before or after."
+    }
+  },
+  "mealTimes": {
+    "title": "Your meal times",
+    "intro": "Used to place the suggestions before and after training. If you don't change them, usual Spanish meal times are used.",
+    "save": "Save meal times",
+    "saved": "Meal times saved."
+  },
+  "planner": {
+    "label": "Today's activity",
+    "none": "No workouts",
+    "rest": "Rest day: your usual balanced menu, no special changes.",
+    "light": "Light activity: no need to change your meals.",
+    "addOnce": "Activity",
+    "discover": "Do you train? Add your activity",
+    "untimed": "{{name}} at a varying time: once you know the time, add it to adjust your meals.",
+    "routine": "Usual",
+    "extra": "One-off",
+    "changed": "Changed",
+    "moved": "Moved from {{day}}",
+    "cancelled": "Not going",
+    "rowLabel": "Activity"
+  },
+  "session": {
+    "notGoing": "I'm not going this day",
+    "going": "I'm going as usual",
+    "change": "Change this day only",
+    "restore": "Back to usual",
+    "delete": "Delete this activity",
+    "editRoutine": "Edit the routine",
+    "cancelledToast": "Noted: you're not going. Meal suggestions are updated.",
+    "restoredToast": "Back to usual.",
+    "changedToast": "Changed for this day only.",
+    "addedToast": "Activity added for this day only.",
+    "deletedToast": "Activity deleted.",
+    "routineNote": "Changes here only affect this day. Your usual routine stays the same.",
+    "isCancelled": "You said you're not going this day."
+  },
+  "hint": {
+    "pre_light": "Before {{name}}: something light and easy to digest",
+    "pre_energy": "Before {{name}}: a meal with energy, not too much",
+    "pre_snack": "Before {{name}}: a snack 1–2 h before",
+    "post": "After {{name}}: a recovery meal",
+    "post_late": "After {{name}}: a quick, realistic dinner",
+    "why": {
+      "pre_light": "You start at {{start}} and this meal is at {{meal}}, less than an hour before. Better something light (fruit, yoghurt, toast) and avoid heavy or very fatty dishes.",
+      "pre_energy": "You start at {{start}}, {{gap}} after this meal. A good moment for carbohydrates (bread, pasta, rice, fruit) and a moderate portion, nothing fried or very heavy.",
+      "pre_snack": "You start at {{start}} and the previous meal is more than 3 h before. For a demanding session, a snack 1–2 h before helps you arrive with energy.",
+      "post": "You finish at {{end}} and this meal is {{gap}} later. A good chance to recover.",
+      "post_late": "You finish around {{end}}, after your usual dinner time. Better something quick to make or prepared beforehand, so you don't eat too late."
+    },
+    "focus": {
+      "strength": "After strength work, include protein (eggs, pulses, meat, fish, dairy) and some carbohydrates.",
+      "endurance": "After an endurance session, favour carbohydrates to refuel plus some protein.",
+      "team": "For team sports, combine carbohydrates and protein, and drink water.",
+      "general": "Combine carbohydrates and protein in normal amounts.",
+      "mobility": "Nothing special needed."
+    },
+    "demanding": "It's a long or intense session, so it matters more.",
+    "note": "General guidance, not a nutrition plan. It doesn't count calories or change your menu.",
+    "ideas": "Ideas from your recipes",
+    "noIdeas": "No recipes with those features in your collection.",
+    "addIdea": "Add “{{title}}” to {{meal}}",
+    "ideaAdded": "Added to the menu.",
+    "show": "See why",
+    "hide": "Hide"
+  },
+  "durationShort": "{{hours}} h {{minutes}} min",
+  "durationHours": "{{count}} h"
+}

@@ -1,4 +1,5 @@
 import {
+  Activity,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,8 @@ import { Link, useSearchParams } from 'react-router';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { hintsForSlot, type DayGuidance } from '@/domain/activity/guidance';
+import { activeOccurrences } from '@/domain/activity/occurrences';
 import {
   addDays,
   isMealSlot,
@@ -22,6 +25,9 @@ import {
   weekDays,
   type MealSlot,
 } from '@/domain/planner/week';
+import { DayActivity } from '@/features/activity/day-activity';
+import { useWeekActivity } from '@/features/activity/hooks';
+import { MealHints } from '@/features/activity/meal-hint';
 import { errorMessage } from '@/lib/supabase/errors';
 import { cn } from '@/lib/utils/cn';
 import type { MealPlanEntry } from './api';
@@ -47,7 +53,7 @@ function group(entries: MealPlanEntry[]): Grouped {
 
 /** Weekly menu (§28): day by day on phones, a week grid on wide screens. */
 export function PlannerPage() {
-  const { t, i18n } = useTranslation('planner');
+  const { t, i18n } = useTranslation(['planner', 'activity']);
   const [params, setParams] = useSearchParams();
   const now = today();
   const requested = params.get('day');
@@ -56,6 +62,8 @@ export function PlannerPage() {
   const days = weekDays(monday);
   const sunday = days[6] ?? monday;
   const plan = useWeekPlan(monday);
+  // The person's own training (never shared with the household) and meal guidance (§114).
+  const activity = useWeekActivity(monday);
   const [adding, setAdding] = useState<{ date: string; slot: MealSlot } | null>(null);
   const [selected, setSelected] = useState<MealPlanEntry | null>(null);
 
@@ -137,6 +145,7 @@ export function PlannerPage() {
           {days.map((day) => {
             const parts = dayParts(day, i18n.language);
             const count = [...(grouped.get(day)?.values() ?? [])].reduce((n, l) => n + l.length, 0);
+            const trains = activeOccurrences(activity.byDay.get(day) ?? []).length > 0;
             const active = day === selectedDay;
             return (
               <button
@@ -144,7 +153,7 @@ export function PlannerPage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                aria-label={`${longDay(day, i18n.language)}${count ? ` · ${t('dishes', { count })}` : ''}`}
+                aria-label={`${longDay(day, i18n.language)}${count ? ` · ${t('dishes', { count })}` : ''}${trains ? ` · ${t('activity:planner.rowLabel')}` : ''}`}
                 onClick={() => goTo(day)}
                 className={cn(
                   'flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-md border',
@@ -156,13 +165,19 @@ export function PlannerPage() {
               >
                 <span className="text-xs capitalize">{parts.weekday}</span>
                 <span className="text-lg leading-none font-semibold">{parts.day}</span>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-1.5 rounded-full',
-                    count ? (active ? 'bg-primary-fg' : 'bg-primary') : 'bg-transparent',
+                <span aria-hidden="true" className="flex h-3 items-center gap-0.5">
+                  <span
+                    className={cn(
+                      'size-1.5 rounded-full',
+                      count ? (active ? 'bg-primary-fg' : 'bg-primary') : 'bg-transparent',
+                    )}
+                  />
+                  {trains && (
+                    <Activity
+                      className={cn('size-3', active ? 'text-primary-fg' : 'text-accent-strong')}
+                    />
                   )}
-                />
+                </span>
               </button>
             );
           })}
@@ -174,6 +189,7 @@ export function PlannerPage() {
               <span className="text-primary ml-2 text-base font-semibold">{t('today')}</span>
             )}
           </h2>
+          <DayActivity date={selectedDay} activity={activity} />
           {plan.isPending ? (
             <div className="flex flex-col gap-3">
               <Skeleton className="h-24" />
@@ -184,7 +200,10 @@ export function PlannerPage() {
               <MealCard
                 key={slot}
                 slot={slot}
+                date={selectedDay}
                 entries={grouped.get(selectedDay)?.get(slot) ?? []}
+                guidance={activity.guidance.get(selectedDay)}
+                nextPosition={nextPosition(selectedDay, slot)}
                 onAdd={() => setAdding({ date: selectedDay, slot })}
                 onOpen={setSelected}
               />
@@ -212,12 +231,26 @@ export function PlannerPage() {
               </div>
             );
           })}
+          {activity.enabled && (
+            <>
+              <div className="text-fg-muted pt-2 text-sm font-semibold">
+                {t('activity:planner.rowLabel')}
+              </div>
+              {days.map((day) => (
+                <div key={day} className="bg-accent-soft/40 flex flex-col gap-1 rounded-md p-1">
+                  <DayActivity date={day} activity={activity} compact />
+                </div>
+              ))}
+            </>
+          )}
           {MEAL_SLOTS.map((slot) => (
             <WeekRow
               key={slot}
               slot={slot}
               days={days}
               grouped={grouped}
+              guidance={activity.guidance}
+              nextPosition={nextPosition}
               loading={plan.isPending}
               onAdd={(date) => setAdding({ date, slot })}
               onOpen={setSelected}
@@ -278,12 +311,18 @@ function EntryButton({
 
 function MealCard({
   slot,
+  date,
   entries,
+  guidance,
+  nextPosition,
   onAdd,
   onOpen,
 }: {
   slot: MealSlot;
+  date: string;
   entries: MealPlanEntry[];
+  guidance: DayGuidance | undefined;
+  nextPosition: number;
   onAdd: () => void;
   onOpen: (entry: MealPlanEntry) => void;
 }) {
@@ -304,6 +343,16 @@ function MealCard({
           {t('add.short')}
         </Button>
       </div>
+      {guidance && (
+        <div className="mb-2">
+          <MealHints
+            hints={hintsForSlot(guidance, slot)}
+            date={date}
+            slot={slot}
+            nextPosition={nextPosition}
+          />
+        </div>
+      )}
       {entries.length === 0 ? (
         <button
           type="button"
@@ -329,6 +378,8 @@ function WeekRow({
   slot,
   days,
   grouped,
+  guidance,
+  nextPosition,
   loading,
   onAdd,
   onOpen,
@@ -336,6 +387,8 @@ function WeekRow({
   slot: MealSlot;
   days: string[];
   grouped: Grouped;
+  guidance: Map<string, DayGuidance>;
+  nextPosition: (date: string, slot: MealSlot) => number;
   loading: boolean;
   onAdd: (date: string) => void;
   onOpen: (entry: MealPlanEntry) => void;
@@ -351,6 +404,15 @@ function WeekRow({
             key={day}
             className="bg-surface-muted/60 flex min-h-24 flex-col gap-1 rounded-md p-1"
           >
+            {guidance.get(day) && (
+              <MealHints
+                hints={hintsForSlot(guidance.get(day) as DayGuidance, slot)}
+                date={day}
+                slot={slot}
+                nextPosition={nextPosition(day, slot)}
+                compact
+              />
+            )}
             {loading ? (
               <Skeleton className="h-10" />
             ) : (

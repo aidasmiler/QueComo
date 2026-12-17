@@ -25,4 +25,9 @@ export const queryKeys = {
   shoppingItemsAll: ['shopping-items'] as const,
   shoppingRecipes: (ids: string) => ['shopping-recipes', ids] as const,
   dietaryPreferences: (userId: string) => ['dietary-preferences', userId] as const,
+  activityRoutines: (userId: string) => ['activity', userId, 'routines'] as const,
+  activityOverrides: (userId: string, from: string, to: string) =>
+    ['activity', userId, 'overrides', from, to] as const,
+  activityAll: (userId: string) => ['activity', userId] as const,
+  mealTimes: (userId: string) => ['activity', userId, 'meal-times'] as const,
 };

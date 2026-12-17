@@ -28,6 +28,10 @@ const SERVER_CODES = [
   'QC_SHOPPING_LIST_LIMIT',
   'QC_SHOPPING_ITEM_LIMIT',
   'QC_SHOPPING_RANGE',
+  'QC_ACTIVITY_LIMIT',
+  'QC_ACTIVITY_OCCURRENCE',
+  'QC_ACTIVITY_DATE',
+  'QC_ACTIVITY_GONE',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_CODES)[number];
 

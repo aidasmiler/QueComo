@@ -35,5 +35,9 @@
   "QC_MEAL_PLAN_LIMIT": "Ese día ya tiene demasiados platos en el menú. Quita alguno antes de añadir más.",
   "QC_SHOPPING_LIST_LIMIT": "Tienes demasiadas listas abiertas. Archiva alguna antes de crear otra.",
   "QC_SHOPPING_ITEM_LIMIT": "La lista ha llegado al máximo de 500 productos. Elimina o archiva lo que ya no necesites.",
-  "QC_SHOPPING_RANGE": "Elige un periodo de como mucho 62 días, con la fecha final igual o posterior a la inicial."
+  "QC_SHOPPING_RANGE": "Elige un periodo de como mucho 62 días, con la fecha final igual o posterior a la inicial.",
+  "QC_ACTIVITY_LIMIT": "Has llegado al máximo de actividades. Elimina alguna antes de añadir más.",
+  "QC_ACTIVITY_OCCURRENCE": "Esa sesión ya no está en tu rutina. Recarga para ver los cambios.",
+  "QC_ACTIVITY_DATE": "La fecha de tu dispositivo no coincide con la de hoy. Revísala e inténtalo de nuevo.",
+  "QC_ACTIVITY_GONE": "Esta actividad ya no existe: puede que la hayas eliminado en otro dispositivo."
 }

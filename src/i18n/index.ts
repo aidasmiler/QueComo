@@ -11,6 +11,7 @@ import esRecipes from './locales/es-ES/recipes.json';
 import esCatalog from './locales/es-ES/catalog.json';
 import esPlanner from './locales/es-ES/planner.json';
 import esShopping from './locales/es-ES/shopping.json';
+import esActivity from './locales/es-ES/activity.json';
 import enCommon from './locales/en-GB/common.json';
 import enAuth from './locales/en-GB/auth.json';
 import enErrors from './locales/en-GB/errors.json';
@@ -22,6 +23,7 @@ import enRecipes from './locales/en-GB/recipes.json';
 import enCatalog from './locales/en-GB/catalog.json';
 import enPlanner from './locales/en-GB/planner.json';
 import enShopping from './locales/en-GB/shopping.json';
+import enActivity from './locales/en-GB/activity.json';
 import { DEFAULT_LOCALE, readDeviceLocale, type SupportedLocale } from './locale';
 
 export const resources = {
@@ -37,6 +39,7 @@ export const resources = {
     catalog: esCatalog,
     planner: esPlanner,
     shopping: esShopping,
+    activity: esActivity,
   },
   'en-GB': {
     common: enCommon,
@@ -50,6 +53,7 @@ export const resources = {
     catalog: enCatalog,
     planner: enPlanner,
     shopping: enShopping,
+    activity: enActivity,
   },
 } as const;
 
